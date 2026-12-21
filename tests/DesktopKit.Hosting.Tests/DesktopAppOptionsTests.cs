@@ -123,6 +123,35 @@ internal sealed class DesktopAppOptionsTests {
     }
 
     [Test]
+    public void Validate_StartupRegistrationValueNameValid_DoesNotThrow() {
+        DesktopAppOptions sut = CreateOptions();
+        sut.Velopack.StartupRegistrationValueName = "MyApp";
+
+        Assert.DoesNotThrow(sut.Validate);
+    }
+
+    [Test]
+    public void Validate_StartupRegistrationValueNameNull_DoesNotThrow() {
+        DesktopAppOptions sut = CreateOptions();
+        sut.Velopack.StartupRegistrationValueName = null;
+
+        Assert.DoesNotThrow(sut.Validate);
+    }
+
+    [TestCase("")]
+    [TestCase("  ")]
+    [TestCase(@"A\B")]
+    [TestCase("A\u0001B")]
+    public void Validate_StartupRegistrationValueNameInvalid_ThrowsArgumentException(string valueName) {
+        DesktopAppOptions sut = CreateOptions();
+        sut.Velopack.StartupRegistrationValueName = valueName;
+
+        ArgumentException? exception = Assert.Throws<ArgumentException>(sut.Validate);
+
+        Assert.That(exception!.ParamName, Is.EqualTo(nameof(DesktopAppOptions.Velopack)));
+    }
+
+    [Test]
     public void RenderFailureRecovery_Default_IsEnabledWithoutConfigure() {
         DesktopAppOptions sut = CreateOptions();
 

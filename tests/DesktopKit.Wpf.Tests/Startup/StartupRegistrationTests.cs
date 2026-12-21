@@ -256,6 +256,223 @@ public sealed class StartupRegistrationTests {
         }
     }
 
+    [Test]
+    public void TryDisableIfMatchesExecutable_ValuePointsToProcessPath_DeletesAndReturnsTrue() {
+        store.Values["App.Name"] = $"\"{ExePath}\"";
+        StartupRegistration sut = CreateSut();
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values, Is.Empty);
+            Assert.That(logger.Of(LogLevel.Information).Any(entry => entry.EventId.Id == 4842), Is.True);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_ValueWithArguments_DeletesAndReturnsTrue() {
+        store.Values["App.Name"] = $"\"{ExePath}\" --start-minimized";
+        StartupRegistration sut = CreateSut();
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values, Is.Empty);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_PathDiffersOnlyInCase_Deletes() {
+        store.Values["App.Name"] = $"\"{ExePath.ToUpperInvariant()}\"";
+        StartupRegistration sut = CreateSut();
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values, Is.Empty);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_UnquotedCommandPointsToProcessPath_Deletes() {
+        string unquotedPath = @"C:\App\App.exe";
+        store.Values["App.Name"] = $"{unquotedPath} --start-minimized";
+        StartupRegistration sut = CreateSut(processPath: unquotedPath);
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values, Is.Empty);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_ExplicitExecutablePathMatches_Deletes() {
+        string explicitPath = @"D:\Other\App.exe";
+        store.Values["App.Name"] = $"\"{explicitPath}\"";
+        StartupRegistration sut = CreateSut(processPath: null, executablePath: explicitPath);
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values, Is.Empty);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_ValuePointsToOtherExecutable_KeepsAndReturnsTrue() {
+        string otherCommand = @"""C:\Other\other.exe"" --start-minimized";
+        store.Values["App.Name"] = otherCommand;
+        StartupRegistration sut = CreateSut();
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values["App.Name"], Is.EqualTo(otherCommand));
+            Assert.That(store.DeleteCount, Is.EqualTo(0));
+            Assert.That(logger.Of(LogLevel.Information).Any(entry => entry.EventId.Id == 4845), Is.True);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_ValueMissing_ReturnsTrueWithoutDelete() {
+        StartupRegistration sut = CreateSut();
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.DeleteCount, Is.EqualTo(0));
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_ValueNotString_KeepsAndReturnsTrue() {
+        store.NonStringValues.Add("App.Name");
+        StartupRegistration sut = CreateSut();
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.DeleteCount, Is.EqualTo(0));
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_ProcessPathNull_KeepsAndReturnsTrue() {
+        store.Values["App.Name"] = $"\"{ExePath}\"";
+        StartupRegistration sut = CreateSut(processPath: null);
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values, Has.Count.EqualTo(1));
+            Assert.That(store.DeleteCount, Is.EqualTo(0));
+            Assert.That(logger.Of(LogLevel.Information).Any(entry => entry.EventId.Id == 4845), Is.True);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_ExplicitExecutablePathPointsElsewhere_Keeps() {
+        store.Values["App.Name"] = $"\"{ExePath}\"";
+        StartupRegistration sut = CreateSut(executablePath: @"D:\Other\App.exe");
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values, Has.Count.EqualTo(1));
+            Assert.That(store.DeleteCount, Is.EqualTo(0));
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_ProcessPathIsDotnetHost_KeepsAndLogsEvent4845() {
+        string dotnetPath = @"C:\Program Files\dotnet\dotnet.exe";
+        string command = $"\"{dotnetPath}\" \"D:\\Other\\B.dll\"";
+        store.Values["App.Name"] = command;
+        StartupRegistration sut = CreateSut(processPath: dotnetPath);
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values["App.Name"], Is.EqualTo(command));
+            Assert.That(store.DeleteCount, Is.EqualTo(0));
+            Assert.That(logger.Of(LogLevel.Information).Any(entry => entry.EventId.Id == 4845), Is.True);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_ExplicitExecutablePathIsDotnetHost_KeepsAndLogsEvent4845() {
+        string dotnetPath = @"C:\Program Files\dotnet\dotnet.exe";
+        string command = $"\"{dotnetPath}\" \"D:\\Other\\B.dll\"";
+        store.Values["App.Name"] = command;
+        StartupRegistration sut = CreateSut(processPath: ExePath, executablePath: dotnetPath);
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values["App.Name"], Is.EqualTo(command));
+            Assert.That(store.DeleteCount, Is.EqualTo(0));
+            Assert.That(logger.Of(LogLevel.Information).Any(entry => entry.EventId.Id == 4845), Is.True);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_StoreReadThrowsUnauthorizedAccess_ReturnsFalseAndLogsEvent4844() {
+        store.ReadFailure = new UnauthorizedAccessException();
+        StartupRegistration sut = CreateSut();
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.False);
+            Assert.That(logger.Of(LogLevel.Warning).Count(entry => entry.EventId.Id == 4844), Is.EqualTo(1));
+            Assert.That(logger.Of(LogLevel.Warning).Any(entry => entry.EventId.Id == 4843), Is.False);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_RelativePathValue_KeepsAndLogsEvent4845() {
+        store.Values["App.Name"] = @"""App.exe"" --start-minimized";
+        StartupRegistration sut = CreateSut(processPath: @"C:\App\App.exe");
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(store.Values, Has.Count.EqualTo(1));
+            Assert.That(store.DeleteCount, Is.EqualTo(0));
+            Assert.That(logger.Of(LogLevel.Information).Any(entry => entry.EventId.Id == 4845), Is.True);
+        }
+    }
+
+    [Test]
+    public void TryDisableIfMatchesExecutable_StoreDeleteThrowsSecurityException_ReturnsFalseAndLogsEvent4843() {
+        store.Values["App.Name"] = $"\"{ExePath}\"";
+        store.DeleteFailure = new SecurityException();
+        StartupRegistration sut = CreateSut();
+
+        bool result = sut.TryDisableIfMatchesExecutable();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.False);
+            Assert.That(store.Values, Has.Count.EqualTo(1));
+            Assert.That(logger.Of(LogLevel.Warning).Count(entry => entry.EventId.Id == 4843), Is.EqualTo(1));
+            Assert.That(logger.Of(LogLevel.Warning).Any(entry => entry.EventId.Id == 4844), Is.False);
+        }
+    }
+
     private static IEnumerable<TestCaseData> InvalidOptions() {
         yield return new TestCaseData("", Array.Empty<string>()).SetArgDisplayNames("ValueName 空字串");
         yield return new TestCaseData("   ", Array.Empty<string>()).SetArgDisplayNames("ValueName 空白");
@@ -268,10 +485,11 @@ public sealed class StartupRegistrationTests {
     private StartupRegistration CreateSut(
         string valueName = "App.Name",
         string[]? arguments = null,
-        string? processPath = ExePath
+        string? processPath = ExePath,
+        string? executablePath = null
     ) {
         return new StartupRegistration(
-            new StartupRegistrationOptions { ValueName = valueName, Arguments = arguments ?? [] },
+            new StartupRegistrationOptions { ValueName = valueName, Arguments = arguments ?? [], ExecutablePath = executablePath },
             store,
             () => processPath,
             logger
@@ -290,6 +508,8 @@ public sealed class StartupRegistrationTests {
         public Exception? DeleteFailure { get; set; }
 
         public int WriteCount { get; private set; }
+
+        public int DeleteCount { get; private set; }
 
         public string? Read(string valueName) {
             if (ReadFailure is not null) {
@@ -317,6 +537,7 @@ public sealed class StartupRegistrationTests {
                 throw DeleteFailure;
             }
 
+            DeleteCount++;
             Values.Remove(valueName);
         }
     }

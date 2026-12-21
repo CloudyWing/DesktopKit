@@ -144,6 +144,49 @@ public sealed partial class StartupRegistration : IStartupRegistration {
         return true;
     }
 
+    /// <summary>
+    /// 只在 <c>Run</c> 值命令列的執行檔路徑與本執行個體的執行檔相同時刪除該值，供解除安裝時清除自己寫入的開機啟動。
+    /// </summary>
+    /// <remarks>
+    /// 本執行個體的執行檔為 <see cref="StartupRegistrationOptions.ExecutablePath" />，未指定時為目前行程的執行檔。
+    /// 只比對執行檔路徑（不分大小寫），不比對參數，因此帶或不帶啟動參數的值都視為本執行檔。
+    /// 值不存在、值不是字串、執行檔路徑不同、無法取得本執行檔路徑，或本執行檔為 dotnet.exe（多個應用程式可能共用同一個 dotnet 主機，
+    /// 無法辨識值屬於哪個應用程式）時，不刪除。
+    /// </remarks>
+    /// <returns>
+    /// 登錄存取沒有失敗時為 <see langword="true" />，含已刪除、值不存在、值指向其他執行檔而保留；
+    /// 讀取或刪除被拒絕時為 <see langword="false" />。
+    /// </returns>
+    public bool TryDisableIfMatchesExecutable() {
+        string? current;
+        try {
+            current = store.Read(valueName);
+        } catch (Exception exception) when (IsRegistryFailure(exception)) {
+            LogReadFailed(exception);
+            return false;
+        }
+
+        if (current is null) {
+            // 值不存在，或存在但不是字串；兩者都不是本類別寫入的值，保留。
+            return true;
+        }
+
+        if (!MatchesExecutable(current)) {
+            LogKeptNotOwnedByExecutable();
+            return true;
+        }
+
+        try {
+            store.Delete(valueName);
+        } catch (Exception exception) when (IsRegistryFailure(exception)) {
+            LogWriteFailed(exception);
+            return false;
+        }
+
+        LogRemoved();
+        return true;
+    }
+
     Task<StartupRegistrationState> IStartupRegistration.GetStateAsync(CancellationToken cancellationToken)
         => Task.FromResult(GetState());
 
@@ -168,13 +211,34 @@ public sealed partial class StartupRegistration : IStartupRegistration {
         return exception is IOException or UnauthorizedAccessException or SecurityException;
     }
 
+    private static bool IsDotnetHost(string path) {
+        return string.Equals(Path.GetFileName(path), "dotnet.exe", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool MatchesExecutable(string command) {
+        if (!StartupCommandLine.TryGetExecutablePath(command, out string? actual) || !Path.IsPathFullyQualified(actual)) {
+            return false;
+        }
+
+        string? expected = executablePath ?? processPath();
+        if (string.IsNullOrWhiteSpace(expected) || !Path.IsPathFullyQualified(expected) || IsDotnetHost(expected)) {
+            return false;
+        }
+
+        try {
+            return string.Equals(Path.GetFullPath(actual), Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase);
+        } catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException) {
+            return false;
+        }
+    }
+
     private string BuildCommand() {
         string? path = executablePath ?? processPath();
         if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path)) {
             throw new InvalidOperationException("無法取得執行檔的完整路徑，請以 ExecutablePath 指定。");
         }
 
-        if (string.Equals(Path.GetFileName(path), "dotnet.exe", StringComparison.OrdinalIgnoreCase)) {
+        if (IsDotnetHost(path)) {
             throw new InvalidOperationException("目前以 dotnet 主機執行，註冊會啟動錯誤的程式，請以 ExecutablePath 指定應用程式的執行檔。");
         }
 
@@ -197,4 +261,7 @@ public sealed partial class StartupRegistration : IStartupRegistration {
 
     [LoggerMessage(EventId = 4844, Level = LogLevel.Warning, Message = "無法讀取開機自動啟動的登錄值。")]
     private partial void LogReadFailed(Exception? exception);
+
+    [LoggerMessage(EventId = 4845, Level = LogLevel.Information, Message = "無法確認開機自動啟動的登錄值指向目前的執行檔，保留不刪除。")]
+    private partial void LogKeptNotOwnedByExecutable();
 }

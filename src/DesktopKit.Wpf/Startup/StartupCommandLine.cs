@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace CloudyWing.DesktopKit.Wpf;
@@ -18,6 +19,39 @@ internal static class StartupCommandLine {
         }
 
         return builder.ToString();
+    }
+
+    /// <summary>
+    /// 從 <c>Run</c> 值的命令列取出執行檔路徑：以雙引號開頭時取到下一個雙引號之前，否則取到第一個空白或 Tab 之前。
+    /// 只取執行檔路徑，不解析參數。
+    /// </summary>
+    /// <returns>取得非空白的路徑時為 <see langword="true" />；找不到結尾引號或路徑為空時為 <see langword="false" />。</returns>
+    internal static bool TryGetExecutablePath(string command, [NotNullWhen(true)] out string? path) {
+        path = null;
+        ReadOnlySpan<char> trimmed = command.AsSpan().TrimStart();
+        if (trimmed.IsEmpty) {
+            return false;
+        }
+
+        ReadOnlySpan<char> candidate;
+        if (trimmed[0] == '"') {
+            int end = trimmed[1..].IndexOf('"');
+            if (end < 0) {
+                return false;
+            }
+
+            candidate = trimmed.Slice(1, end);
+        } else {
+            int end = trimmed.IndexOfAny(' ', '\t');
+            candidate = end < 0 ? trimmed : trimmed[..end];
+        }
+
+        if (candidate.IsEmpty) {
+            return false;
+        }
+
+        path = candidate.ToString();
+        return true;
     }
 
     private static void AppendArgument(StringBuilder builder, string argument) {

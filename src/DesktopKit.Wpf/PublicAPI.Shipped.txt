@@ -137,6 +137,7 @@ CloudyWing.DesktopKit.Wpf.StartupRegistration
 CloudyWing.DesktopKit.Wpf.StartupRegistration.GetState() -> CloudyWing.DesktopKit.Wpf.StartupRegistrationState
 CloudyWing.DesktopKit.Wpf.StartupRegistration.StartupRegistration(CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions! options, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.StartupRegistration!>? logger = null) -> void
 CloudyWing.DesktopKit.Wpf.StartupRegistration.TryDisable() -> bool
+CloudyWing.DesktopKit.Wpf.StartupRegistration.TryDisableIfMatchesExecutable() -> bool
 CloudyWing.DesktopKit.Wpf.StartupRegistration.TryEnable() -> bool
 CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions
 CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!

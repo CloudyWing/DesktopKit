@@ -177,6 +177,7 @@ public sealed class DesktopAppOptions {
 
         ValidateStorageAppName();
         ValidateSingleInstanceAppId();
+        ValidateStartupRegistrationValueName();
 
         if (RootComponentType is null) {
             throw new ArgumentException("必須設定 RootComponentType。", nameof(RootComponentType));
@@ -201,6 +202,23 @@ public sealed class DesktopAppOptions {
         // Windows 會去除資料夾名稱結尾的點與空白，使名稱解析為其他資料夾。
         if (OperatingSystem.IsWindows() && (name.EndsWith('.') || name.EndsWith(' '))) {
             throw new ArgumentException("使用者資料目錄的 App 名稱不可以點或空白結尾。", string.IsNullOrWhiteSpace(StorageAppName) ? nameof(AppId) : nameof(StorageAppName));
+        }
+    }
+
+    // 值名稱規則沿用 Wpf 的 StartupRegistration，不合法的名稱在入口建立時就攔下。建構 StartupRegistration 不存取登錄。
+    private void ValidateStartupRegistrationValueName() {
+        if (Velopack.StartupRegistrationValueName is not { } valueName) {
+            return;
+        }
+
+        try {
+            _ = new StartupRegistration(new StartupRegistrationOptions { ValueName = valueName });
+        } catch (ArgumentException exception) {
+            throw new ArgumentException(
+                "Velopack.StartupRegistrationValueName 不可為空白，也不可含反斜線或控制字元。",
+                nameof(Velopack),
+                exception
+            );
         }
     }
 

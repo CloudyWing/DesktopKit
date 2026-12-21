@@ -139,6 +139,8 @@ CloudyWing.DesktopKit.Hosting.VelopackStepOptions.IsEnabled.get -> bool
 CloudyWing.DesktopKit.Hosting.VelopackStepOptions.IsEnabled.set -> void
 CloudyWing.DesktopKit.Hosting.VelopackStepOptions.Replacement.get -> System.Action?
 CloudyWing.DesktopKit.Hosting.VelopackStepOptions.Replacement.set -> void
+CloudyWing.DesktopKit.Hosting.VelopackStepOptions.StartupRegistrationValueName.get -> string?
+CloudyWing.DesktopKit.Hosting.VelopackStepOptions.StartupRegistrationValueName.set -> void
 CloudyWing.DesktopKit.Hosting.VelopackStepOptions.VelopackStepOptions() -> void
 CloudyWing.DesktopKit.Hosting.WebView2RuntimeStepOptions
 CloudyWing.DesktopKit.Hosting.WebView2RuntimeStepOptions.Replacement.get -> System.Func<CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions!, bool>?

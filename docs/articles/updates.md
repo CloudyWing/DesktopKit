@@ -14,6 +14,18 @@ public App() {
 
 使用 `DesktopApp`（見「[啟動流程組裝](getting-started.md#啟動流程組裝)」）時不必自行呼叫 `VelopackApp`。入口在 `DesktopApp.Attach` 內依上述設定執行（以 MSIX 套件身分執行時略過），需要補充設定時使用 `DesktopAppOptions.Velopack.Configure`。上列寫法適用於不使用入口的 App。
 
+App 使用 `StartupRegistration` 寫入開機自動啟動時（見「[開機自動啟動](system-services.md#開機自動啟動)」），將 `DesktopAppOptions.Velopack.StartupRegistrationValueName` 設為與 `StartupRegistrationOptions.ValueName` 相同的值名稱，入口即在 Velopack 解除安裝前呼叫 `StartupRegistration.TryDisableIfMatchesExecutable()`，只在登錄值指向目前執行檔時刪除，藉此嘗試清除指向已刪除程式的開機啟動值。登錄存取被拒絕，或值指向的路徑與目前執行檔不同時，值可能保留。
+
+```csharp
+options.Velopack.StartupRegistrationValueName = options.AppId;   // 與 StartupRegistrationOptions.ValueName 相同
+```
+
+- 預設為 `null`，不處理。值不可為空白，也不可含反斜線或控制字元，不合法時 `DesktopApp.Attach` 擲出 `ArgumentException`。
+- 入口的解除安裝掛鉤先於 `Configure` 內掛上的解除安裝掛鉤執行。掛鉤內的失敗只寫入 `Trace`，不影響後續掛鉤與解除安裝。
+- `Velopack.Replacement` 有值或 `Velopack.IsEnabled` 為 `false` 時不處理。以 `Replacement` 接手，或以 `StartupRegistrationOptions.ExecutablePath` 指向其他執行檔的 App，在自己的解除安裝掛鉤（`OnBeforeUninstallFastCallback`）呼叫 `StartupRegistration.TryDisableIfMatchesExecutable()`。
+- MSIX 版不受影響，StartupTask 由 Windows 隨套件移除處理。
+- 只清除執行解除安裝的使用者的值。
+
 `vpk pack` 會靜態檢查主要執行檔的入口組件是否呼叫 `VelopackApp.Run()`。使用 `DesktopApp` 時呼叫位於 DesktopKit 的組件內，檢查找不到而中止打包，打包時加上 `--skipVeloAppCheck`。
 
 ## MSIX 版由 Microsoft Store 更新

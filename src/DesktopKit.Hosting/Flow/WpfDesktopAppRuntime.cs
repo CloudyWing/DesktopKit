@@ -68,6 +68,12 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
     public void RunVelopack(VelopackStepOptions options) {
         // 預設會在啟動時自動套用已下載的更新並重新啟動，與「使用者按下套用才套用」衝突，因此關閉。
         VelopackApp velopack = VelopackApp.Build().SetAutoApplyOnStartup(false);
+
+        // 先於 Configure 註冊：解除安裝掛鉤以多播累加，DesktopKit 的掛鉤攔截全部例外，不受 App 之後掛的掛鉤影響。
+        if (options.StartupRegistrationValueName is { } valueName) {
+            velopack.OnBeforeUninstallFastCallback(VelopackUninstallHook.Create(valueName));
+        }
+
         options.Configure?.Invoke(velopack);
         velopack.Run();
     }

@@ -93,6 +93,9 @@ public partial class App : Application {
             );
         };
 
+        // 與 StartupRegistrationOptions.ValueName 相同；Velopack 解除安裝前移除指向本程式的開機啟動值。
+        options.Velopack.StartupRegistrationValueName = options.AppId;
+
         desktop = DesktopApp.Attach(this, options);
 
         // 事件在 UI 執行緒觸發；是否還原視窗由入口依啟動時最小化參數決定。

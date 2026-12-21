@@ -33,6 +33,9 @@ public partial class App : Application {
             presentation.StartMinimizedOnStartupTask = preferences?.StartMinimized ?? false;
         };
 
+        // 與 StartupRegistrationOptions.ValueName 相同；Velopack 解除安裝前移除指向本程式的開機啟動值。
+        options.Velopack.StartupRegistrationValueName = options.AppId;
+
         DesktopApp.Attach(this, options);
     }
 

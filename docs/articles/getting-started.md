@@ -137,7 +137,7 @@ public partial class App : Application {
 }
 ```
 
-`Attach` 必須在 `App` 建構函式呼叫，Velopack 才能在任何 UI 初始化之前執行。同一個 `Application` 呼叫第二次、`AppId` 為空白或含檔名不允許的字元，或 `RootComponentType` 不是 `IComponent` 時擲出例外。單一執行個體步驟啟用且沒有設定 `Configure` 與 `Replacement` 時，`AppId` 只能包含英數字、點、連字號與底線，含空白或中文會在 `Attach` 擲出 `ArgumentException`；`AppId` 與 `StorageAppName` 作為使用者資料目錄名稱時，不可含檔名不允許的字元、不可為 `.`、`..`，也不可以點或空白結尾。
+`Attach` 必須在 `App` 建構函式呼叫，Velopack 才能在任何 UI 初始化之前執行。同一個 `Application` 呼叫第二次、`AppId` 為空白或含檔名不允許的字元，或 `RootComponentType` 不是 `IComponent` 時擲出例外。單一執行個體步驟啟用且沒有設定 `Configure` 與 `Replacement` 時，`AppId` 只能包含英數字、點、連字號與底線，含空白或中文會在 `Attach` 擲出 `ArgumentException`；`AppId` 與 `StorageAppName` 作為使用者資料目錄名稱時，不可含檔名不允許的字元、不可為 `.`、`..`，也不可以點或空白結尾。`Velopack.StartupRegistrationValueName` 有值時不可為空白，也不可含反斜線或控制字元。
 
 `DesktopApp` 本身註冊為服務，Razor 元件可以注入，用它的 `Services`、`MainWindow`、`Tray`、`CloseController`、`SingleInstance`、`IsUserDataDirectoryRedirected`、`IsStartupMarkerEnabled`、`PackageIdentity`、`IsStartupTaskActivation` 與 `RenderFailureRestartTrigger`。`Arguments` 不含入口保留的重啟參數，`RenderFailureRestartTrigger` 的用法見「[繪圖執行緒失效後換新程序](wpf-host.md#繪圖執行緒失效後換新程序)」。
 

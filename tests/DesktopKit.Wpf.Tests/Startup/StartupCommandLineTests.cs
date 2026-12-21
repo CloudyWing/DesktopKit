@@ -41,4 +41,45 @@ public sealed class StartupCommandLineTests {
 
         Assert.That(result, Is.EqualTo("\"C:\\app.exe\" \"\""));
     }
+
+    [TestCase(@"C:\app.exe", new string[0])]
+    [TestCase(@"C:\Program Files\App\app.exe", new string[0])]
+    [TestCase(@"C:\Program Files\App\app.exe", new[] { "--start-minimized" })]
+    [TestCase(@"C:\app.exe", new[] { "a b", "c\"d" })]
+    public void TryGetExecutablePath_BuildOutput_ReturnsOriginalPath(string path, string[] arguments) {
+        string command = StartupCommandLine.Build(path, arguments);
+
+        bool result = StartupCommandLine.TryGetExecutablePath(command, out string? actual);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(actual, Is.EqualTo(path));
+        }
+    }
+
+    [TestCase(@"C:\app.exe --start-minimized", @"C:\app.exe")]
+    [TestCase("C:\\app.exe\t--x", @"C:\app.exe")]
+    [TestCase(@"C:\app.exe", @"C:\app.exe")]
+    [TestCase(@"  ""C:\app.exe""", @"C:\app.exe")]
+    public void TryGetExecutablePath_ManualCommand_ReturnsFirstToken(string command, string expected) {
+        bool result = StartupCommandLine.TryGetExecutablePath(command, out string? actual);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(actual, Is.EqualTo(expected));
+        }
+    }
+
+    [TestCase("\"C:\\app.exe")]
+    [TestCase("")]
+    [TestCase("   ")]
+    [TestCase("\"\" --x")]
+    public void TryGetExecutablePath_InvalidCommand_ReturnsFalse(string command) {
+        bool result = StartupCommandLine.TryGetExecutablePath(command, out string? actual);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.False);
+            Assert.That(actual, Is.Null);
+        }
+    }
 }

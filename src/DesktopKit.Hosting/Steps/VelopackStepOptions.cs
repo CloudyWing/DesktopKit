@@ -19,7 +19,20 @@ public sealed class VelopackStepOptions {
     public Action<VelopackApp>? Configure { get; set; }
 
     /// <summary>
-    /// 取得或設定取代整個 Velopack 呼叫的委派；有值時入口不呼叫 <see cref="VelopackApp" />，也不呼叫 <see cref="Configure" />。
+    /// 取得或設定取代整個 Velopack 呼叫的委派；有值時入口不呼叫 <see cref="VelopackApp" />，也不呼叫 <see cref="Configure" />，
+    /// 也不使用 <see cref="StartupRegistrationValueName" />。
     /// </summary>
     public Action? Replacement { get; set; }
+
+    /// <summary>
+    /// 取得或設定 <c>StartupRegistration</c> 使用的 <c>Run</c> 登錄值名稱。有值時，入口在 Velopack 解除安裝前刪除此值，
+    /// 且只在值指向目前執行檔時刪除。
+    /// </summary>
+    /// <remarks>
+    /// 只清除執行解除安裝的使用者的登錄值。以 <see cref="Replacement" /> 接手 Velopack 呼叫，或以
+    /// <c>StartupRegistrationOptions.ExecutablePath</c> 指向其他執行檔的 App，不使用此選項，
+    /// 自行在解除安裝掛鉤呼叫 <c>StartupRegistration.TryDisableIfMatchesExecutable()</c>。
+    /// </remarks>
+    /// <value>預設為 <see langword="null" />，不清除。不可為空白，也不可含反斜線或控制字元。</value>
+    public string? StartupRegistrationValueName { get; set; }
 }

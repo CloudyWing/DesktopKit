@@ -114,6 +114,8 @@ StartupRegistrationState disabled = await startup.DisableAsync();   // 回傳操
 - 非 MSIX 版的登錄值命令列不得超過 260 字元，超過時 `EnableAsync()` 擲出 `InvalidOperationException`，不寫入。執行檔路徑為 `null`、空白、不是完整路徑，或是 `dotnet.exe`（以 dotnet 主機執行時註冊會啟動錯誤的程式）時同樣擲出，可由 `ExecutablePath` 指定正確的執行檔。
 - 登錄寫入或刪除被拒絕（群組原則或防毒軟體）時寫入記錄，不擲出例外，`EnableAsync()` 與 `DisableAsync()` 在寫入或刪除失敗時回傳 `Unknown`，成功時回傳操作之後的狀態。
 - `Registered` 只代表 `Run` 機碼有該值。使用者在工作管理員停用啟動項目時，Windows 另存停用狀態，值仍在 `Run` 機碼，非 MSIX 版不讀取該狀態，`GetStateAsync()` 仍回傳 `Registered`。Windows 也不保證 `Run` 項目的執行時間。
+- `StartupRegistration.TryDisableIfMatchesExecutable()` 供解除安裝時清除自己寫入的值：只在 `Run` 值命令列的執行檔路徑與本執行個體的執行檔（`ExecutablePath`，未指定時為目前處理序的執行檔）相同時刪除。路徑不分大小寫比對，不比對參數，因此帶或不帶 `--start-minimized` 的值都視為本程式。值不存在、值不是字串、指向其他執行檔、無法取得本執行檔路徑，或本執行檔為 `dotnet.exe`（多個應用程式可能共用同一個 dotnet 主機，無法辨識值屬於哪個應用程式）時不刪除並回傳 `true`；登錄讀取或刪除被拒絕時回傳 `false`，不擲出例外。`TryDisable()` 則不論值的內容一律刪除。
+- Velopack 版由入口在解除安裝前呼叫 `TryDisableIfMatchesExecutable()`，設定方式見「[初始化 Velopack](updates.md#初始化-velopack)」。只清除執行解除安裝的使用者的值，以其他使用者或提權身分解除安裝時，原使用者的值不會被清除。
 - 開機自動啟動寫入登錄，不受 `DESKTOPKIT_USER_DATA_DIRECTORY` 導向影響（見「[原子設定儲存與資料目錄](storage-and-security.md#原子設定儲存與資料目錄)」）。UI 測試導向資料目錄時不應切換這項設定，否則會改動測試機器的真實登錄；專案範本的處理見「[專案範本](getting-started.md#專案範本)」。
 
 以 MSIX 套件身分執行時，開機自動啟動改用套件 manifest 宣告的 StartupTask，不寫入 `Run` 登錄機碼。`StartupRegistrations.Create` 依 `IPackageIdentity.HasIdentity` 選擇實作，兩種實作都是 `IStartupRegistration`，以 `GetStateAsync` 查詢狀態，`EnableAsync` 與 `DisableAsync` 回傳操作之後的狀態。`StartupRegistrationOptions.StartupTaskId`（預設 `AppStartup`）須與 manifest 宣告的 StartupTask 識別碼相同。

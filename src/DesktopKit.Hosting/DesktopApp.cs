@@ -157,6 +157,7 @@ public sealed class DesktopApp {
     /// <paramref name="options" /> 的 <see cref="DesktopAppOptions.AppId" /> 為空白或含檔名不允許的字元，
     /// 單一執行個體步驟啟用且沒有設定 <c>Configure</c> 與 <c>Replacement</c> 時含英數字、點、連字號與底線以外的字元，
     /// <see cref="DesktopAppOptions.AppId" /> 與 <see cref="DesktopAppOptions.StorageAppName" /> 作為使用者資料目錄名稱不合法（含檔名不允許的字元、<c>.</c>、<c>..</c> 或以點與空白結尾），
+    /// <see cref="VelopackStepOptions.StartupRegistrationValueName" /> 有值但為空白、含反斜線或控制字元，
     /// 或 <see cref="DesktopAppOptions.RootComponentType" /> 為 <see langword="null" /> 或未實作 <c>IComponent</c>。
     /// </exception>
     /// <exception cref="InvalidOperationException">同一個 <paramref name="application" /> 已經建立過入口。</exception>
