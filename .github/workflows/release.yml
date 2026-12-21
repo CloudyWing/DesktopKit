@@ -57,6 +57,15 @@ jobs:
           nuget-user: CloudyWing
           expected-version: ${{ github.ref_name }}
 
+      # 專案範本不在 src 下，另行打包發佈
+      - name: Pack and publish templates
+        uses: CloudyWing/devops-templates/.github/actions/nuget-publish@v1
+        with:
+          nuget-user: CloudyWing
+          project-path: ./templates
+          artifacts-path: ./artifacts-templates
+          expected-version: ${{ github.ref_name }}
+
   probe:
     if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
