@@ -10,7 +10,7 @@
   - 使用者資料目錄與輪替檔案記錄。
   - 忙碌狀態協調，含依作業鍵觀察進行中的作業，以及具名作業的進度回報與個別取消。
   - 診斷資訊與組件版本字串。
-  - 原生服務介面（檔案對話框、剪貼簿與外部啟動）、使用者通知介面，以及畫面內通知與確認對話框的核心服務。
+  - 原生服務介面（檔案對話框、剪貼簿與外部啟動）、使用者通知介面，以及畫面內通知與確認對話框的核心服務，確認對話框與訊息對話框的按鈕文字分別以 `ConfirmOptions` 與 `MessageOptions` 指定。
   - 繁體中文與英文兩種語系的介面文字，可登錄 App 的資源來源覆寫內建文字或加入其他語言。
 - 新增 `CloudyWing.DesktopKit.Security` 套件，以 Windows DPAPI 保護位元組與字串，字串格式為 `dpapi:` 加 Base64。只支援 Windows。
 - 新增 `CloudyWing.DesktopKit.Updates` 更新套件，不依賴 Blazor 與 WPF：
@@ -25,13 +25,15 @@
 - 新增 `CloudyWing.DesktopKit.Updates.MudBlazor` 套件，提供更新設定面板（含更新模式選擇與版本說明）、AppBar「可套用」更新提示與啟動觸發元件。
 - 新增 `CloudyWing.DesktopKit.Wpf` WPF 宿主套件，不依賴 MudBlazor 與 Velopack，只支援 Windows：
   - BlazorWebView 宿主與外部連結策略、WebView 權限（預設拒絕）、WebView2 Runtime 檢查與啟動失敗處理。
-  - 標題列深淺色、單一執行個體（含啟動參數傳遞）、WebView 重建與路由還原。
+  - 標題列深淺色、單一執行個體（含啟動參數傳遞）、WebView 重建與路由還原；視窗由隱藏狀態還原時不等防抖，立即重建。
   - 系統匣、關閉流程（可等待忙碌狀態協調器）與全域未處理例外攔截。
+  - 系統匣右鍵選單：`TrayIconOptions.MenuItems` 在「開啟」與「結束」之間加入自訂項目（`TrayMenuItem`、`TrayMenuSeparator`），支援停用、勾選與一層子選單，`MenuOpening` 在每次開啟選單前更新項目。
   - 系統服務實作（檔案對話框、剪貼簿、外部啟動、系統匣通知）、開機自動啟動、啟動時最小化、工作目錄修正、視窗位置與大小記憶、作業期間防止睡眠。
 - 新增 `CloudyWing.DesktopKit.Hosting` 套件，以 `DesktopApp` 組裝啟動與關閉流程，只支援 Windows：
   - 依固定順序執行 Velopack、WebView2 Runtime 檢查、工作目錄修正、等待前一程序結束、單一執行個體、啟動失敗處理、Generic Host、全域未處理例外攔截、主視窗、視窗位置還原與初次顯示，關閉時依固定順序停止與釋放。
   - 多數步驟可關閉或取代，另有四個掛鉤，可指定介面語系。
   - 啟動完成標記與使用者資料目錄的環境變數導向，供 UI 測試使用。
+  - `VelopackStepOptions.StartupRegistrationValueName` 設定後，在 Velopack 解除安裝前移除指向本程式的開機自動啟動值；Wpf 套件新增 `StartupRegistration.TryDisableIfMatchesExecutable()`。
   - 繪圖執行緒失效後以新程序重新啟動：偵測 WPF 繪圖失效例外與 UI 執行緒停止回應，等待進行中的作業後啟動新程序並結束舊程序，次數上限與選項見 `DesktopAppOptions.RenderFailureRecovery`，`DesktopApp.RenderFailureRestartTrigger` 提供重啟來源；Wpf 套件新增 `GlobalExceptionOptions.RenderFailureHandler` 與 `WindowCloseController.IsExitInProgress`。
 - 新增 `CloudyWing.DesktopKit.Testing.Components` 套件，提供 bUnit 元件測試支援 `ComponentTestBase`、`ElementQueries` 與 `TemporaryDirectory`，不依賴特定測試框架。
 - 新增 `CloudyWing.DesktopKit.Testing.Desktop` 套件，提供 FlaUI 桌面 UI 測試支援：以暫存資料目錄啟動 App、等待啟動完成標記、依名稱與型別等待元素、讀取 WebView 內對話框文字、關閉並等待處理序結束、截圖與可重試的暫存目錄清理。不依賴特定測試框架，只支援 Windows。
@@ -46,4 +48,4 @@
 - 新增執行期切換介面語言：`IUICultureService` 切換後立即生效並保存於 `ui-culture.json`，下次啟動時優先於 `DesktopAppOptions.UICulture`，選擇跟隨系統時使用 Windows 顯示語言。`AppShell` 在切換後重建路由子樹，範例宿主的語言設定改用此服務。
   - `IUICultureService.SystemCulture` 提供 Windows 顯示語言，語言選擇介面可據此在使用者從未選擇、App 指定了不同預設語言時，以實際生效的語言作為選取項。
 - `StartupSettingsSection` 新增 `DisabledBy` 參數（`StartupDisabledBy.User` 或 `Policy`），未提供 `DisabledReason` 時依 UI 語系顯示內建的停用說明。
-
+- DesktopKit 自己寫入的檔案（檔案操作紀錄、主題與更新偏好、視窗位置、繪圖失效重啟紀錄）固定 JSON 鍵名與列舉字串，不受 App 的序列化設定與程式碼混淆影響。
