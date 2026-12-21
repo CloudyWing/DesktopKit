@@ -11,6 +11,11 @@ namespace CloudyWing.DesktopKit.Tests.Theme;
 
 [TestFixture]
 public sealed class FileThemePreferenceStoreTests {
+    // 與下方固定範本對應的檔案字串集合；新增 ThemeMode 成員時須同時加入對照與這裡，並維持既有字串不變。
+    private static readonly string[] TemplateModeNames = ["System", "Light", "Dark"];
+
+    private static readonly ThemeMode[] AllModes = Enum.GetValues<ThemeMode>();
+
     private string workDirectory = null!;
     private AtomicFileStore atomicStore = null!;
     private ListLogger<FileThemePreferenceStore> logger = null!;
@@ -57,6 +62,11 @@ public sealed class FileThemePreferenceStoreTests {
     [TestCase("{\"Mode\":\"Light\"}", ThemeMode.Light)]
     [TestCase("{ \"Mode\": \"Dark\" }", ThemeMode.Dark)]
     [TestCase("{\"Mode\":\"System\"}", ThemeMode.System)]
+    [TestCase("{\"Mode\":\"dark\"}", ThemeMode.Dark)]
+    [TestCase("{\"Mode\":\"LIGHT\"}", ThemeMode.Light)]
+    [TestCase("{\"Mode\":1}", ThemeMode.Light)]
+    [TestCase("{\"Mode\":2}", ThemeMode.Dark)]
+    [TestCase("{\"Mode\":0}", ThemeMode.System)]
     public void Load_ExistingValidFile_ReturnsStoredMode(string json, ThemeMode expected) {
         File.WriteAllText(Path.Combine(workDirectory, "theme.json"), json);
         FileThemePreferenceStore store = new(atomicStore, logger: logger);
@@ -73,6 +83,48 @@ public sealed class FileThemePreferenceStoreTests {
         FileThemePreferenceStore store = new(atomicStore, "custom.json");
 
         Assert.That(store.Load(), Is.EqualTo(ThemeMode.Light));
+    }
+
+    [TestCaseSource(nameof(AllModes))]
+    public async Task SaveAsync_EveryDefinedMode_WritesTemplateNameAndRoundTripsAsync(ThemeMode mode) {
+        FileThemePreferenceStore writer = new(atomicStore, logger: logger);
+
+        await writer.SaveAsync(mode, CancellationToken.None);
+        FileThemePreferenceStore reader = new(new AtomicFileStore(workDirectory), logger: logger);
+
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(workDirectory, "theme.json")));
+        JsonElement value = document.RootElement.GetProperty("Mode");
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(value.ValueKind, Is.EqualTo(JsonValueKind.String), $"{mode} 未加入固定對照，被寫成非字串");
+            Assert.That(TemplateModeNames, Does.Contain(value.GetString()), $"{mode} 寫出的字串不在固定範本集合");
+            Assert.That(reader.Load(), Is.EqualTo(mode));
+            Assert.That(logger.Entries, Is.Empty);
+        }
+    }
+
+    [TestCase(ThemeMode.System, "{\n  \"Mode\": \"System\"\n}")]
+    [TestCase(ThemeMode.Light, "{\n  \"Mode\": \"Light\"\n}")]
+    [TestCase(ThemeMode.Dark, "{\n  \"Mode\": \"Dark\"\n}")]
+    public async Task SaveAsync_EachMode_MatchesFixedFormatTemplateAsync(ThemeMode mode, string template) {
+        FileThemePreferenceStore store = new(atomicStore);
+
+        await store.SaveAsync(mode, CancellationToken.None);
+
+        string content = File.ReadAllText(Path.Combine(workDirectory, "theme.json"), Encoding.UTF8);
+        Assert.That(content.Replace("\r\n", "\n"), Is.EqualTo(template));
+    }
+
+    [TestCase(ThemeMode.System, "{\n  \"Mode\": \"System\"\n}")]
+    [TestCase(ThemeMode.Light, "{\n  \"Mode\": \"Light\"\n}")]
+    [TestCase(ThemeMode.Dark, "{\n  \"Mode\": \"Dark\"\n}")]
+    public void Load_FixedFormatTemplate_ReturnsSameMode(ThemeMode expected, string template) {
+        File.WriteAllText(Path.Combine(workDirectory, "theme.json"), template);
+        FileThemePreferenceStore store = new(atomicStore, logger: logger);
+
+        ThemeMode result = store.Load();
+
+        Assert.That(result, Is.EqualTo(expected));
+        Assert.That(logger.Entries, Is.Empty);
     }
 
     [Test]
@@ -120,6 +172,14 @@ public sealed class FileThemePreferenceStoreTests {
     [TestCase("null")]
     [TestCase("{\"Mode\":42}")]
     [TestCase("{\"Mode\":\"Purple\"}")]
+    [TestCase("{\"Mode\":99}")]
+    [TestCase("{\"Mode\":-1}")]
+    [TestCase("{\"Mode\":true}")]
+    [TestCase("{\"Mode\":null}")]
+    [TestCase("{\"Mode\":\"\"}")]
+    [TestCase("{\"Mode\":1.5}")]
+    [TestCase("{\"Mode\":{}}")]
+    [TestCase("{\"Mode\":\"99\"}")]
     public void Load_UnusableContent_ReturnsSystemWithOneWarningAndLeavesFileUntouched(string content) {
         string path = Path.Combine(workDirectory, "theme.json");
         byte[] original = Encoding.UTF8.GetBytes(content);

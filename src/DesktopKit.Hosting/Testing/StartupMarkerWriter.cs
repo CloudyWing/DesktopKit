@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -65,11 +66,11 @@ internal sealed partial class StartupMarkerWriter {
     }
 
     private byte[] BuildContent(Type rootComponentType) {
-        var payload = new {
-            schema = Schema,
-            processId = Environment.ProcessId,
-            rootComponent = rootComponentType.FullName,
-            writtenAtUtc = timeProvider.GetUtcNow().UtcDateTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture)
+        MarkerPayload payload = new() {
+            Schema = Schema,
+            ProcessId = Environment.ProcessId,
+            RootComponent = rootComponentType.FullName,
+            WrittenAtUtc = timeProvider.GetUtcNow().UtcDateTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture)
         };
         return new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(payload, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
     }
@@ -86,4 +87,19 @@ internal sealed partial class StartupMarkerWriter {
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "無法寫入啟動完成標記檔，已放棄。")]
     private partial void LogWriteFailed(Exception exception);
+
+    // 標記檔由外部測試程序讀取，鍵名固定為 camelCase，不隨成員名稱或混淆改變。
+    private sealed class MarkerPayload {
+        [JsonPropertyName("schema")]
+        public required string Schema { get; init; }
+
+        [JsonPropertyName("processId")]
+        public int ProcessId { get; init; }
+
+        [JsonPropertyName("rootComponent")]
+        public string? RootComponent { get; init; }
+
+        [JsonPropertyName("writtenAtUtc")]
+        public required string WrittenAtUtc { get; init; }
+    }
 }

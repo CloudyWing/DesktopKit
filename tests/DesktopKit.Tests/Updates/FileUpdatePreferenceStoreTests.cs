@@ -11,6 +11,11 @@ namespace CloudyWing.DesktopKit.Tests.Updates;
 
 [TestFixture]
 public sealed class FileUpdatePreferenceStoreTests {
+    // 與上方固定範本對應的檔案字串集合；新增 UpdateDownloadMode 成員時須同時加入對照與這裡，並維持既有字串不變。
+    private static readonly string[] TemplateDownloadModeNames = ["Automatic", "Manual"];
+
+    private static readonly UpdateDownloadMode[] AllDownloadModes = Enum.GetValues<UpdateDownloadMode>();
+
     private string workDirectory = null!;
     private AtomicFileStore atomicStore = null!;
     private ListLogger<FileUpdatePreferenceStore> logger = null!;
@@ -51,6 +56,56 @@ public sealed class FileUpdatePreferenceStoreTests {
             Assert.That(document.RootElement.GetProperty("AutoCheckEnabled").GetBoolean(), Is.False);
             Assert.That(bytes.Take(3), Is.Not.EqualTo(new byte[] { 0xEF, 0xBB, 0xBF }));
             Assert.That(Encoding.UTF8.GetString(bytes), Does.Contain("\n"));
+        }
+    }
+
+    [Test]
+    public async Task SaveAutoCheckEnabledAsync_OnlyAutoCheck_MatchesFixedFormatTemplateAsync() {
+        FileUpdatePreferenceStore store = new(atomicStore);
+
+        await store.SaveAutoCheckEnabledAsync(false, CancellationToken.None);
+
+        Assert.That(ReadNormalized(), Is.EqualTo("{\n  \"AutoCheckEnabled\": false\n}"));
+    }
+
+    [TestCase(UpdateDownloadMode.Automatic, "{\n  \"AutoCheckEnabled\": true,\n  \"DownloadMode\": \"Automatic\"\n}")]
+    [TestCase(UpdateDownloadMode.Manual, "{\n  \"AutoCheckEnabled\": true,\n  \"DownloadMode\": \"Manual\"\n}")]
+    public async Task SaveDownloadModeAsync_EachMode_MatchesFixedFormatTemplateAsync(UpdateDownloadMode mode, string template) {
+        FileUpdatePreferenceStore store = new(atomicStore);
+
+        await store.SaveAutoCheckEnabledAsync(true, CancellationToken.None);
+        await store.SaveDownloadModeAsync(mode, CancellationToken.None);
+
+        Assert.That(ReadNormalized(), Is.EqualTo(template));
+    }
+
+    [TestCaseSource(nameof(AllDownloadModes))]
+    public async Task SaveDownloadModeAsync_EveryDefinedMode_WritesTemplateNameAndRoundTripsAsync(UpdateDownloadMode mode) {
+        FileUpdatePreferenceStore writer = new(atomicStore, logger: logger);
+
+        await writer.SaveDownloadModeAsync(mode, CancellationToken.None);
+        FileUpdatePreferenceStore reader = new(new AtomicFileStore(workDirectory), logger: logger);
+
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(workDirectory, "updates.json")));
+        JsonElement value = document.RootElement.GetProperty("DownloadMode");
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(value.ValueKind, Is.EqualTo(JsonValueKind.String), $"{mode} 未加入固定對照，被寫成非字串");
+            Assert.That(TemplateDownloadModeNames, Does.Contain(value.GetString()), $"{mode} 寫出的字串不在固定範本集合");
+            Assert.That(reader.LoadDownloadMode(), Is.EqualTo(mode));
+            Assert.That(logger.Entries, Is.Empty);
+        }
+    }
+
+    [TestCase(UpdateDownloadMode.Automatic, "{\n  \"AutoCheckEnabled\": false,\n  \"DownloadMode\": \"Automatic\"\n}", false)]
+    [TestCase(UpdateDownloadMode.Manual, "{\n  \"AutoCheckEnabled\": true,\n  \"DownloadMode\": \"Manual\"\n}", true)]
+    public void Load_FixedFormatTemplate_ReturnsSameValues(UpdateDownloadMode expectedMode, string template, bool expectedAutoCheck) {
+        File.WriteAllText(Path.Combine(workDirectory, "updates.json"), template);
+        FileUpdatePreferenceStore store = new(atomicStore, logger: logger);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(store.LoadAutoCheckEnabled(), Is.EqualTo(expectedAutoCheck));
+            Assert.That(store.LoadDownloadMode(), Is.EqualTo(expectedMode));
+            Assert.That(logger.Entries, Is.Empty);
         }
     }
 
@@ -249,6 +304,11 @@ public sealed class FileUpdatePreferenceStoreTests {
 
     [TestCase("{ \"DownloadMode\": \"Sometimes\" }")]
     [TestCase("{ \"DownloadMode\": true }")]
+    [TestCase("{ \"DownloadMode\": \"1\" }")]
+    [TestCase("{ \"DownloadMode\": \" Manual\" }")]
+    [TestCase("{ \"DownloadMode\": \"\" }")]
+    [TestCase("{ \"DownloadMode\": 1.5 }")]
+    [TestCase("{ \"DownloadMode\": {} }")]
     [TestCase("{ not json")]
     public void LoadDownloadMode_UnusableContent_ReturnsNullWithOneWarning(string content) {
         File.WriteAllText(Path.Combine(workDirectory, "updates.json"), content);
@@ -296,6 +356,9 @@ public sealed class FileUpdatePreferenceStoreTests {
     [TestCase("{ \"DownloadMode\": \"manual\" }", UpdateDownloadMode.Manual)]
     [TestCase("{ \"DownloadMode\": \"Automatic\" }", UpdateDownloadMode.Automatic)]
     [TestCase("{ \"DownloadMode\": 1 }", UpdateDownloadMode.Manual)]
+    [TestCase("{ \"DownloadMode\": 0 }", UpdateDownloadMode.Automatic)]
+    [TestCase("{ \"DownloadMode\": \"MANUAL\" }", UpdateDownloadMode.Manual)]
+    [TestCase("{ \"DownloadMode\": \"automatic\" }", UpdateDownloadMode.Automatic)]
     public void LoadDownloadMode_RecognizedValue_ReturnsModeWithoutWarning(string content, UpdateDownloadMode expected) {
         File.WriteAllText(Path.Combine(workDirectory, "updates.json"), content);
         FileUpdatePreferenceStore store = new(atomicStore, logger: logger);
@@ -367,5 +430,18 @@ public sealed class FileUpdatePreferenceStoreTests {
             Assert.Throws<ArgumentNullException>(() => new FileUpdatePreferenceStore(null!));
             Assert.Throws<ArgumentException>(() => new FileUpdatePreferenceStore(atomicStore, " "));
         }
+    }
+
+    [Test]
+    public async Task SaveDownloadModeAsync_UndefinedValue_WritesIntegerAsBeforeAsync() {
+        FileUpdatePreferenceStore store = new(atomicStore);
+
+        await store.SaveDownloadModeAsync((UpdateDownloadMode)99, CancellationToken.None);
+
+        Assert.That(ReadNormalized(), Is.EqualTo("{\n  \"AutoCheckEnabled\": true,\n  \"DownloadMode\": 99\n}"));
+    }
+
+    private string ReadNormalized() {
+        return File.ReadAllText(Path.Combine(workDirectory, "updates.json"), Encoding.UTF8).Replace("\r\n", "\n");
     }
 }

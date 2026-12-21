@@ -1,13 +1,18 @@
+using System.Text.Json.Serialization;
+
 namespace CloudyWing.DesktopKit.Core;
 
 /// <summary>
 /// 操作結果的指紋，用來在還原前判斷結果是否被修改過。檔案比對長度與最後寫入時間，資料夾只比對存在。
 /// </summary>
 internal sealed record FileFingerprint {
+    [JsonPropertyName("IsDirectory")]
     public bool IsDirectory { get; init; }
 
+    [JsonPropertyName("Length")]
     public long Length { get; init; }
 
+    [JsonPropertyName("LastWriteTimeUtcTicks")]
     public long LastWriteTimeUtcTicks { get; init; }
 
     /// <summary>

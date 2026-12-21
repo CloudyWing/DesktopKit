@@ -25,9 +25,16 @@ public sealed partial class FileThemePreferenceStore : IThemePreferenceStore {
     /// </summary>
     public const string DefaultRelativePath = "theme.json";
 
+    // 主題模式寫入檔案的字串，以明確對照固定，不取自成員名稱；公開的列舉不加序列化屬性，避免影響 App 自己序列化它的結果。
+    private static readonly (ThemeMode Value, string Name)[] ModeNames = [
+        (ThemeMode.System, "System"),
+        (ThemeMode.Light, "Light"),
+        (ThemeMode.Dark, "Dark")
+    ];
+
     private static readonly JsonSerializerOptions SerializerOptions = new() {
         WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() }
+        Converters = { new FixedNameEnumJsonConverter<ThemeMode>(ModeNames) }
     };
 
     private readonly AtomicFileStore store;
@@ -104,6 +111,7 @@ public sealed partial class FileThemePreferenceStore : IThemePreferenceStore {
     private partial void LogReadFailed(Exception exception, string path);
 
     private sealed class Preference {
+        [JsonPropertyName("Mode")]
         public ThemeMode Mode { get; set; }
     }
 }

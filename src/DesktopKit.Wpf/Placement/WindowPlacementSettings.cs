@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json.Serialization;
 
 namespace CloudyWing.DesktopKit.Wpf;
 
@@ -9,31 +10,37 @@ internal sealed class WindowPlacementSettings {
     /// <summary>
     /// 取得或設定一般狀態下視窗外框左邊的螢幕座標（實體像素）。
     /// </summary>
+    [JsonPropertyName("Left")]
     public int? Left { get; set; }
 
     /// <summary>
     /// 取得或設定一般狀態下視窗外框上邊的螢幕座標（實體像素）。
     /// </summary>
+    [JsonPropertyName("Top")]
     public int? Top { get; set; }
 
     /// <summary>
     /// 取得或設定一般狀態下視窗外框的寬度（實體像素）。
     /// </summary>
+    [JsonPropertyName("Width")]
     public int? Width { get; set; }
 
     /// <summary>
     /// 取得或設定一般狀態下視窗外框的高度（實體像素）。
     /// </summary>
+    [JsonPropertyName("Height")]
     public int? Height { get; set; }
 
     /// <summary>
     /// 取得或設定儲存當時視窗的 DPI，0 表示未知。
     /// </summary>
+    [JsonPropertyName("Dpi")]
     public int Dpi { get; set; }
 
     /// <summary>
     /// 取得或設定一個值，用以指出視窗是否為最大化狀態。
     /// </summary>
+    [JsonPropertyName("IsMaximized")]
     public bool IsMaximized { get; set; }
 }
 

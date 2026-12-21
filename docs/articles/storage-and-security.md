@@ -232,6 +232,36 @@ JsonSettingsStore<MySettings> settingsStore = new(store, "settings.json", () => 
 - 範本必須有效，否則載入時擲出 `InvalidDataException`，不寫入。範本的版本較舊時先升級再寫入，其餘情形逐位元組原樣寫入。
 - 範本以只在檔案不存在時建立的方式落地，不會覆寫其他程式剛建立的檔案。已存在但損毀的檔案不會被範本覆蓋。
 
+### 程式碼混淆
+
+App 發行前會混淆程式碼時，設定型別的屬性可能被改名。`JsonSettingsStore<T>` 依 `SerializerOptions` 序列化，預設以屬性名稱作為 JSON 鍵名，屬性被改名後鍵名跟著改變，更新後的 App 讀不回使用者原本的設定。以下列任一方式固定鍵名：
+
+- 在設定型別的每個屬性加上 `[JsonPropertyName]`。明確指定的名稱不受 `PropertyNamingPolicy` 影響，要與現有檔案的鍵名相同。
+- 以 System.Text.Json 原始碼產生器建立 `JsonSerializerContext`，指定給 `SerializerOptions.TypeInfoResolver`。鍵名在編譯時寫入產生的程式碼，混淆改名不影響。內容除了設定型別，還要加入 `JsonObject`，否則設定 `Versioning` 時升級會失敗，結果為 `MigrationFailed`。其餘選項（例如 `PropertyNamingPolicy`）沿用原本的設定，鍵名才會與現有檔案相同。
+
+```csharp
+public sealed class MySettings {
+    [JsonPropertyName("pageSize")]
+    public int PageSize { get; set; } = 20;
+}
+
+// 改用原始碼產生器時
+[JsonSerializable(typeof(MySettings))]
+[JsonSerializable(typeof(JsonObject))]
+internal sealed partial class MySettingsContext : JsonSerializerContext {
+}
+
+JsonSettingsStoreOptions<MySettings> options = new() {
+    SerializerOptions = new JsonSerializerOptions {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,   // 與原本的設定相同
+        WriteIndented = true,
+        TypeInfoResolver = MySettingsContext.Default
+    }
+};
+```
+
+DesktopKit 自己寫入的檔案（檔案操作紀錄、主題與更新偏好、視窗位置、繪圖失效重啟紀錄）已固定鍵名與列舉字串，不受混淆影響。DesktopKit 公開的列舉型別沒有加上序列化屬性，App 自行序列化這些列舉時，依 App 自己的設定決定字串。
+
 ## 輪替檔案記錄
 
 `AddDesktopKitFileLogger` 加入把記錄寫進單一檔案的 `ILogger` provider，檔案超過大小上限時輪替。不需要額外的記錄套件，只用到 `Core` 既有的 `Microsoft.Extensions.Logging.Abstractions` 與 `Microsoft.Extensions.DependencyInjection.Abstractions`。

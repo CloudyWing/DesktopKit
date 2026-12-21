@@ -8,6 +8,31 @@ namespace CloudyWing.DesktopKit.Wpf.Tests.Placement;
 
 [TestFixture]
 public sealed class WindowPlacementPersistenceTests {
+    // 以下兩個範本是既有 window.json 的格式基準（改動前的程式碼實際寫出），不隨成員名稱或混淆改變。
+    private const string FullTemplate = """
+        {
+          "Left": -1920,
+          "Top": 40,
+          "Width": 1280,
+          "Height": 720,
+          "Dpi": 144,
+          "IsMaximized": true,
+          "schemaVersion": 1
+        }
+        """;
+
+    private const string EmptyTemplate = """
+        {
+          "Left": null,
+          "Top": null,
+          "Width": null,
+          "Height": null,
+          "Dpi": 0,
+          "IsMaximized": false,
+          "schemaVersion": 1
+        }
+        """;
+
     private string root = null!;
     private AtomicFileStore store = null!;
     private ListLogger<WindowPlacementPersistenceTests> logger = null!;
@@ -190,6 +215,67 @@ public sealed class WindowPlacementPersistenceTests {
         using (Assert.EnterMultipleScope()) {
             Assert.That(saved, Is.False);
             Assert.That(logger.Of(LogLevel.Warning).Any(entry => entry.EventId.Id == 4873), Is.True);
+        }
+    }
+
+    [Test]
+    public async Task SaveAsync_FixedValues_MatchesFixedFormatTemplateAsync() {
+        WindowPlacementPersistence sut = CreateSut();
+        await sut.LoadAsync(CancellationToken.None);
+
+        await sut.SaveAsync(
+            new WindowPlacementSettings { Left = -1920, Top = 40, Width = 1280, Height = 720, Dpi = 144, IsMaximized = true },
+            CancellationToken.None
+        );
+
+        string content = await File.ReadAllTextAsync(Path.Combine(root, "window.json"));
+        Assert.That(content.Replace("\r\n", "\n"), Is.EqualTo(FullTemplate));
+    }
+
+    [Test]
+    public async Task SaveAsync_DefaultValues_MatchesFixedFormatTemplateAsync() {
+        WindowPlacementPersistence sut = CreateSut();
+        await sut.LoadAsync(CancellationToken.None);
+
+        await sut.SaveAsync(new WindowPlacementSettings(), CancellationToken.None);
+
+        string content = await File.ReadAllTextAsync(Path.Combine(root, "window.json"));
+        Assert.That(content.Replace("\r\n", "\n"), Is.EqualTo(EmptyTemplate));
+    }
+
+    [Test]
+    public async Task LoadAsync_FixedFormatTemplate_ReturnsSameValuesAsync() {
+        await File.WriteAllTextAsync(Path.Combine(root, "window.json"), FullTemplate);
+
+        WindowPlacementSettings? loaded = await CreateSut().LoadAsync(CancellationToken.None);
+
+        Assert.That(loaded, Is.Not.Null);
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(loaded!.Left, Is.EqualTo(-1920));
+            Assert.That(loaded.Top, Is.EqualTo(40));
+            Assert.That(loaded.Width, Is.EqualTo(1280));
+            Assert.That(loaded.Height, Is.EqualTo(720));
+            Assert.That(loaded.Dpi, Is.EqualTo(144));
+            Assert.That(loaded.IsMaximized, Is.True);
+            Assert.That(logger.Of(LogLevel.Warning), Is.Empty);
+        }
+    }
+
+    [Test]
+    public async Task LoadAsync_EmptyFormatTemplate_ReturnsDefaultValuesAsync() {
+        await File.WriteAllTextAsync(Path.Combine(root, "window.json"), EmptyTemplate);
+
+        WindowPlacementSettings? loaded = await CreateSut().LoadAsync(CancellationToken.None);
+
+        Assert.That(loaded, Is.Not.Null);
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(loaded!.Left, Is.Null);
+            Assert.That(loaded.Top, Is.Null);
+            Assert.That(loaded.Width, Is.Null);
+            Assert.That(loaded.Height, Is.Null);
+            Assert.That(loaded.Dpi, Is.Zero);
+            Assert.That(loaded.IsMaximized, Is.False);
+            Assert.That(logger.Of(LogLevel.Warning), Is.Empty);
         }
     }
 

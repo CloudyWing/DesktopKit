@@ -10,6 +10,8 @@ namespace CloudyWing.DesktopKit.Hosting.Tests.Testing;
 
 [TestFixture]
 internal sealed class StartupMarkerWriterTests {
+    private const string FormatTemplate = """{"schema":"desktopkit.startup-marker.v1","processId":__PROCESS_ID__,"rootComponent":"__ROOT_COMPONENT__","writtenAtUtc":"2026-12-17T10:30:15.1230000Z"}""";
+
     private string directory = null!;
     private string markerPath = null!;
     private ListLogger<StartupMarkerWriter> logger = null!;
@@ -105,8 +107,31 @@ internal sealed class StartupMarkerWriterTests {
         Assert.That(Directory.GetFiles(directory), Is.EqualTo(new[] { markerPath }));
     }
 
+    [Test]
+    public void TryWrite_FixedTime_MatchesFixedFormatTemplate() {
+        StartupMarkerWriter sut = new(markerPath, logger, new FixedTimeProvider());
+
+        sut.TryWrite(typeof(TestRootComponent));
+
+        string content = File.ReadAllText(markerPath);
+        Assert.That(content, Is.EqualTo(CreateTemplate()));
+    }
+
+    // 既有檔案格式的基準範本（單行、camelCase 鍵名），不隨成員名稱或混淆改變；processId 與型別名稱隨執行環境代入。
+    private static string CreateTemplate() {
+        return FormatTemplate
+            .Replace("__PROCESS_ID__", Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("__ROOT_COMPONENT__", typeof(TestRootComponent).FullName, StringComparison.Ordinal);
+    }
+
     private StartupMarkerWriter CreateSut() {
         return new StartupMarkerWriter(markerPath, logger, timeProvider);
+    }
+
+    internal sealed class FixedTimeProvider : TimeProvider {
+        public override DateTimeOffset GetUtcNow() {
+            return new DateTimeOffset(2026, 12, 17, 10, 30, 15, 123, TimeSpan.Zero);
+        }
     }
 
     internal sealed class CountingTimeProvider : TimeProvider {

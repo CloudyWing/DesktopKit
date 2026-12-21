@@ -13,6 +13,16 @@ internal sealed class RenderFailureRestartHistoryTests {
     private static readonly DateTimeOffset Now = new(2026, 12, 17, 10, 0, 0, TimeSpan.Zero);
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(10);
 
+    // 既有檔案格式的基準範本，不隨成員名稱或混淆改變。
+    private const string FormatTemplate = """
+        {
+          "restartsUtc": [
+            "2026-12-17T10:20:00.0000000\u002B00:00",
+            "2026-12-17T10:30:15.1230000\u002B00:00"
+          ]
+        }
+        """;
+
     private string root = null!;
     private ListLogger<RenderFailureRestartHistory> logger = null!;
 
@@ -169,6 +179,35 @@ internal sealed class RenderFailureRestartHistoryTests {
     }
 
     private string HistoryPath => Path.Combine(root, RenderFailureRestartHistory.FileName);
+
+    [Test]
+    public void Save_FixedTimestamps_MatchesFixedFormatTemplate() {
+        RenderFailureRestartHistory sut = CreateSut();
+
+        sut.Save([new DateTimeOffset(2026, 12, 17, 10, 20, 0, TimeSpan.Zero)], new DateTimeOffset(2026, 12, 17, 10, 30, 15, 123, TimeSpan.Zero));
+
+        string content = File.ReadAllText(HistoryPath).Replace("\r\n", "\n");
+        Assert.That(content, Is.EqualTo(FormatTemplate));
+    }
+
+    [Test]
+    public void LoadRecent_FixedFormatTemplate_ReturnsSameTimestamps() {
+        File.WriteAllText(HistoryPath, FormatTemplate);
+        RenderFailureRestartHistory sut = CreateSut();
+
+        IReadOnlyList<DateTimeOffset> result = sut.LoadRecent(new DateTimeOffset(2026, 12, 17, 10, 30, 15, 123, TimeSpan.Zero), TimeSpan.FromMinutes(30));
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(
+                result,
+                Is.EqualTo(new[] {
+                    new DateTimeOffset(2026, 12, 17, 10, 20, 0, TimeSpan.Zero),
+                    new DateTimeOffset(2026, 12, 17, 10, 30, 15, 123, TimeSpan.Zero)
+                })
+            );
+            Assert.That(logger.Entries, Is.Empty);
+        }
+    }
 
     private RenderFailureRestartHistory CreateSut() {
         return new RenderFailureRestartHistory(new AtomicFileStore(root), logger);

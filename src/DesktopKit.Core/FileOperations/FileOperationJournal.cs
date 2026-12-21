@@ -4,21 +4,29 @@ using System.Text.Json.Serialization;
 namespace CloudyWing.DesktopKit.Core;
 
 internal sealed class JournalEntry {
+    [JsonPropertyName("Id")]
     public Guid Id { get; set; }
 
+    [JsonPropertyName("Kind")]
     public FileOperationKind Kind { get; set; }
 
+    [JsonPropertyName("SourcePath")]
     public required string SourcePath { get; set; }
 
+    [JsonPropertyName("DestinationPath")]
     public string? DestinationPath { get; set; }
 
+    [JsonPropertyName("Status")]
     public FileOperationEntryStatus Status { get; set; }
 
+    [JsonPropertyName("FailureReason")]
     public FileOperationFailureReason FailureReason { get; set; }
 
     // 資源回收筒的還原權杖，只存在紀錄檔，不出現在公開型別。
+    [JsonPropertyName("RecycleToken")]
     public string? RecycleToken { get; set; }
 
+    [JsonPropertyName("Fingerprint")]
     public FileFingerprint? Fingerprint { get; set; }
 
     public FileOperationEntry ToPublic() {
@@ -34,12 +42,16 @@ internal sealed class JournalEntry {
 }
 
 internal sealed class JournalGroup {
+    [JsonPropertyName("Id")]
     public Guid Id { get; set; }
 
+    [JsonPropertyName("DisplayName")]
     public required string DisplayName { get; set; }
 
+    [JsonPropertyName("CreatedAt")]
     public DateTimeOffset CreatedAt { get; set; }
 
+    [JsonPropertyName("Entries")]
     public required List<JournalEntry> Entries { get; set; }
 
     public FileOperationGroup ToPublic() {
@@ -58,9 +70,46 @@ internal sealed class JournalGroup {
 internal static class FileOperationJournal {
     public const int CurrentVersion = 1;
 
+    // 紀錄檔的最外層鍵名，寫入與解析共用；混淆時屬性名稱會改變，因此不可由成員名稱推得。
+    private const string VersionPropertyName = "Version";
+    private const string GroupsPropertyName = "Groups";
+
+    // 列舉寫入檔案的字串，以明確對照固定，不取自成員名稱；公開的列舉不加序列化屬性，避免影響 App 自己序列化這些列舉的結果。
+    private static readonly (FileOperationKind Value, string Name)[] KindNames = [
+        (FileOperationKind.Move, "Move"),
+        (FileOperationKind.Rename, "Rename"),
+        (FileOperationKind.Copy, "Copy"),
+        (FileOperationKind.Delete, "Delete"),
+        (FileOperationKind.CreateFolder, "CreateFolder")
+    ];
+
+    private static readonly (FileOperationEntryStatus Value, string Name)[] StatusNames = [
+        (FileOperationEntryStatus.Done, "Done"),
+        (FileOperationEntryStatus.Failed, "Failed"),
+        (FileOperationEntryStatus.Undone, "Undone"),
+        (FileOperationEntryStatus.NotUndoable, "NotUndoable"),
+        (FileOperationEntryStatus.NotStarted, "NotStarted")
+    ];
+
+    private static readonly (FileOperationFailureReason Value, string Name)[] FailureReasonNames = [
+        (FileOperationFailureReason.None, "None"),
+        (FileOperationFailureReason.SourceMissing, "SourceMissing"),
+        (FileOperationFailureReason.DestinationExists, "DestinationExists"),
+        (FileOperationFailureReason.AccessDenied, "AccessDenied"),
+        (FileOperationFailureReason.CrossVolumeFolderMove, "CrossVolumeFolderMove"),
+        (FileOperationFailureReason.RecycleBinUnavailable, "RecycleBinUnavailable"),
+        (FileOperationFailureReason.PermanentlyDeleted, "PermanentlyDeleted"),
+        (FileOperationFailureReason.UserCancelled, "UserCancelled"),
+        (FileOperationFailureReason.IOError, "IOError")
+    ];
+
     private static readonly JsonSerializerOptions SerializerOptions = new() {
         WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() }
+        Converters = {
+            new FixedNameEnumJsonConverter<FileOperationKind>(KindNames),
+            new FixedNameEnumJsonConverter<FileOperationEntryStatus>(StatusNames),
+            new FixedNameEnumJsonConverter<FileOperationFailureReason>(FailureReasonNames)
+        }
     };
 
     public static byte[] Serialize(IReadOnlyList<JournalGroup> groups) {
@@ -77,10 +126,10 @@ internal static class FileOperationJournal {
         using JsonDocument document = JsonDocument.Parse(content);
         JsonElement root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object
-            || !root.TryGetProperty("Version", out JsonElement version)
+            || !root.TryGetProperty(VersionPropertyName, out JsonElement version)
             || version.ValueKind != JsonValueKind.Number
             || version.GetInt32() != CurrentVersion
-            || !root.TryGetProperty("Groups", out JsonElement groups)
+            || !root.TryGetProperty(GroupsPropertyName, out JsonElement groups)
             || groups.ValueKind != JsonValueKind.Array) {
             throw new JsonException("紀錄檔的結構不是預期的版本。");
         }
@@ -127,8 +176,10 @@ internal static class FileOperationJournal {
     }
 
     private sealed class JournalFile {
+        [JsonPropertyName(VersionPropertyName)]
         public int Version { get; set; }
 
+        [JsonPropertyName(GroupsPropertyName)]
         public List<JournalGroup> Groups { get; set; } = [];
     }
 }

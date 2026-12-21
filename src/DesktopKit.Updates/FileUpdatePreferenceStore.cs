@@ -35,9 +35,23 @@ public sealed partial class FileUpdatePreferenceStore : IUpdatePreferenceStore {
     /// </summary>
     public const string DefaultRelativePath = "updates.json";
 
+    // 下載方式寫入檔案的字串，以明確對照固定，不取自成員名稱；公開的列舉不加序列化屬性，避免影響 App 自己序列化它的結果。
+    // 寫出（序列化選項）與讀取（DownloadModeNames）共用這份對照，成員被改名也不受影響。
+    private static readonly (UpdateDownloadMode Value, string Name)[] DownloadModeMap = [
+        (UpdateDownloadMode.Automatic, "Automatic"),
+        (UpdateDownloadMode.Manual, "Manual")
+    ];
+
     private static readonly JsonSerializerOptions SerializerOptions = new() {
-        WriteIndented = true
+        WriteIndented = true,
+        Converters = { new FixedNameEnumJsonConverter<UpdateDownloadMode>(DownloadModeMap) }
     };
+
+    private static readonly Dictionary<string, UpdateDownloadMode> DownloadModeNames = DownloadModeMap.ToDictionary(
+        entry => entry.Name,
+        entry => entry.Value,
+        StringComparer.OrdinalIgnoreCase
+    );
 
     private readonly AtomicFileStore store;
     private readonly string relativePath;
@@ -176,11 +190,8 @@ public sealed partial class FileUpdatePreferenceStore : IUpdatePreferenceStore {
         }
 
         if (value.ValueKind == JsonValueKind.String) {
-            string? name = value.GetString();
-            foreach (UpdateDownloadMode mode in Enum.GetValues<UpdateDownloadMode>()) {
-                if (string.Equals(mode.ToString(), name, StringComparison.OrdinalIgnoreCase)) {
-                    return mode;
-                }
+            if (value.GetString() is { } name && DownloadModeNames.TryGetValue(name, out UpdateDownloadMode mode)) {
+                return mode;
             }
         } else if (value.ValueKind == JsonValueKind.Number
             && value.TryGetInt32(out int number)
@@ -206,15 +217,18 @@ public sealed partial class FileUpdatePreferenceStore : IUpdatePreferenceStore {
     private partial void LogDownloadModeUnrecognized(string value, string path);
 
     private sealed class StoredPreference {
+        [JsonPropertyName("AutoCheckEnabled")]
         public bool AutoCheckEnabled { get; set; } = true;
 
+        [JsonPropertyName("DownloadMode")]
         public JsonElement? DownloadMode { get; set; }
     }
 
     private sealed class Preference {
+        [JsonPropertyName("AutoCheckEnabled")]
         public bool AutoCheckEnabled { get; set; } = true;
 
-        [JsonConverter(typeof(JsonStringEnumConverter<UpdateDownloadMode>))]
+        [JsonPropertyName("DownloadMode")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public UpdateDownloadMode? DownloadMode { get; set; }
     }
