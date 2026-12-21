@@ -29,18 +29,9 @@ public sealed class TrayIconControllerTests {
             Assert.That(result, Is.True);
             Assert.That(sut.IsVisible, Is.True);
             Assert.That(adapter.CreateCalls, Has.Count.EqualTo(1));
-            Assert.That(adapter.CreateCalls[0], Is.EqualTo(("提示", options.IconUri, (string?)null, (string?)null)));
+            Assert.That(adapter.CreateCalls[0], Is.EqualTo(("提示", options.IconUri)));
             Assert.That(adapter.VisibleValues, Is.EqualTo(new[] { true }));
         }
-    }
-
-    [Test]
-    public void TryShow_OverriddenMenuTexts_PassesOverriddenTexts() {
-        TrayIconController sut = CreateSut(new TrayIconOptions { ToolTip = "T", OpenText = "Open", ExitText = "Quit" });
-
-        sut.TryShow();
-
-        Assert.That(adapter.CreateCalls[0], Is.EqualTo(("T", (Uri?)null, "Open", "Quit")));
     }
 
     [Test]
@@ -90,17 +81,14 @@ public sealed class TrayIconControllerTests {
     public void AdapterEvents_Raised_AreForwardedOnce() {
         TrayIconController sut = CreateSut();
         int open = 0;
-        int exit = 0;
         int balloon = 0;
         sut.OpenRequested += (_, _) => open++;
-        sut.ExitRequested += (_, _) => exit++;
         sut.BalloonClicked += (_, _) => balloon++;
 
         adapter.RaiseOpen();
-        adapter.RaiseExit();
         adapter.RaiseBalloonClicked();
 
-        Assert.That((open, exit, balloon), Is.EqualTo((1, 1, 1)));
+        Assert.That((open, balloon), Is.EqualTo((1, 1)));
     }
 
     [Test]
@@ -221,6 +209,166 @@ public sealed class TrayIconControllerTests {
         }
     }
 
+    [Test]
+    public void MenuRequested_Raised_CallsMenuOpeningBeforeShowMenuAndLayoutHasUpdates() {
+        TrayMenuItem item = new("舊");
+        TrayIconOptions options = new() { ToolTip = "T" };
+        options.MenuItems.Add(item);
+        List<string> order = [];
+        options.MenuOpening = () => {
+            order.Add("opening");
+            item.Text = "新";
+            item.IsChecked = true;
+        };
+        adapter.OnShowMenu = () => order.Add("show");
+        TrayIconController sut = CreateSut(options);
+
+        adapter.RaiseMenuRequested();
+
+        TrayMenuNode node = adapter.ShownLayouts[0].Nodes[1];
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(order, Is.EqualTo(new[] { "opening", "show" }));
+            Assert.That(node.Text, Is.EqualTo("新"));
+            Assert.That(node.IsChecked, Is.True);
+        }
+    }
+
+    [Test]
+    public void MenuRequested_MenuOpeningDisposesController_DoesNotShowMenu() {
+        TrayIconOptions options = new() { ToolTip = "T" };
+        TrayIconController? sut = null;
+        options.MenuOpening = () => sut!.Dispose();
+        sut = CreateSut(options);
+
+        adapter.RaiseMenuRequested();
+
+        Assert.That(adapter.ShownLayouts, Is.Empty);
+    }
+
+    [Test]
+    public void MenuRequested_NoMenuOpening_ShowsMenu() {
+        TrayIconController sut = CreateSut();
+
+        adapter.RaiseMenuRequested();
+
+        Assert.That(adapter.ShownLayouts, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void MenuRequested_SelectionIds_RaiseOpenExitOrItemClickOnce() {
+        TrayMenuItem item = new("A");
+        TrayIconOptions options = new() { ToolTip = "T" };
+        options.MenuItems.Add(item);
+        TrayIconController sut = CreateSut(options);
+        int open = 0;
+        int exit = 0;
+        int click = 0;
+        sut.OpenRequested += (_, _) => open++;
+        sut.ExitRequested += (_, _) => exit++;
+        item.Click += (_, _) => click++;
+
+        adapter.MenuSelections.Enqueue(1);
+        adapter.RaiseMenuRequested();
+        (int open, int exit, int click) afterOpen = (open, exit, click);
+        adapter.MenuSelections.Enqueue(2);
+        adapter.RaiseMenuRequested();
+        (int open, int exit, int click) afterExit = (open, exit, click);
+        adapter.MenuSelections.Enqueue(3);
+        adapter.RaiseMenuRequested();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(afterOpen, Is.EqualTo((1, 0, 0)));
+            Assert.That(afterExit, Is.EqualTo((1, 1, 0)));
+            Assert.That((open, exit, click), Is.EqualTo((1, 1, 1)));
+        }
+    }
+
+    [Test]
+    public void MenuRequested_NothingSelected_RaisesNoEvent() {
+        TrayMenuItem item = new("A");
+        TrayIconOptions options = new() { ToolTip = "T" };
+        options.MenuItems.Add(item);
+        TrayIconController sut = CreateSut(options);
+        int raised = 0;
+        sut.OpenRequested += (_, _) => raised++;
+        sut.ExitRequested += (_, _) => raised++;
+        item.Click += (_, _) => raised++;
+        adapter.MenuSelections.Enqueue(0);
+        adapter.MenuSelections.Enqueue(999);
+
+        adapter.RaiseMenuRequested();
+        adapter.RaiseMenuRequested();
+
+        Assert.That(raised, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void MenuRequested_ShowMenuThrows_DoesNotThrowAndLogsEvent4305() {
+        TrayIconController sut = CreateSut();
+        adapter.MenuFailure = new InvalidOperationException("boom");
+
+        Assert.DoesNotThrow(adapter.RaiseMenuRequested);
+
+        Assert.That(logger.Of(LogLevel.Warning).Select(entry => entry.EventId.Id), Is.EqualTo(new[] { 4305 }));
+    }
+
+    [Test]
+    public void MenuRequested_AfterDispose_DoesNotShowMenu() {
+        TrayIconController sut = CreateSut();
+        sut.Dispose();
+
+        adapter.RaiseMenuRequested();
+
+        Assert.That(adapter.ShownLayouts, Is.Empty);
+    }
+
+    [Test]
+    public void MenuRequested_WhileMenuIsShowing_IgnoresSecondRequest() {
+        TrayIconController sut = CreateSut();
+        adapter.OnShowMenu = adapter.RaiseMenuRequested;
+
+        adapter.RaiseMenuRequested();
+
+        Assert.That(adapter.ShownLayouts, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void MenuRequested_DisposedWhileMenuIsShowing_DoesNotRaiseClick() {
+        TrayMenuItem item = new("A");
+        TrayIconOptions options = new() { ToolTip = "T" };
+        options.MenuItems.Add(item);
+        TrayIconController sut = CreateSut(options);
+        int click = 0;
+        item.Click += (_, _) => click++;
+        adapter.OnShowMenu = sut.Dispose;
+        adapter.MenuSelections.Enqueue(3);
+
+        adapter.RaiseMenuRequested();
+
+        Assert.That(click, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void MenuRequested_MenuOpeningThrows_PropagatesWithoutShowMenuAndAllowsNextRequest() {
+        TrayIconOptions options = new() { ToolTip = "T" };
+        int calls = 0;
+        options.MenuOpening = () => {
+            if (calls++ == 0) {
+                throw new InvalidOperationException("boom");
+            }
+        };
+        TrayIconController sut = CreateSut(options);
+
+        Assert.Throws<InvalidOperationException>(adapter.RaiseMenuRequested);
+        int shownAfterFailure = adapter.ShownLayouts.Count;
+        adapter.RaiseMenuRequested();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(shownAfterFailure, Is.EqualTo(0));
+            Assert.That(adapter.ShownLayouts, Has.Count.EqualTo(1));
+        }
+    }
+
     private TrayIconController CreateSut(TrayIconOptions? options = null) {
         return new TrayIconController(options ?? new TrayIconOptions { ToolTip = "提示" }, adapter, dispatcher, logger);
     }
@@ -262,11 +410,19 @@ public sealed class TrayIconControllerTests {
 
         public event EventHandler? OpenRequested;
 
-        public event EventHandler? ExitRequested;
+        public event EventHandler? MenuRequested;
 
         public event EventHandler? BalloonClicked;
 
-        public List<(string ToolTip, Uri? IconUri, string? OpenText, string? ExitText)> CreateCalls { get; } = [];
+        public List<(string ToolTip, Uri? IconUri)> CreateCalls { get; } = [];
+
+        public List<TrayMenuLayout> ShownLayouts { get; } = [];
+
+        public Queue<int> MenuSelections { get; } = [];
+
+        public Exception? MenuFailure { get; set; }
+
+        public Action? OnShowMenu { get; set; }
 
         public List<bool> VisibleValues { get; } = [];
 
@@ -284,9 +440,9 @@ public sealed class TrayIconControllerTests {
 
         public int CallsOutsideDispatcher { get; private set; }
 
-        public void Create(string toolTip, Uri? iconUri, string? openText, string? exitText) {
+        public void Create(string toolTip, Uri? iconUri) {
             Record();
-            CreateCalls.Add((toolTip, iconUri, openText, exitText));
+            CreateCalls.Add((toolTip, iconUri));
             if (CreateFailures.Count > 0) {
                 throw CreateFailures.Dequeue();
             }
@@ -319,8 +475,18 @@ public sealed class TrayIconControllerTests {
             OpenRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        public void RaiseExit() {
-            ExitRequested?.Invoke(this, EventArgs.Empty);
+        public void RaiseMenuRequested() {
+            MenuRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        public int ShowMenu(TrayMenuLayout layout) {
+            ShownLayouts.Add(layout);
+            OnShowMenu?.Invoke();
+            if (MenuFailure is not null) {
+                throw MenuFailure;
+            }
+
+            return MenuSelections.Count > 0 ? MenuSelections.Dequeue() : 0;
         }
 
         public void RaiseBalloonClicked() {

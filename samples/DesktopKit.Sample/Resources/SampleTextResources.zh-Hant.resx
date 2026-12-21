@@ -102,6 +102,15 @@
   <data name="Settings.Language.SaveError" xml:space="preserve">
     <value>無法儲存語言設定。</value>
   </data>
+  <data name="Tray.ShowNotification" xml:space="preserve">
+    <value>顯示系統匣通知</value>
+  </data>
+  <data name="Tray.MinimizeOnClose" xml:space="preserve">
+    <value>關閉時縮到系統匣</value>
+  </data>
+  <data name="Tray.Language" xml:space="preserve">
+    <value>語言</value>
+  </data>
   <data name="Settings.Startup.UnknownReason" xml:space="preserve">
     <value>無法讀取目前的開機自動啟動設定，請稍後再試。</value>
   </data>

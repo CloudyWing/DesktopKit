@@ -1,4 +1,5 @@
 using System.Globalization;
+using CloudyWing.DesktopKit.Core;
 
 namespace CloudyWing.DesktopKit.Sample.Localization;
 
@@ -54,5 +55,28 @@ public static class SampleLanguageExtensions {
             "en" => SampleLanguage.English,
             _ => SampleLanguage.System
         };
+    }
+
+    /// <summary>
+    /// 取得目前實際生效、應顯示為選取項的語言。
+    /// </summary>
+    /// <param name="cultureService">介面語言服務。</param>
+    /// <returns>
+    /// 使用者選擇過語言時為該語言；從未選擇過、App 指定了不同於系統的預設語言時為該預設語言；否則為
+    /// <see cref="SampleLanguage.System" />。
+    /// </returns>
+    public static SampleLanguage GetDisplayedLanguage(this IUICultureService cultureService) {
+        ArgumentNullException.ThrowIfNull(cultureService);
+
+        // 使用者從未選擇過、App 指定了不同於系統的預設語言時，SelectedCulture 為 null，
+        // 但實際語言是預設語言，選單以預設語言作為選取項。
+        CultureInfo? selected = cultureService.SelectedCulture;
+        if (selected is null
+            && !string.Equals(cultureService.EffectiveCulture.Name, cultureService.SystemCulture.Name, StringComparison.OrdinalIgnoreCase)
+        ) {
+            return FromCulture(cultureService.EffectiveCulture);
+        }
+
+        return FromCulture(selected);
     }
 }

@@ -273,7 +273,13 @@ tray.ExitRequested += (_, _) => closeController.RequestExit();
 
 系統匣圖示：
 
-- 選單有「開啟」與「結束」兩項，文字可由 `OpenText` 與 `ExitText` 覆寫。兩者預設為 `null`，每次開啟選單時顯示目前 UI 語系的內建文字，語言切換後的下一次開啟即為新語言；指定字串後一律顯示該字串，不隨語言切換。雙擊圖示等同「開啟」。
+- 選單依序為「開啟」、App 的自訂項目與「結束」，由 Windows 依預設樣式繪製，不提供深色模式。「開啟」固定在最上方、「結束」固定在最下方，不能隱藏或移動，文字可由 `OpenText` 與 `ExitText` 覆寫。兩者預設為 `null`，每次開啟選單時顯示目前 UI 語系的內建文字，語言切換後的下一次開啟即為新語言；指定字串後一律顯示該字串，不隨語言切換。雙擊圖示等同「開啟」。
+- 自訂項目加入 `TrayIconOptions.MenuItems`，依加入順序顯示在「開啟」與「結束」之間。選單不會自動插入分隔線，需要時自行加入 `TrayMenuSeparator`，例如放在清單首尾，把自訂項目與「開啟」「結束」隔開。`MenuItems` 不可含 `null`，否則建構 `TrayIconService` 時擲出 `ArgumentException`。
+- `TrayMenuItem` 的 `Text` 不可為空白，`&` 標示存取鍵，`&&` 顯示為一個 `&`。`IsEnabled` 控制可否點選，`IsChecked` 控制勾選狀態。使用者選擇項目時，選單關閉後在 UI 執行緒觸發 `Click`。
+- `TrayMenuItem` 以第二個建構式帶入子項目即成為子選單，只支援一層，子項目不可再帶子選單，違反時擲出 `ArgumentException`。帶子選單的項目點選只展開子選單，不觸發 `Click`；`IsEnabled` 為 `false` 時子選單無法展開。
+- `MenuOpening` 在每次開啟選單前於 UI 執行緒同步執行，執行完畢後才建立選單，所以在其中更新的 `Text`、`IsEnabled` 與 `IsChecked` 於該次開啟即呈現，執行中切換語言後也在這裡重設自訂項目的文字。`MenuOpening` 擲出的例外不會被攔截，該次選單不會開啟。
+- 建構 `TrayIconService` 之後，選單的項目結構固定，對 `MenuItems` 的增刪不影響選單。項目的 `Text`、`IsEnabled` 與 `IsChecked` 沒有鎖，請在 UI 執行緒修改，例如在 `MenuOpening` 或 `Click` 中；修改於下一次開啟選單時呈現。同一個 `TrayMenuItem` 可出現在多個位置，各位置共用同一份狀態與 `Click`。
+- 以鍵盤叫出選單（Win+B 聚焦系統匣後按 Shift+F10 或選單鍵）時，選單出現在游標位置。選單無法顯示時，不擲出例外，只寫入記錄，下一次叫出選單會重新嘗試。
 - 圖示由 `IconUri`（WPF 資源的 pack URI）指定，未指定時使用系統預設的應用程式圖示。`ToolTip` 必須設定。
 - 圖示延遲到呼叫 `TryShow()` 才建立。建立或顯示失敗時回傳 `false` 並寫入記錄，不擲出例外，下次呼叫會重試。`Hide()` 隱藏圖示但不釋放。
 - `TryShowBalloon` 顯示氣泡通知，`StatusKind` 對應氣泡圖示。圖示尚未顯示時回傳 `false`，點擊氣泡會觸發 `BalloonClicked`。
@@ -281,6 +287,26 @@ tray.ExitRequested += (_, _) => closeController.RequestExit();
 - 建構 `TrayIconService` 之前必須已建立 `Application`。
 - 何時顯示或隱藏圖示由 App 決定，例如依使用者設定呼叫 `TryShow()` 與 `Hide()`。
 - 公開 API 不暴露 WinForms 型別，引用端不需要啟用 `UseWindowsForms`。
+
+加入自訂項目、分隔線與子選單的寫法如下。
+
+```csharp
+TrayMenuItem autoRun = new("開機時啟動");
+autoRun.Click += (_, _) => settings.AutoRun = !settings.AutoRun;
+
+TrayMenuItem traditionalChinese = new("繁體中文");
+TrayMenuItem english = new("English");
+TrayMenuItem language = new("語言", [traditionalChinese, english]);
+
+TrayIconOptions options = new() {
+    ToolTip = "我的 App",
+    // 選單開啟前同步執行，在這裡更新項目，該次開啟的選單即呈現
+    MenuOpening = () => autoRun.IsChecked = settings.AutoRun
+};
+options.MenuItems.Add(autoRun);
+options.MenuItems.Add(new TrayMenuSeparator());
+options.MenuItems.Add(language);
+```
 
 關閉流程：
 
@@ -295,7 +321,7 @@ tray.ExitRequested += (_, _) => closeController.RequestExit();
 - `RequestExit()` 略過 `MinimizeToTray`，直接走結束流程，供系統匣的「結束」使用。
 - `IsExitInProgress` 在已呼叫 `RequestExit()`，或關閉流程進行中、視窗已放行關閉時為 `true`，可由任何執行緒讀取。關閉作業逾時或失敗而還原視窗後恢復為 `false`。繪圖執行緒失效時，套件以它判定使用者是否正在結束程式，見「[繪圖執行緒失效後換新程序](#繪圖執行緒失效後換新程序)」。
 - `ShutdownAsync` 在視窗關閉之前執行。更新的「關閉時套用」（見「[關閉時套用](updates.md#關閉時套用)」）在 `OnExit` 釋放服務容器之後呼叫，因此順序為 `ShutdownAsync`、視窗關閉、`OnExit` 釋放服務容器、`ApplyOnExitAsync`。
-- 使用 `DesktopApp` 時，入口依 `MainWindow.Tray` 與 `MainWindow.CloseController` 建立系統匣與關閉流程，`BehaviorProvider`、`ShutdownAsync` 等在 `CloseController.Configure` 設定，`BusyCoordinator` 預設為服務容器的 `IBusyCoordinator`，兩者各自可用 `IsEnabled = false` 關閉。視窗關閉後，`OnExit` 先停止繪圖失效監看，再依序停止 Generic Host（`IHostedService` 與 `BackgroundService` 於此停止，等待至多 `HostOptions.ShutdownTimeout`，預設 5 秒）、釋放全域未處理例外攔截器、呼叫 `OnExiting`、釋放視窗資源與服務容器、釋放單一執行個體，最後套用更新，因此背景服務在容器釋放之前停止。每一步的例外只記錄，不中斷後續步驟。
+- 使用 `DesktopApp` 時，入口依 `MainWindow.Tray` 與 `MainWindow.CloseController` 建立系統匣與關閉流程，`BehaviorProvider`、`ShutdownAsync` 等在 `CloseController.Configure` 設定，系統匣的選單項目與 `MenuOpening` 在 `Tray.Configure` 設定（`Configure` 執行時 `app.Tray` 尚為 `null`，`MenuOpening` 與 `Click` 的處理常式改用 `app` 或已解析的服務），`BusyCoordinator` 預設為服務容器的 `IBusyCoordinator`。`Tray` 與 `CloseController` 各自可用 `IsEnabled = false` 關閉。視窗關閉後，`OnExit` 先停止繪圖失效監看，再依序停止 Generic Host（`IHostedService` 與 `BackgroundService` 於此停止，等待至多 `HostOptions.ShutdownTimeout`，預設 5 秒）、釋放全域未處理例外攔截器、呼叫 `OnExiting`、釋放視窗資源與服務容器、釋放單一執行個體，最後套用更新，因此背景服務在容器釋放之前停止。每一步的例外只記錄，不中斷後續步驟。
 
 讓使用者在設定頁選擇關閉行為時，使用 `CloseBehaviorSettingsSection<TValue>`。區塊只顯示選項並回報選擇，儲存由 App 負責；App 把選擇存進自己的設定，`WindowCloseOptions.BehaviorProvider` 在每次關閉時讀取同一份設定，兩者即可連動。
 

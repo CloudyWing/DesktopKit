@@ -58,7 +58,7 @@
             new() { Value = CloseBehavior.Exit, Text = T["Settings.CloseBehavior.Exit"] },
             new() { Value = CloseBehavior.MinimizeToTray, Text = T["Settings.CloseBehavior.MinimizeToTray"] }
         ];
-        language = GetDisplayedLanguage();
+        language = UICultureService.GetDisplayedLanguage();
         Host.Changed += OnStateChanged;
         Services.Changed += OnStateChanged;
 
@@ -69,19 +69,6 @@
     public void Dispose() {
         Host.Changed -= OnStateChanged;
         Services.Changed -= OnStateChanged;
-    }
-
-    // 使用者從未選擇過、App 指定了不同於系統的預設語言時，SelectedCulture 為 null，
-    // 但實際語言是預設語言，選單以預設語言作為選取項。
-    private SampleLanguage GetDisplayedLanguage() {
-        CultureInfo? selected = UICultureService.SelectedCulture;
-        if (selected is null
-            && !string.Equals(UICultureService.EffectiveCulture.Name, UICultureService.SystemCulture.Name, StringComparison.OrdinalIgnoreCase)
-        ) {
-            return SampleLanguageExtensions.FromCulture(UICultureService.EffectiveCulture);
-        }
-
-        return SampleLanguageExtensions.FromCulture(selected);
     }
 
     // 切換立即生效；儲存失敗時語言維持原狀，下拉選單回到實際生效的值並顯示錯誤，下一次成功切換時清除。
@@ -95,7 +82,7 @@
             }
         } finally {
             languageSaving = false;
-            language = GetDisplayedLanguage();
+            language = UICultureService.GetDisplayedLanguage();
         }
     }
 

@@ -165,7 +165,7 @@ public sealed class TrayIconControllerBalloonDataTests {
             remove { }
         }
 
-        public event EventHandler? ExitRequested {
+        public event EventHandler? MenuRequested {
             add { }
             remove { }
         }
@@ -180,7 +180,11 @@ public sealed class TrayIconControllerBalloonDataTests {
             BalloonClicked?.Invoke(this, EventArgs.Empty);
         }
 
-        public void Create(string toolTip, Uri? iconUri, string? openText, string? exitText) {
+        public void Create(string toolTip, Uri? iconUri) {
+        }
+
+        public int ShowMenu(TrayMenuLayout layout) {
+            return 0;
         }
 
         public void SetVisible(bool isVisible) {

@@ -6,7 +6,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CloudyWing.DesktopKit.Wpf;
 
 /// <summary>
-/// 系統匣圖示：選單含「開啟」與「結束」、雙擊開啟、可顯示氣泡通知。圖示延遲到 <see cref="TryShow" /> 才建立。
+/// 系統匣圖示：右鍵選單由 Windows 繪製，「開啟」固定在最上方、「結束」固定在最下方，中間可加入 App 的自訂項目與一層子選單
+/// （<see cref="TrayIconOptions.MenuItems" />），並可在選單開啟前更新項目（<see cref="TrayIconOptions.MenuOpening" />）；
+/// 另支援雙擊開啟與氣泡通知。圖示延遲到 <see cref="TryShow" /> 才建立。
 /// </summary>
 /// <remarks>
 /// <para>
@@ -30,7 +32,7 @@ public sealed class TrayIconService : IDisposable {
     /// <param name="options">系統匣圖示選項。</param>
     /// <param name="logger">記錄器。</param>
     /// <exception cref="ArgumentNullException"><paramref name="options" /> 為 <see langword="null" />。</exception>
-    /// <exception cref="ArgumentException"><paramref name="options" /> 的提示文字為空白。</exception>
+    /// <exception cref="ArgumentException"><paramref name="options" /> 的提示文字為空白，或 <see cref="TrayIconOptions.MenuItems" /> 含 <see langword="null" />。</exception>
     /// <exception cref="InvalidOperationException"><c>Application</c> 尚未建立。</exception>
     public TrayIconService(TrayIconOptions options, ILogger<TrayIconService>? logger = null) {
         ArgumentNullException.ThrowIfNull(options);
@@ -40,12 +42,7 @@ public sealed class TrayIconService : IDisposable {
             ?? throw new InvalidOperationException("必須在 Application 建立之後才能建立系統匣圖示。");
 
         // 複製選項，避免建構後的修改影響延遲建立的圖示。
-        TrayIconOptions snapshot = new() {
-            ToolTip = options.ToolTip,
-            IconUri = options.IconUri,
-            OpenText = options.OpenText,
-            ExitText = options.ExitText
-        };
+        TrayIconOptions snapshot = options.Snapshot();
         controller = new TrayIconController(
             snapshot,
             new NotifyIconAdapter(),

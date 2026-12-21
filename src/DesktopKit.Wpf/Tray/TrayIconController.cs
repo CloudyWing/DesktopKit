@@ -20,6 +20,7 @@ internal sealed partial class TrayIconController : IDisposable {
     private volatile bool isVisible;
     private string? balloonData;
     private bool isBalloonTagged;
+    private bool isMenuOpen;
 
     internal TrayIconController(
         TrayIconOptions options,
@@ -37,7 +38,7 @@ internal sealed partial class TrayIconController : IDisposable {
         this.dispatcher = dispatcher;
         this.logger = logger;
         adapter.OpenRequested += OnAdapterOpenRequested;
-        adapter.ExitRequested += OnAdapterExitRequested;
+        adapter.MenuRequested += OnAdapterMenuRequested;
         adapter.BalloonClicked += OnAdapterBalloonClicked;
     }
 
@@ -59,7 +60,7 @@ internal sealed partial class TrayIconController : IDisposable {
 
             try {
                 if (!isCreated) {
-                    adapter.Create(options.ToolTip, options.IconUri, options.OpenText, options.ExitText);
+                    adapter.Create(options.ToolTip, options.IconUri);
                     isCreated = true;
                 }
 
@@ -126,7 +127,7 @@ internal sealed partial class TrayIconController : IDisposable {
             isVisible = false;
             ClearBalloonState();
             adapter.OpenRequested -= OnAdapterOpenRequested;
-            adapter.ExitRequested -= OnAdapterExitRequested;
+            adapter.MenuRequested -= OnAdapterMenuRequested;
             adapter.BalloonClicked -= OnAdapterBalloonClicked;
             try {
                 adapter.Dispose();
@@ -148,8 +149,51 @@ internal sealed partial class TrayIconController : IDisposable {
         OpenRequested?.Invoke(this, e);
     }
 
-    private void OnAdapterExitRequested(object? sender, EventArgs e) {
-        ExitRequested?.Invoke(this, e);
+    private void OnAdapterMenuRequested(object? sender, EventArgs e) {
+        // 選單顯示期間（巢狀訊息迴圈）可能再收到右鍵，不重複開啟。
+        if (isDisposed || isMenuOpen) {
+            return;
+        }
+
+        isMenuOpen = true;
+        try {
+            // 掛鉤與點擊處理常式擲出的例外不攔截，交給 UI 執行緒的未處理例外路徑。
+            options.MenuOpening?.Invoke();
+
+            // 掛鉤內可能釋放了服務，此時不再顯示選單。
+            if (isDisposed) {
+                return;
+            }
+
+            TrayMenuLayout layout = TrayMenuLayout.Build(options.OpenText, options.ExitText, [.. options.MenuItems]);
+            int selected;
+            try {
+                selected = adapter.ShowMenu(layout);
+            } catch (Exception exception) {
+                LogMenuFailed(exception);
+                return;
+            }
+
+            // 選單顯示期間被釋放時，不分派點擊。
+            if (isDisposed) {
+                return;
+            }
+
+            TrayMenuCommand command = layout.Resolve(selected);
+            switch (command.Kind) {
+                case TrayMenuCommandKind.Open:
+                    OpenRequested?.Invoke(this, EventArgs.Empty);
+                    break;
+                case TrayMenuCommandKind.Exit:
+                    ExitRequested?.Invoke(this, EventArgs.Empty);
+                    break;
+                case TrayMenuCommandKind.Item:
+                    command.Item!.RaiseClick();
+                    break;
+            }
+        } finally {
+            isMenuOpen = false;
+        }
     }
 
     private void OnAdapterBalloonClicked(object? sender, EventArgs e) {
@@ -178,4 +222,7 @@ internal sealed partial class TrayIconController : IDisposable {
 
     [LoggerMessage(EventId = 4304, Level = LogLevel.Warning, Message = "釋放系統匣圖示時擲出例外。")]
     private partial void LogDisposeFailed(Exception exception);
+
+    [LoggerMessage(EventId = 4305, Level = LogLevel.Warning, Message = "無法顯示系統匣選單。")]
+    private partial void LogMenuFailed(Exception exception);
 }

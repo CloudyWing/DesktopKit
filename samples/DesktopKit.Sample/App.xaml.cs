@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using CloudyWing.DesktopKit.Core;
 using CloudyWing.DesktopKit.Hosting;
 using CloudyWing.DesktopKit.MudBlazor;
+using CloudyWing.DesktopKit.Sample.Localization;
 using CloudyWing.DesktopKit.Sample.Resources;
 using CloudyWing.DesktopKit.Sample.Simulation;
 using CloudyWing.DesktopKit.Updates;
@@ -79,6 +80,9 @@ public partial class App : Application {
             close.ShutdownTimeout = TimeSpan.FromSeconds(3);
         };
 
+        // 在「開啟」與「結束」之間加入自訂項目；設定在圖示建立之前完成，項目的文字與狀態在選單開啟前更新。
+        options.MainWindow.Tray.Configure = ConfigureTrayMenu;
+
         // 取代 Show()：帶 --start-minimized 時隱藏到系統匣，--without-tray 時示範沒有系統匣的最小化。
         options.InitialPresentation.Replacement = (window, startMinimized, tray) => {
             ILogger logger = desktop.Services.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
@@ -93,6 +97,57 @@ public partial class App : Application {
 
         // 事件在 UI 執行緒觸發；是否還原視窗由入口依啟動時最小化參數決定。
         desktop.ActivationRequested += (_, e) => _ = HandleActivationAsync(e);
+    }
+
+    // 示範系統匣選單的自訂項目：一般項目、勾選項目、分隔線與一層子選單。選單開啟前才以目前語言與狀態更新項目，
+    // 所以執行中切換語言之後，下一次開啟的選單就是新語言。
+    private static void ConfigureTrayMenu(TrayIconOptions tray, DesktopApp app) {
+        IStringLocalizer<SampleTextResources> text = app.Services.GetRequiredService<IStringLocalizer<SampleTextResources>>();
+        SampleHostControl control = app.Services.GetRequiredService<SampleHostControl>();
+        IUICultureService cultureService = app.Services.GetRequiredService<IUICultureService>();
+
+        TrayMenuItem showNotification = new(text["Tray.ShowNotification"]);
+        showNotification.Click += (_, _) => control.ShowTrayBalloon?.Invoke();
+
+        TrayMenuItem minimizeOnClose = new(text["Tray.MinimizeOnClose"]);
+        minimizeOnClose.Click += (_, _) => control.CloseBehavior = control.CloseBehavior == CloseBehavior.MinimizeToTray
+            ? CloseBehavior.Exit
+            : CloseBehavior.MinimizeToTray;
+
+        // 「繁體中文」「English」是各語言的自稱，不隨介面語言翻譯。
+        TrayMenuItem followSystem = new(text["Settings.Language.System"]);
+        TrayMenuItem traditionalChinese = new("繁體中文");
+        TrayMenuItem english = new("English");
+        (SampleLanguage Language, TrayMenuItem Item)[] languages = [
+            (SampleLanguage.System, followSystem),
+            (SampleLanguage.TraditionalChinese, traditionalChinese),
+            (SampleLanguage.English, english)
+        ];
+        foreach ((SampleLanguage language, TrayMenuItem item) in languages) {
+            // 儲存失敗的提示由設定頁負責，這裡不處理結果；失敗時語言維持原狀，下一次開啟選單依實際語言勾選。
+            item.Click += (_, _) => _ = cultureService.SetCultureAsync(language.ToCulture());
+        }
+
+        TrayMenuItem languageMenu = new(text["Tray.Language"], [followSystem, traditionalChinese, english]);
+
+        tray.MenuItems.Add(showNotification);
+        tray.MenuItems.Add(minimizeOnClose);
+        tray.MenuItems.Add(new TrayMenuSeparator());
+        tray.MenuItems.Add(languageMenu);
+        tray.MenuItems.Add(new TrayMenuSeparator());
+
+        tray.MenuOpening = () => {
+            showNotification.Text = text["Tray.ShowNotification"];
+            minimizeOnClose.Text = text["Tray.MinimizeOnClose"];
+            minimizeOnClose.IsChecked = control.CloseBehavior == CloseBehavior.MinimizeToTray;
+            languageMenu.Text = text["Tray.Language"];
+            followSystem.Text = text["Settings.Language.System"];
+
+            SampleLanguage displayed = cultureService.GetDisplayedLanguage();
+            foreach ((SampleLanguage language, TrayMenuItem item) in languages) {
+                item.IsChecked = language == displayed;
+            }
+        };
     }
 
     private static bool HasArgument(DesktopApp app, string argument) {

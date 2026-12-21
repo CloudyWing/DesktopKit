@@ -39,4 +39,5 @@ UICultureChangeResult result = await cultureService.SetCultureAsync(new CultureI
 - `AppShell` 在切換後重建路由子樹，頁面重新初始化，見「[元件說明](shell-and-components.md#元件說明)」。
 - 經 `DesktopKitStringLocalizer` 讀取的文字（DesktopKit 元件、`AppShell` 與 App 以 `DesktopKitStringLocalizer<TResource>` 讀取的文字）隨切換更新。日期與數字格式（`CurrentCulture`）不變。
 - `TrayIconOptions.OpenText`、`ExitText`，`WindowCloseOptions` 的三個訊息，`GlobalExceptionOptions.ErrorTitle`、`ErrorMessage` 與 `BusyCoordinatorUpdateApplyGateOptions.BusyReason`、`ClosingReason` 預設為 `null`，顯示時使用目前語言的內建文字；App 指定字串後一律顯示該字串，不隨切換變動。
+- 系統匣選單的自訂項目（`TrayIconOptions.MenuItems`）文字由 App 負責在地化，不會隨切換自動更新。在 `TrayIconOptions.MenuOpening` 以目前語言重設各項目的 `Text`，切換後下一次開啟的選單即為新語言，寫法見「[系統匣與關閉流程](wpf-host.md#系統匣與關閉流程)」。
 - 啟動時才顯示的文字（`StartupGuardOptions`、`WebView2RuntimeOptions` 與單一執行個體逾時訊息）在建立選項物件時取得預設值，不隨切換變動。更新狀態已記錄的失敗原因文字也維持記錄當時的語言。

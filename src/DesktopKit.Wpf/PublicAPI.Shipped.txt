@@ -180,6 +180,9 @@ CloudyWing.DesktopKit.Wpf.TrayIconOptions.ExitText.get -> string?
 CloudyWing.DesktopKit.Wpf.TrayIconOptions.ExitText.set -> void
 CloudyWing.DesktopKit.Wpf.TrayIconOptions.IconUri.get -> System.Uri?
 CloudyWing.DesktopKit.Wpf.TrayIconOptions.IconUri.set -> void
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.MenuItems.get -> System.Collections.Generic.IList<CloudyWing.DesktopKit.Wpf.TrayMenuEntry!>!
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.MenuOpening.get -> System.Action?
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.MenuOpening.set -> void
 CloudyWing.DesktopKit.Wpf.TrayIconOptions.OpenText.get -> string?
 CloudyWing.DesktopKit.Wpf.TrayIconOptions.OpenText.set -> void
 CloudyWing.DesktopKit.Wpf.TrayIconOptions.ToolTip.get -> string!
@@ -198,6 +201,20 @@ CloudyWing.DesktopKit.Wpf.TrayIconService.TryShow() -> bool
 CloudyWing.DesktopKit.Wpf.TrayIconService.TryShowBalloon(string! title, string! message) -> bool
 CloudyWing.DesktopKit.Wpf.TrayIconService.TryShowBalloon(string! title, string! message, CloudyWing.DesktopKit.Core.StatusKind kind) -> bool
 CloudyWing.DesktopKit.Wpf.TrayIconService.TryShowBalloon(string! title, string! message, CloudyWing.DesktopKit.Core.StatusKind kind, string? data) -> bool
+CloudyWing.DesktopKit.Wpf.TrayMenuEntry
+CloudyWing.DesktopKit.Wpf.TrayMenuItem
+CloudyWing.DesktopKit.Wpf.TrayMenuItem.Click -> System.EventHandler?
+CloudyWing.DesktopKit.Wpf.TrayMenuItem.IsChecked.get -> bool
+CloudyWing.DesktopKit.Wpf.TrayMenuItem.IsChecked.set -> void
+CloudyWing.DesktopKit.Wpf.TrayMenuItem.IsEnabled.get -> bool
+CloudyWing.DesktopKit.Wpf.TrayMenuItem.IsEnabled.set -> void
+CloudyWing.DesktopKit.Wpf.TrayMenuItem.Items.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Wpf.TrayMenuEntry!>!
+CloudyWing.DesktopKit.Wpf.TrayMenuItem.Text.get -> string!
+CloudyWing.DesktopKit.Wpf.TrayMenuItem.Text.set -> void
+CloudyWing.DesktopKit.Wpf.TrayMenuItem.TrayMenuItem(string! text) -> void
+CloudyWing.DesktopKit.Wpf.TrayMenuItem.TrayMenuItem(string! text, System.Collections.Generic.IEnumerable<CloudyWing.DesktopKit.Wpf.TrayMenuEntry!>! items) -> void
+CloudyWing.DesktopKit.Wpf.TrayMenuSeparator
+CloudyWing.DesktopKit.Wpf.TrayMenuSeparator.TrayMenuSeparator() -> void
 CloudyWing.DesktopKit.Wpf.TrayNotificationOptions
 CloudyWing.DesktopKit.Wpf.TrayNotificationOptions.ShowTrayIconIfHidden.get -> bool
 CloudyWing.DesktopKit.Wpf.TrayNotificationOptions.ShowTrayIconIfHidden.set -> void

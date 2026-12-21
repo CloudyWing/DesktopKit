@@ -102,6 +102,15 @@
   <data name="Settings.Language.SaveError" xml:space="preserve">
     <value>Couldn't save the language setting.</value>
   </data>
+  <data name="Tray.ShowNotification" xml:space="preserve">
+    <value>Show tray notification</value>
+  </data>
+  <data name="Tray.MinimizeOnClose" xml:space="preserve">
+    <value>Minimize to tray on close</value>
+  </data>
+  <data name="Tray.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
   <data name="Settings.Startup.UnknownReason" xml:space="preserve">
     <value>Couldn't read the current start-with-Windows setting. Try again later.</value>
   </data>
