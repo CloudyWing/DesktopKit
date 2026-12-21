@@ -105,6 +105,15 @@ public sealed class PublicApiEvolutionTests {
     [TestCase(typeof(UpdateOffer))]
     [TestCase(typeof(UpdateState))]
     [TestCase(typeof(MessageOptions))]
+    [TestCase(typeof(AtomicWriteOptions))]
+    [TestCase(typeof(BusyOperationOptions))]
+    [TestCase(typeof(ConfirmOptions))]
+    [TestCase(typeof(FilePickerOptions))]
+    [TestCase(typeof(FolderPickerOptions))]
+    [TestCase(typeof(SaveFilePickerOptions))]
+    [TestCase(typeof(StopAcceptingOptions))]
+    [TestCase(typeof(TrackedOperationOptions))]
+    [TestCase(typeof(DesktopKitThemeOptions))]
     public void PublicRecords_AreNotPositionalRecords(Type recordType) {
         ConstructorInfo[] publicConstructors = recordType.GetConstructors(BindingFlags.Public | BindingFlags.Instance);
 
