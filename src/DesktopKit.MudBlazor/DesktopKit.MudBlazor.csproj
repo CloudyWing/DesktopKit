@@ -5,7 +5,9 @@
     <NoWarn>$(NoWarn);RS0041</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="MudBlazor" Version="9.11.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="11.0.1" />
+    <PackageReference Include="MudBlazor" Version="9.16.0" />
     <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>

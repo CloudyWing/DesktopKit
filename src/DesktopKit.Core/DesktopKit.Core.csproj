@@ -3,8 +3,8 @@
     <Description>桌面 App 的核心共用套件，提供原子檔案儲存、泛型 JSON 設定儲存（含設定檔版本遷移與出廠範本）、使用者資料目錄、輪替檔案記錄、忙碌狀態協調（含作業鍵觀察與具名作業的進度與取消）、診斷資訊與應用程式版本、原生服務介面（檔案對話框、剪貼簿與外部啟動）、使用者通知介面與確認對話框核心服務。不依賴 Blazor、MudBlazor 與 WPF。</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.8" />
-    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="10.0.8" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.8" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
   </ItemGroup>
 </Project>

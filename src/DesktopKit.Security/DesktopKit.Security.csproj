@@ -3,6 +3,6 @@
     <Description>桌面 App 的機密保護套件，提供以 Windows DPAPI 保護位元組與字串的介面與實作。只支援 Windows。</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
   </ItemGroup>
 </Project>

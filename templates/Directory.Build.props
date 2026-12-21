@@ -11,7 +11,7 @@
     <None Include="$(MSBuildThisFileDirectory)..\build\icon.png" Pack="true" PackagePath="\" Link="icon.png" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MinVer" Version="7.0.0">
+    <PackageReference Include="MinVer" Version="8.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

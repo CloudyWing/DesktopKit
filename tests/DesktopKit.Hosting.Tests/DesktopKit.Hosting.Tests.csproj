@@ -10,11 +10,11 @@
     <ProjectReference Include="..\..\src\DesktopKit.Testing.Desktop\DesktopKit.Testing.Desktop.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="bunit" Version="2.13.3" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
-    <PackageReference Include="NSubstitute" Version="5.3.0" />
-    <PackageReference Include="NUnit" Version="4.4.0" />
-    <PackageReference Include="NUnit3TestAdapter" Version="6.1.0" />
+    <PackageReference Include="bunit" Version="2.15.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
+    <PackageReference Include="NUnit" Version="5.0.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\DesktopKit.Tests\Support\ListLogger.cs" Link="Support\ListLogger.cs" />
