@@ -104,6 +104,7 @@ public sealed class PublicApiEvolutionTests {
     [TestCase(typeof(UpdateSourceSelection))]
     [TestCase(typeof(UpdateOffer))]
     [TestCase(typeof(UpdateState))]
+    [TestCase(typeof(MessageOptions))]
     public void PublicRecords_AreNotPositionalRecords(Type recordType) {
         ConstructorInfo[] publicConstructors = recordType.GetConstructors(BindingFlags.Public | BindingFlags.Instance);
 
@@ -131,6 +132,22 @@ public sealed class PublicApiEvolutionTests {
     }
 
     [Test]
+    public void IPromptService_ShowMessageAsync_HasSingleOverloadWithOptionsObject() {
+        MethodInfo[] showMessage = [.. typeof(IPromptService).GetMethods()
+            .Where(method => method.Name == nameof(IPromptService.ShowMessageAsync))
+        ];
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(showMessage, Has.Length.EqualTo(1));
+            Assert.That(
+                showMessage[0].GetParameters().Select(parameter => parameter.ParameterType),
+                Is.EqualTo(new[] { typeof(string), typeof(string), typeof(MessageOptions) })
+            );
+            Assert.That(showMessage[0].GetParameters()[2].IsOptional, Is.True);
+        }
+    }
+
+    [Test]
     public void DesktopKitTheme_Create_HasSingleOverloadWithOptionsObject() {
         MethodInfo[] create = [.. typeof(DesktopKitTheme).GetMethods()
             .Where(method => method.Name == nameof(DesktopKitTheme.Create))
@@ -154,6 +171,7 @@ public sealed class PublicApiEvolutionTests {
             Assert.That(new StopAcceptingOptions().CancelActiveOperations, Is.True);
             Assert.That(new ConfirmOptions().ConfirmText, Is.Null);
             Assert.That(new ConfirmOptions().CancelText, Is.Null);
+            Assert.That(new MessageOptions().OkText, Is.Null);
         }
     }
 }

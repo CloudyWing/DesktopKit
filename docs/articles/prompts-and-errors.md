@@ -14,11 +14,11 @@ bool confirmed = await prompts.ConfirmAsync("刪除項目", "確定要刪除這�
     ConfirmText = "刪除",
     CancelText = "保留"
 });
-bool acknowledged = await prompts.ShowMessageAsync("提示", "已完成。");   // 只有一個確定鈕
+bool acknowledged = await prompts.ShowMessageAsync("提示", "已完成。", new MessageOptions { OkText = "知道了" });   // 只有一個確定鈕
 ```
 
 - `Notify` 以 Snackbar 顯示通知。`StatusKind` 的 `Info`、`Success`、`Warning`、`Error` 依序對應 MudBlazor 的 `Severity.Info`、`Success`、`Warning`、`Error`，App 也可直接使用 `StatusKindExtensions.ToSeverity`。
-- 按鈕文字可由 App 傳入，`ConfirmAsync` 以 `ConfirmOptions` 的 `ConfirmText` 與 `CancelText` 指定，未傳入或空白時，確認鈕與訊息對話框的確定鈕、取消鈕顯示目前 UI 語系的預設文字，繁體中文為「確定」與「取消」，英文為 "OK" 與 "Cancel"。
+- 按鈕文字可由 App 傳入，`ConfirmAsync` 以 `ConfirmOptions` 的 `ConfirmText` 與 `CancelText` 指定，`ShowMessageAsync` 以 `MessageOptions` 的 `OkText` 指定，未傳入或空白時，確認鈕與訊息對話框的確定鈕、取消鈕顯示目前 UI 語系的預設文字，繁體中文為「確定」與「取消」，英文為 "OK" 與 "Cancel"。
 - `ConfirmAsync` 在使用者按下確認鈕時回傳 `true`；按下取消鈕、按 ESC 或關閉對話框時回傳 `false`。`ShowMessageAsync` 在使用者按下確定鈕時回傳 `true`，其他情況回傳 `false`。
 - 沒有顯示用的元件、顯示失敗，或 WebView 重建使顯示對話框的元件被釋放時，等待中的呼叫回傳 `false`，不會一直等待，也不向呼叫端擲出例外；`Notify` 在沒有顯示用的元件時丟棄通知。
 - 有多個 WebView 時，最後一個仍存在的 `PromptBridge` 負責顯示。

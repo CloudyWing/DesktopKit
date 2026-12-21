@@ -21,10 +21,10 @@ public interface IPromptService {
     /// </summary>
     /// <param name="title">標題。</param>
     /// <param name="message">訊息。</param>
-    /// <param name="okText">確定鈕的文字；為 <see langword="null" /> 或空白時使用語系資源的確認文字。</param>
+    /// <param name="options">確定鈕的文字；為 <see langword="null" /> 時使用語系資源的確認文字。</param>
     /// <returns>使用者按下確定鈕時為 <see langword="true" />；以其他方式關閉、無法顯示或對話框消失時為 <see langword="false" />。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="title" /> 或 <paramref name="message" /> 為 <see langword="null" />。</exception>
-    Task<bool> ShowMessageAsync(string title, string message, string? okText = null);
+    Task<bool> ShowMessageAsync(string title, string message, MessageOptions? options = null);
 
     /// <summary>
     /// 顯示含確認與取消鈕的確認對話框，並等待使用者回應。

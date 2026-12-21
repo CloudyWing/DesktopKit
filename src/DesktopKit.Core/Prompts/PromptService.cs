@@ -58,11 +58,11 @@ internal sealed partial class PromptService : IPromptService, IPromptPresenterRe
         }
     }
 
-    public async Task<bool> ShowMessageAsync(string title, string message, string? okText = null) {
+    public async Task<bool> ShowMessageAsync(string title, string message, MessageOptions? options = null) {
         ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(message);
 
-        string resolvedOkText = string.IsNullOrWhiteSpace(okText) ? PromptTexts.Confirm : okText;
+        string resolvedOkText = string.IsNullOrWhiteSpace(options?.OkText) ? PromptTexts.Confirm : options.OkText;
         return await PresentAsync(presenter => presenter.ShowMessageAsync(title, message, resolvedOkText)).ConfigureAwait(false);
     }
 

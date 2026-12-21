@@ -67,7 +67,7 @@ public sealed class UserDataDirectory {
         }
 
         string baseRoot = Path.GetFullPath(localAppData);
-        // 資料夾名稱附加 .Data，避免與安裝程式預設以 App 名稱命名的安裝目錄重疊，解除安裝、重新安裝或修復時資料不會被一併清空。
+        // 資料夾名稱附加 .Data，避免與安裝程式預設以 App 名稱命名的安裝目錄重疊，解除安裝或再次執行安裝程式時資料不會被一併清空。
         string appRoot = Path.GetFullPath(Path.Combine(baseRoot, appName + DataFolderSuffix));
         if (!IsStrictlyInside(baseRoot, appRoot) || !IsDirectChild(baseRoot, appRoot)) {
             throw new ArgumentException("App 名稱必須能解析為本機應用程式資料目錄之下的單一資料夾。", nameof(appName));

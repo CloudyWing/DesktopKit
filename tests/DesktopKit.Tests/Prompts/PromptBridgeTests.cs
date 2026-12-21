@@ -77,7 +77,7 @@ public sealed class PromptBridgeTests : ComponentTestFixture {
     public async Task ShowMessageAsync_ClickOkButton_ReturnsTrueWithSingleButtonAsync() {
         RenderShell();
 
-        Task<bool> pending = prompts.ShowMessageAsync("提示", "已完成", "知道了");
+        Task<bool> pending = prompts.ShowMessageAsync("提示", "已完成", new MessageOptions { OkText = "知道了" });
         dialogs.WaitForState(() => dialogs.HasButton("知道了"));
 
         using (Assert.EnterMultipleScope()) {
@@ -92,7 +92,7 @@ public sealed class PromptBridgeTests : ComponentTestFixture {
     }
 
     [Test]
-    public async Task ShowMessageAsync_NullOkText_ShowsDefaultButtonTextAsync() {
+    public async Task ShowMessageAsync_NoOptions_ShowsDefaultButtonTextAsync() {
         RenderShell();
 
         Task<bool> pending = prompts.ShowMessageAsync("提示", "已完成");

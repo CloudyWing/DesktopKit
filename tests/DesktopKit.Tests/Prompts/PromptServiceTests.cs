@@ -110,7 +110,7 @@ public sealed class PromptServiceTests {
         presenter.ShowMessageAsync(default!, default!, default!).ReturnsForAnyArgs(Task.FromResult(true));
         sut.Attach(presenter);
 
-        await sut.ShowMessageAsync("提示", "已完成", "知道了");
+        await sut.ShowMessageAsync("提示", "已完成", new MessageOptions { OkText = "知道了" });
 
         await presenter.Received(1).ShowMessageAsync("提示", "已完成", "知道了");
     }
@@ -123,7 +123,18 @@ public sealed class PromptServiceTests {
         presenter.ShowMessageAsync(default!, default!, default!).ReturnsForAnyArgs(Task.FromResult(true));
         sut.Attach(presenter);
 
-        await sut.ShowMessageAsync("提示", "已完成", okText);
+        await sut.ShowMessageAsync("提示", "已完成", new MessageOptions { OkText = okText });
+
+        await presenter.Received(1).ShowMessageAsync("提示", "已完成", "確定");
+    }
+
+    [Test]
+    public async Task ShowMessageAsync_NullOptions_UsesDefaultTextAsync() {
+        IPromptPresenter presenter = CreatePresenter();
+        presenter.ShowMessageAsync(default!, default!, default!).ReturnsForAnyArgs(Task.FromResult(true));
+        sut.Attach(presenter);
+
+        await sut.ShowMessageAsync("提示", "已完成");
 
         await presenter.Received(1).ShowMessageAsync("提示", "已完成", "確定");
     }

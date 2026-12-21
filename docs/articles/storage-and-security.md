@@ -82,7 +82,7 @@ services.AddDesktopKitStorage("MyApp", options => {
 });
 ```
 
-以 Velopack 發佈時，Velopack 預設把 App 安裝在 `%LocalAppData%\{packId}`，解除安裝、重新安裝或修復時會清空這個目錄。預設資料目錄名稱附加 `.Data`，因此 App 名稱與 packId 相同時，使用者資料也不在安裝目錄內。以 `RootOverride` 指定位置時，不要指到安裝目錄之內。
+以 Velopack 發佈時，Velopack 預設把 App 安裝在 `%LocalAppData%\{packId}`，解除安裝或再次執行安裝程式時會清空這個目錄。預設資料目錄名稱附加 `.Data`，因此 App 名稱與 packId 相同時，使用者資料也不在安裝目錄內。以 `RootOverride` 指定位置時，不要指到安裝目錄之內。
 
 以 MSIX 套件身分執行時，系統會把對 `%LocalAppData%` 的寫入導向套件的 `LocalCache\Local`。使用 `DesktopApp` 時，入口自動以 `IPackageIdentity.LocalApplicationDataPath` 設定 `LocalApplicationDataRoot`，資料目錄因此位於 `<LocalCache>\Local\{appName}.Data`，使用者在檔案總管看到的路徑與程式寫入的位置一致。WebView2 的使用者資料夾同樣放在 `<LocalCache>\Local\{appName}.Data\webview2`，App 自行指定 `UserDataFolder` 時以 App 的設定為準。`ConfigureDataDirectory` 可再覆寫，且會被呼叫兩次（啟動時讀取語言偏好一次、建立容器一次），內容須不含副作用。
 

@@ -270,7 +270,7 @@ CloudyWing.DesktopKit.Core.IPromptPresenterRegistry.DetachAll() -> void
 CloudyWing.DesktopKit.Core.IPromptService
 CloudyWing.DesktopKit.Core.IPromptService.ConfirmAsync(string! title, string! message, CloudyWing.DesktopKit.Core.ConfirmOptions? options = null) -> System.Threading.Tasks.Task<bool>!
 CloudyWing.DesktopKit.Core.IPromptService.Notify(CloudyWing.DesktopKit.Core.StatusKind kind, string! message) -> void
-CloudyWing.DesktopKit.Core.IPromptService.ShowMessageAsync(string! title, string! message, string? okText = null) -> System.Threading.Tasks.Task<bool>!
+CloudyWing.DesktopKit.Core.IPromptService.ShowMessageAsync(string! title, string! message, CloudyWing.DesktopKit.Core.MessageOptions? options = null) -> System.Threading.Tasks.Task<bool>!
 CloudyWing.DesktopKit.Core.IRecycleBin
 CloudyWing.DesktopKit.Core.IRecycleBin.IsSupported.get -> bool
 CloudyWing.DesktopKit.Core.IRecycleBin.RecycleAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.RecycleResult!>!
@@ -355,6 +355,9 @@ CloudyWing.DesktopKit.Core.JsonSettingsVersioning.MissingVersionAs.get -> int?
 CloudyWing.DesktopKit.Core.JsonSettingsVersioning.MissingVersionAs.set -> void
 CloudyWing.DesktopKit.Core.JsonSettingsVersioning.VersionPath.get -> System.Collections.Generic.IReadOnlyList<string!>!
 CloudyWing.DesktopKit.Core.JsonSettingsVersioning.VersionPath.set -> void
+CloudyWing.DesktopKit.Core.MessageOptions
+CloudyWing.DesktopKit.Core.MessageOptions.OkText.get -> string?
+CloudyWing.DesktopKit.Core.MessageOptions.OkText.init -> void
 CloudyWing.DesktopKit.Core.NoPackageIdentity
 CloudyWing.DesktopKit.Core.NoPackageIdentity.HasIdentity.get -> bool
 CloudyWing.DesktopKit.Core.NoPackageIdentity.LocalApplicationDataPath.get -> string?
