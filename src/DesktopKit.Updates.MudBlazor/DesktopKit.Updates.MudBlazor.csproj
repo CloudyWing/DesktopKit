@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <Description>桌面 App 的更新設定元件，提供更新設定面板、AppBar「可套用」更新提示與啟動觸發元件。</Description>
+    <!-- RS0041 只會回報 Razor 產生的 BuildRenderTree（產生碼不啟用 nullable），開發者撰寫的成員仍受檢查。 -->
+    <NoWarn>$(NoWarn);RS0041</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DesktopKit.Updates\DesktopKit.Updates.csproj" />
+    <ProjectReference Include="..\DesktopKit.MudBlazor\DesktopKit.MudBlazor.csproj" />
+  </ItemGroup>
+</Project>

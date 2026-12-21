@@ -1,0 +1,44 @@
+@page "/about"
+@using System.IO
+@using CloudyWing.DesktopKit.Core
+@inject IUpdateService UpdateService
+@inject UserDataDirectory DataDirectory
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="關於與診斷" Description="檢視版本與建置資訊、複製診斷資料、開啟記錄資料夾，並查閱第三方授權聲明。" />
+
+    <AboutSection AppName="DesktopKit Sample"
+                  Version="@UpdateService.State.CurrentVersion"
+                  BuildItems="@buildItems"
+                  LogDirectory="@logDirectory"
+                  Notices="@notices" />
+</MudStack>
+
+@code {
+    // 建置日期與 commit 為示範值，實際應用程式可在建置時寫入並讀取。
+    private static readonly IReadOnlyList<DiagnosticItem> buildItems = [
+        new() { Label = "建置日期", Value = "2026-05-01" },
+        new() { Label = "建置 Commit", Value = "a1b2c3d" }
+    ];
+
+    private static readonly IReadOnlyList<ThirdPartyNotice> notices = [
+        new() {
+            Name = "MudBlazor",
+            Version = "9.11.0",
+            License = "MIT",
+            NoticeText = "MIT License\n\nCopyright (c) MudBlazor\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the software without restriction."
+        },
+        new() {
+            Name = "Velopack",
+            Version = "1.2.161",
+            License = "MIT",
+            NoticeText = "MIT License\n\nCopyright (c) Velopack Ltd\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the software without restriction."
+        }
+    ];
+
+    private string logDirectory = "";
+
+    protected override void OnInitialized() {
+        logDirectory = Path.Combine(DataDirectory.FullPath, "logs");
+    }
+}

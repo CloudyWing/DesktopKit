@@ -1,0 +1,76 @@
+@page "/updates"
+@implements IDisposable
+@inject IUpdateService UpdateService
+@inject FakeUpdateEngine Engine
+@inject SampleApplyGate Gate
+@inject SampleApplyHook Hook
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="更新模擬" Description="以模擬的更新引擎示範檢查、下載與套用更新的各個階段。" />
+
+    <UpdateSettingsPanel />
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">模擬控制面板</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                以模擬的更新引擎示範各個狀態，不會連線，也不會結束程式。
+            </MudText>
+
+            <MudSwitch T="bool" Color="Color.Primary" Label="模擬為安裝版" Value="@Engine.IsInstalled"
+                       ValueChanged="@(value => Engine.IsInstalled = value)" />
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" OnClick="ReevaluateAsync">套用安裝狀態並檢查</MudButton>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">切換安裝狀態後按此鈕，服務才會重新判斷。</MudText>
+            </MudStack>
+
+            <MudSelect T="CheckScenario" Label="下次檢查的結果" Value="@Engine.Scenario"
+                       ValueChanged="@(value => Engine.Scenario = value)">
+                <MudSelectItem Value="@CheckScenario.NoUpdate">沒有新版本</MudSelectItem>
+                <MudSelectItem Value="@CheckScenario.UpdateAvailable">有新版本 1.2.3</MudSelectItem>
+                <MudSelectItem Value="@CheckScenario.CheckFails">檢查失敗</MudSelectItem>
+            </MudSelect>
+            <MudSwitch T="bool" Color="Color.Primary" Label="下載到一半失敗" Value="@Engine.DownloadFails"
+                       ValueChanged="@(value => Engine.DownloadFails = value)" />
+
+            <MudSelect T="GateMode" Label="套用閘門" Value="@Gate.Mode" ValueChanged="@OnGateModeChanged">
+                <MudSelectItem Value="@GateMode.Allow">允許套用</MudSelectItem>
+                <MudSelectItem Value="@GateMode.DenyImmediately">立即拒絕並顯示原因</MudSelectItem>
+                <MudSelectItem Value="@GateMode.WaitThenAllow">等待 3 秒後允許</MudSelectItem>
+                <MudSelectItem Value="@GateMode.Coordinator">依忙碌協調器（先在系統服務頁開始作業）</MudSelectItem>
+            </MudSelect>
+            <MudSwitch T="bool" Color="Color.Primary" Label="套用前 Hook 成功" Value="@Hook.Succeeds"
+                       ValueChanged="@(value => Hook.Succeeds = value)" />
+
+            @if (!string.IsNullOrWhiteSpace(Engine.LastApplyMessage)) {
+                <MudAlert Severity="Severity.Success" Variant="Variant.Outlined">@Engine.LastApplyMessage</MudAlert>
+            }
+
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                關閉時套用（ApplyUpdateOnExit）預設關閉。啟用後，App 關閉流程的最後一步呼叫 ApplyOnExitAsync，已下載的更新會在關閉後套用。
+            </MudText>
+        </MudStack>
+    </MudPaper>
+</MudStack>
+
+@code {
+    protected override void OnInitialized() {
+        Engine.Changed += OnEngineChanged;
+    }
+
+    public void Dispose() {
+        Engine.Changed -= OnEngineChanged;
+    }
+
+    private Task ReevaluateAsync() {
+        return UpdateService.CheckAsync();
+    }
+
+    private void OnGateModeChanged(GateMode mode) {
+        Gate.Mode = mode;
+    }
+
+    private void OnEngineChanged() {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

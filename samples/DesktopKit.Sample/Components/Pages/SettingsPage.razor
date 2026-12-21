@@ -1,0 +1,117 @@
+@page "/settings"
+@using System.Globalization
+@using CloudyWing.DesktopKit.Core
+@using CloudyWing.DesktopKit.Wpf
+@implements IDisposable
+@inject SampleHostControl Host
+@inject SampleSystemServices Services
+@inject IUICultureService UICultureService
+@inject IStringLocalizer<SampleTextResources> T
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="@T["Settings.Title"]" Description="@T["Settings.Description"]" />
+
+    <AppearanceSettingsSection />
+
+    <MudPaper Elevation="0" Outlined="true" Class="content-card">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">@T["Settings.Language.Title"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@T["Settings.Language.Description"]</MudText>
+            <MudSelect T="SampleLanguage" Label="@T["Settings.Language.Label"]" Value="@language"
+                       ValueChanged="@OnLanguageChangedAsync" Disabled="@languageSaving">
+                <MudSelectItem Value="@SampleLanguage.System">@T["Settings.Language.System"]</MudSelectItem>
+                <MudSelectItem Value="@SampleLanguage.TraditionalChinese">繁體中文</MudSelectItem>
+                <MudSelectItem Value="@SampleLanguage.English">English</MudSelectItem>
+            </MudSelect>
+            @if (languageSaving) {
+                <MudProgressLinear Indeterminate="true" Size="Size.Small" />
+            }
+            @if (!string.IsNullOrWhiteSpace(languageErrorText)) {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true">@languageErrorText</MudAlert>
+            }
+        </MudStack>
+    </MudPaper>
+
+    <CloseBehaviorSettingsSection TValue="CloseBehavior" Options="closeBehaviorOptions"
+                                  Value="@Host.CloseBehavior" ValueChanged="@OnCloseBehaviorChanged" />
+
+    <StartupSettingsSection Enabled="@Services.IsStartupEnabled" EnabledChanged="@OnStartupEnabledChangedAsync"
+                            StartMinimized="@Services.StartMinimized" StartMinimizedChanged="@OnStartMinimizedChanged"
+                            Disabled="@Services.IsStartupStateUnknown"
+                            DisabledReason="@(Services.IsStartupStateUnknown ? T["Settings.Startup.UnknownReason"].Value : null)"
+                            DisabledBy="@Services.StartupDisabledSource"
+                            WarningText="@(Services.IsStartupCommandDifferent ? T["Settings.Startup.DifferentCommandWarning"].Value : null)"
+                            Saving="@Services.IsStartupSaving"
+                            ErrorText="@Services.StartupErrorText" />
+
+    <UpdateSettingsPanel />
+</MudStack>
+
+@code {
+    private IReadOnlyList<SettingOption<CloseBehavior>> closeBehaviorOptions = [];
+    private SampleLanguage language;
+    private bool languageSaving;
+    private string? languageErrorText;
+
+    protected override async Task OnInitializedAsync() {
+        closeBehaviorOptions = [
+            new() { Value = CloseBehavior.Exit, Text = T["Settings.CloseBehavior.Exit"] },
+            new() { Value = CloseBehavior.MinimizeToTray, Text = T["Settings.CloseBehavior.MinimizeToTray"] }
+        ];
+        language = GetDisplayedLanguage();
+        Host.Changed += OnStateChanged;
+        Services.Changed += OnStateChanged;
+
+        // 使用者可能已在 Windows 設定變更 StartupTask，進入頁面時重新讀取。
+        await Services.RefreshStartupStateAsync();
+    }
+
+    public void Dispose() {
+        Host.Changed -= OnStateChanged;
+        Services.Changed -= OnStateChanged;
+    }
+
+    // 使用者從未選擇過、App 指定了不同於系統的預設語言時，SelectedCulture 為 null，
+    // 但實際語言是預設語言，選單以預設語言作為選取項。
+    private SampleLanguage GetDisplayedLanguage() {
+        CultureInfo? selected = UICultureService.SelectedCulture;
+        if (selected is null
+            && !string.Equals(UICultureService.EffectiveCulture.Name, UICultureService.SystemCulture.Name, StringComparison.OrdinalIgnoreCase)
+        ) {
+            return SampleLanguageExtensions.FromCulture(UICultureService.EffectiveCulture);
+        }
+
+        return SampleLanguageExtensions.FromCulture(selected);
+    }
+
+    // 切換立即生效；儲存失敗時語言維持原狀，下拉選單回到實際生效的值並顯示錯誤，下一次成功切換時清除。
+    private async Task OnLanguageChangedAsync(SampleLanguage value) {
+        languageSaving = true;
+        languageErrorText = null;
+        try {
+            UICultureChangeResult result = await UICultureService.SetCultureAsync(value.ToCulture());
+            if (result == UICultureChangeResult.SaveFailed) {
+                languageErrorText = T["Settings.Language.SaveError"];
+            }
+        } finally {
+            languageSaving = false;
+            language = GetDisplayedLanguage();
+        }
+    }
+
+    private void OnCloseBehaviorChanged(CloseBehavior value) {
+        Host.CloseBehavior = value;
+    }
+
+    private Task OnStartupEnabledChangedAsync(bool enabled) {
+        return Services.SetStartupEnabledAsync(enabled);
+    }
+
+    private Task OnStartMinimizedChanged(bool value) {
+        return Services.SetStartMinimizedAsync(value);
+    }
+
+    private void OnStateChanged(object? sender, EventArgs e) {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

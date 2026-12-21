@@ -1,0 +1,20 @@
+@inherits LayoutComponentBase
+@inject IUpdateService UpdateService
+
+<AppLayout Title="DESKTOPKIT_DISPLAY_NAME" NavItems="@navItems" Version="@UpdateService.State.CurrentVersion" AboutHref="/about">
+    <UpdateIndicator>
+        <UpdateReadyIndicator Href="/settings" />
+    </UpdateIndicator>
+    <ChildContent>
+        @Body
+    </ChildContent>
+</AppLayout>
+<UpdateStartup />
+
+@code {
+    private static readonly IReadOnlyList<AppNavItem> navItems = [
+        new AppNavItem { Text = "首頁", Href = "/", Icon = Icons.Material.Filled.Home, Match = NavLinkMatch.All },
+        new AppNavItem { Text = "設定", Href = "/settings", Icon = Icons.Material.Filled.Settings },
+        new AppNavItem { Text = "關於", Href = "/about", Icon = Icons.Material.Filled.Info }
+    ];
+}

@@ -1,0 +1,16 @@
+- name: ADR-0001 套件目標框架與相依邊界
+  href: 0001-package-target-framework-and-dependency-boundary.md
+- name: ADR-0002 Windows 專屬相依獨立於 Security 套件
+  href: 0002-windows-dependency-in-security-package.md
+- name: ADR-0003 具名作業以選用介面 IOperationTracker 承載
+  href: 0003-named-operations-via-optional-tracker-interface.md
+- name: ADR-0004 啟動流程組裝入口以 Generic Host 建立服務容器
+  href: 0004-startup-entry-uses-generic-host.md
+- name: ADR-0005 Wpf 套件以 17763 為目標框架，系統匣以內部 NotifyIcon 實作
+  href: 0005-wpf-target-framework-and-tray-icon.md
+- name: ADR-0006 MSIX 版以 dotnet publish 加 MakeAppx 打包
+  href: 0006-msix-packaging-with-makeappx.md
+- name: ADR-0007 執行期切換語言以程序層級文化加重建路由子樹實作
+  href: 0007-runtime-ui-culture-switching.md
+- name: ADR-0008 繪圖執行緒失效以換新程序處理，不改用軟體繪圖
+  href: 0008-render-thread-failure-process-handoff.md

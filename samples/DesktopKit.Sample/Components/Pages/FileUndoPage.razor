@@ -1,0 +1,327 @@
+@page "/file-undo"
+@using System.IO
+@using CloudyWing.DesktopKit.Core
+@implements IDisposable
+@inject IFileOperationService Operations
+@inject UserDataDirectory DataDirectory
+@inject IPromptService Prompts
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="可復原操作" Description="在示範資料夾執行搬移、重新命名、複製、刪除與建立資料夾，並從紀錄還原。" />
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">示範資料夾</MudText>
+            <dl class="dk-detail-list">
+                <div>
+                    <dt>位置</dt>
+                    <dd>@DemoRoot</dd>
+                </div>
+            </dl>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@isBusy"
+                           OnClick="@CreateDemoFilesAsync">建立示範檔案</MudButton>
+                <MudButton Variant="Variant.Outlined" Disabled="@(isBusy || !hasDocument)"
+                           OnClick="@MoveAsync">搬移文件</MudButton>
+                <MudButton Variant="Variant.Outlined" Disabled="@(isBusy || !hasCaption)"
+                           OnClick="@RenameAsync">重新命名說明檔</MudButton>
+                <MudButton Variant="Variant.Outlined" Disabled="@(isBusy || !hasDocument)"
+                           OnClick="@CopyAsync">複製文件</MudButton>
+                <MudButton Variant="Variant.Outlined" Disabled="@(isBusy || !hasCaption)"
+                           OnClick="@DeleteAsync">刪除說明檔到資源回收筒</MudButton>
+                <MudButton Variant="Variant.Outlined" Disabled="@isBusy"
+                           OnClick="@CreateFolderAsync">建立資料夾</MudButton>
+                <MudButton Variant="Variant.Outlined" Disabled="@(isBusy || !hasDocument)"
+                           OnClick="@BatchAsync">一次執行多項</MudButton>
+            </MudStack>
+            @if (!hasDocument || !hasCaption) {
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">請先建立示範檔案。</MudText>
+            }
+            @if (isLoading || isBusy) {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+            }
+            @if (!string.IsNullOrEmpty(errorText)) {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true">@errorText</MudAlert>
+            }
+            @if (!string.IsNullOrEmpty(summaryText)) {
+                <MudText Typo="Typo.body2">@summaryText</MudText>
+            }
+        </MudStack>
+    </MudPaper>
+
+    @if (lastUndo is not null) {
+        <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.h6">最近一次還原結果</MudText>
+                <dl class="dk-detail-list">
+                    <div>
+                        <dt>已還原</dt>
+                        <dd>@lastUndo.RestoredCount 筆</dd>
+                    </div>
+                    <div>
+                        <dt>略過</dt>
+                        <dd>@lastUndo.Skipped.Count 筆</dd>
+                    </div>
+                </dl>
+                @foreach (FileUndoSkip skip in lastUndo.Skipped) {
+                    <MudText Typo="Typo.body2">@SkipText(skip)</MudText>
+                }
+            </MudStack>
+        </MudPaper>
+    }
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">操作紀錄</MudText>
+            @if (history.Count == 0) {
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">尚無操作紀錄。先按「建立示範檔案」，再執行任一操作。</MudText>
+            } else {
+                <MudExpansionPanels>
+                    @foreach (FileOperationGroup group in history) {
+                        <MudExpansionPanel @key="group.Id">
+                            <TitleContent>
+                                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                    <MudStack Spacing="0">
+                                        <MudText Typo="Typo.subtitle2">@group.DisplayName</MudText>
+                                        <MudText Typo="Typo.caption" Class="mud-text-secondary">@group.CreatedAt.LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss")</MudText>
+                                    </MudStack>
+                                    <MudButton Variant="Variant.Text" Size="Size.Small" Disabled="@(isBusy || !CanUndoGroup(group))"
+                                               OnClick="@(() => UndoGroupAsync(group))">整批還原</MudButton>
+                                </MudStack>
+                            </TitleContent>
+                            <ChildContent>
+                                <MudStack Spacing="3">
+                                    @foreach (FileOperationEntry entry in group.Entries) {
+                                        <div class="dk-progress-row" @key="entry.Id">
+                                            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Baseline">
+                                                <MudText Typo="Typo.subtitle2">@KindText(entry.Kind)</MudText>
+                                                <MudText Typo="Typo.caption" Class="mud-text-secondary">@StatusText(entry)</MudText>
+                                            </MudStack>
+                                            <MudText Typo="Typo.caption" Class="mud-text-secondary">@PathText(entry)</MudText>
+                                            <MudButton Variant="Variant.Text" Size="Size.Small"
+                                                       Disabled="@(isBusy || entry.Status != FileOperationEntryStatus.Done)"
+                                                       OnClick="@(() => UndoEntryAsync(group, entry))">還原</MudButton>
+                                        </div>
+                                    }
+                                </MudStack>
+                            </ChildContent>
+                        </MudExpansionPanel>
+                    }
+                </MudExpansionPanels>
+            }
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">保留最近 50 個群組，超過 30 天的紀錄會自動移除。</MudText>
+            <MudStack Row="true">
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="@(isBusy || history.Count == 0)"
+                           OnClick="@ClearHistoryAsync">清除紀錄</MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+</MudStack>
+
+@code {
+    private const string DocumentName = "範例文件.txt";
+    private const string CaptionName = "範例圖片說明.txt";
+
+    private IReadOnlyList<FileOperationGroup> history = [];
+    private FileUndoResult? lastUndo;
+    private bool isLoading = true;
+    private bool isBusy;
+    private bool hasDocument;
+    private bool hasCaption;
+    private string? errorText;
+    private string? summaryText;
+
+    private string DemoRoot => Path.Combine(DataDirectory.FullPath, "undo-demo");
+
+    private string SourceFolder => Path.Combine(DemoRoot, "source");
+
+    private string TargetFolder => Path.Combine(DemoRoot, "target");
+
+    private string DocumentPath => Path.Combine(SourceFolder, DocumentName);
+
+    private string CaptionPath => Path.Combine(SourceFolder, CaptionName);
+
+    protected override async Task OnInitializedAsync() {
+        Operations.HistoryChanged += OnHistoryChanged;
+        try {
+            // 紀錄在第一次讀取時載入，放到背景執行緒避免阻塞畫面。
+            history = await Task.Run(() => Operations.GetHistory());
+            RefreshDemoState();
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    public void Dispose() {
+        Operations.HistoryChanged -= OnHistoryChanged;
+    }
+
+    private void OnHistoryChanged(object? sender, EventArgs e) {
+        _ = InvokeAsync(() => {
+            history = Operations.GetHistory();
+            RefreshDemoState();
+            StateHasChanged();
+        });
+    }
+
+    private void RefreshDemoState() {
+        hasDocument = File.Exists(DocumentPath);
+        hasCaption = File.Exists(CaptionPath);
+    }
+
+    private async Task CreateDemoFilesAsync() {
+        await RunAsync(async () => {
+            Directory.CreateDirectory(SourceFolder);
+            Directory.CreateDirectory(TargetFolder);
+            if (!File.Exists(DocumentPath)) {
+                await File.WriteAllTextAsync(DocumentPath, "這是示範用的文件內容。");
+            }
+
+            if (!File.Exists(CaptionPath)) {
+                await File.WriteAllTextAsync(CaptionPath, "這是示範用的圖片說明。");
+            }
+
+            summaryText = "示範檔案已建立。";
+        });
+    }
+
+    private Task MoveAsync() {
+        return ExecuteAsync("搬移文件", FileOperation.Move(DocumentPath, Path.Combine(TargetFolder, DocumentName)));
+    }
+
+    private Task RenameAsync() {
+        return ExecuteAsync("重新命名說明檔", FileOperation.Rename(CaptionPath, "已改名的說明.txt"));
+    }
+
+    private Task CopyAsync() {
+        return ExecuteAsync("複製文件", FileOperation.Copy(DocumentPath, Path.Combine(TargetFolder, "範例文件-複本.txt")));
+    }
+
+    private Task DeleteAsync() {
+        return ExecuteAsync("刪除說明檔", FileOperation.Delete(CaptionPath));
+    }
+
+    private Task CreateFolderAsync() {
+        return ExecuteAsync("建立資料夾", FileOperation.CreateFolder(Path.Combine(TargetFolder, "新資料夾")));
+    }
+
+    private Task BatchAsync() {
+        string batchFolder = Path.Combine(TargetFolder, "批次");
+        return ExecuteAsync(
+            "一次執行多項",
+            FileOperation.CreateFolder(batchFolder),
+            FileOperation.Copy(DocumentPath, Path.Combine(batchFolder, DocumentName))
+        );
+    }
+
+    private Task ExecuteAsync(string name, params FileOperation[] operations) {
+        return RunAsync(async () => {
+            FileOperationGroup group = await Operations.ExecuteAsync(new FileOperationRequest {
+                DisplayName = name,
+                Operations = operations
+            });
+            summaryText = $"成功 {group.SucceededCount} 筆，失敗 {group.FailedCount} 筆。";
+        });
+    }
+
+    private Task UndoGroupAsync(FileOperationGroup group) {
+        return RunAsync(async () => lastUndo = await Operations.UndoGroupAsync(group.Id));
+    }
+
+    private Task UndoEntryAsync(FileOperationGroup group, FileOperationEntry entry) {
+        return RunAsync(async () => lastUndo = await Operations.UndoEntryAsync(group.Id, entry.Id));
+    }
+
+    private async Task ClearHistoryAsync() {
+        bool confirmed = await Prompts.ConfirmAsync(
+            "清除紀錄",
+            "清除後無法再還原這些操作，示範檔案不受影響。確定要清除嗎？",
+            new ConfirmOptions { ConfirmText = "清除", CancelText = "保留" }
+        );
+        if (!confirmed) {
+            return;
+        }
+
+        await RunAsync(async () => {
+            await Operations.ClearHistoryAsync();
+            lastUndo = null;
+            summaryText = null;
+        });
+    }
+
+    private async Task RunAsync(Func<Task> action) {
+        isBusy = true;
+        errorText = null;
+        try {
+            await action();
+        } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or OperationCanceledException) {
+            errorText = "操作未完成，請再試一次。";
+        } finally {
+            isBusy = false;
+            RefreshDemoState();
+        }
+    }
+
+    private static bool CanUndoGroup(FileOperationGroup group) {
+        return group.Entries.Any(entry => entry.Status == FileOperationEntryStatus.Done);
+    }
+
+    private static string KindText(FileOperationKind kind) {
+        return kind switch {
+            FileOperationKind.Move => "搬移",
+            FileOperationKind.Rename => "重新命名",
+            FileOperationKind.Copy => "複製",
+            FileOperationKind.Delete => "刪除",
+            FileOperationKind.CreateFolder => "建立資料夾",
+            _ => "操作"
+        };
+    }
+
+    private static string StatusText(FileOperationEntry entry) {
+        return entry.Status switch {
+            FileOperationEntryStatus.Done => "已完成",
+            FileOperationEntryStatus.Undone => "已還原",
+            FileOperationEntryStatus.NotStarted => "未執行",
+            FileOperationEntryStatus.NotUndoable => entry.FailureReason == FileOperationFailureReason.PermanentlyDeleted
+                ? "已永久刪除，無法還原"
+                : "無法還原",
+            _ => $"失敗：{FailureText(entry.FailureReason)}"
+        };
+    }
+
+    private static string FailureText(FileOperationFailureReason reason) {
+        return reason switch {
+            FileOperationFailureReason.SourceMissing => "找不到來源",
+            FileOperationFailureReason.DestinationExists => "目的路徑已存在",
+            FileOperationFailureReason.AccessDenied => "沒有存取權限",
+            FileOperationFailureReason.CrossVolumeFolderMove => "資料夾無法跨磁碟搬移",
+            FileOperationFailureReason.RecycleBinUnavailable => "無法使用資源回收筒",
+            FileOperationFailureReason.PermanentlyDeleted => "已永久刪除，無法還原",
+            FileOperationFailureReason.UserCancelled => "已取消刪除",
+            _ => "檔案系統錯誤"
+        };
+    }
+
+    private static string PathText(FileOperationEntry entry) {
+        return entry.DestinationPath is null ? entry.SourcePath : $"{entry.SourcePath} → {entry.DestinationPath}";
+    }
+
+    private static string SkipText(FileUndoSkip skip) {
+        string reason = skip.Reason switch {
+            FileUndoSkipReason.OriginalPathOccupied => "原路徑已有其他項目",
+            FileUndoSkipReason.TargetChanged => "項目在操作後被修改過",
+            FileUndoSkipReason.TargetMissing => "找不到操作後的項目",
+            FileUndoSkipReason.FolderNotEmpty => "資料夾內已有其他內容",
+            FileUndoSkipReason.AlreadyUndone => "已經還原過",
+            FileUndoSkipReason.NotUndoable => "此項目無法還原",
+            FileUndoSkipReason.NotFound => "找不到可還原的項目",
+            _ => "還原時發生錯誤"
+        };
+        return string.IsNullOrEmpty(skip.Path) ? reason : $"{skip.Path}：{reason}";
+    }
+}

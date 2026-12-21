@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UpdateTexts.DefaultTitle" xml:space="preserve">
+    <value>Software updates</value>
+  </data>
+  <data name="UpdateTexts.DefaultDescription" xml:space="preserve">
+    <value>Choose how the app checks for and downloads updates, or check now.</value>
+  </data>
+  <data name="UpdateTexts.AutoCheckLabel" xml:space="preserve">
+    <value>Check for updates automatically</value>
+  </data>
+  <data name="UpdateTexts.ModeLegend" xml:space="preserve">
+    <value>Update mode</value>
+  </data>
+  <data name="UpdateTexts.AutomaticModeText" xml:space="preserve">
+    <value>Download in the background automatically</value>
+  </data>
+  <data name="UpdateTexts.ManualModeText" xml:space="preserve">
+    <value>Download only when I choose</value>
+  </data>
+  <data name="UpdateTexts.CheckButton" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdateTexts.DownloadButton" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="UpdateTexts.DismissButton" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="UpdateTexts.CancelDownloadButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="UpdateTexts.ApplyButton" xml:space="preserve">
+    <value>Apply and restart</value>
+  </data>
+  <data name="UpdateTexts.RestartingText" xml:space="preserve">
+    <value>Restarting…</value>
+  </data>
+  <data name="UpdateTexts.ReleaseNotesTitle" xml:space="preserve">
+    <value>Release notes</value>
+  </data>
+  <data name="UpdateTexts.CurrentVersionFormat" xml:space="preserve">
+    <value>Current version v{0}</value>
+  </data>
+  <data name="UpdateTexts.DismissedMessage" xml:space="preserve">
+    <value>Update notification dismissed.</value>
+  </data>
+  <data name="UpdateTexts.DownloadCancelledMessage" xml:space="preserve">
+    <value>Update download cancelled.</value>
+  </data>
+  <data name="UpdateTexts.UpToDateTextFormat" xml:space="preserve">
+    <value>You're up to date (v{0}).</value>
+  </data>
+  <data name="UpdateTexts.AvailableTitleFormat" xml:space="preserve">
+    <value>New version available: v{0}</value>
+  </data>
+  <data name="UpdateTexts.ManualModeHint" xml:space="preserve">
+    <value>Manual download is on. Review the release notes, then select Download.</value>
+  </data>
+  <data name="UpdateTexts.DownloadCancelledHint" xml:space="preserve">
+    <value>The download was cancelled. Review the release notes and select Download to try again.</value>
+  </data>
+  <data name="UpdateTexts.DownloadProgressFormat" xml:space="preserve">
+    <value>Download progress (v{0})</value>
+  </data>
+  <data name="UpdateTexts.ReadyTitleFormat" xml:space="preserve">
+    <value>v{0} has downloaded and is ready to apply</value>
+  </data>
+  <data name="UpdateTexts.ReadyDescription" xml:space="preserve">
+    <value>The update finishes after the app restarts.</value>
+  </data>
+  <data name="UpdateTexts.ApplyCancelledPrefix" xml:space="preserve">
+    <value>Apply cancelled</value>
+  </data>
+  <data name="UpdateTexts.ReadyIndicatorLabelFormat" xml:space="preserve">
+    <value>v{0} ready to apply</value>
+  </data>
+  <data name="UpdateTexts.ReadyIndicatorAriaLabelFormat" xml:space="preserve">
+    <value>{0}, go to settings</value>
+  </data>
+  <data name="UpdateTexts.UpToDateFallback" xml:space="preserve">
+    <value>You're up to date.</value>
+  </data>
+  <data name="UpdateTexts.AvailableTitleFallback" xml:space="preserve">
+    <value>A new version is available</value>
+  </data>
+  <data name="UpdateTexts.ReadyTitleFallback" xml:space="preserve">
+    <value>The new version has downloaded and is ready to apply</value>
+  </data>
+  <data name="UpdateTexts.DownloadProgressLabel" xml:space="preserve">
+    <value>Download progress</value>
+  </data>
+  <data name="UpdateTexts.ReadyIndicatorLabelFallback" xml:space="preserve">
+    <value>Update ready to apply</value>
+  </data>
+  <data name="UpdateTexts.NotInstalledStatus" xml:space="preserve">
+    <value>This isn't an installed version, so automatic updates aren't available</value>
+  </data>
+  <data name="UpdateTexts.ManagedByStoreStatus" xml:space="preserve">
+    <value>Updated by Microsoft Store</value>
+  </data>
+  <data name="UpdateTexts.IdleStatus" xml:space="preserve">
+    <value>Haven't checked for updates yet</value>
+  </data>
+  <data name="UpdateTexts.CheckingStatus" xml:space="preserve">
+    <value>Checking for updates</value>
+  </data>
+  <data name="UpdateTexts.ApplyingStatus" xml:space="preserve">
+    <value>Applying the update</value>
+  </data>
+  <data name="UpdateTexts.CheckFailedPrefix" xml:space="preserve">
+    <value>Couldn't check for updates</value>
+  </data>
+  <data name="UpdateTexts.DownloadFailedPrefix" xml:space="preserve">
+    <value>Couldn't download the update</value>
+  </data>
+  <data name="UpdateTexts.FailedPrefix" xml:space="preserve">
+    <value>The update failed</value>
+  </data>
+  <data name="UpdateTexts.PrefixedReasonFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+</root>

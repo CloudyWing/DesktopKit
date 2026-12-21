@@ -1,0 +1,44 @@
+@page "/operations"
+@implements IDisposable
+@inject SampleOperationRunner Runner
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="作業進度" Description="示範具名作業的進度回報與個別取消，頂端列的忙碌指示會同步顯示目前的作業。" />
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">啟動作業</MudText>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" Disabled="@Runner.IsExportRunning"
+                           OnClick="@(() => _ = Runner.StartExportAsync())">
+                    @(Runner.IsExportRunning ? "匯出進行中" : "匯出資料表結構")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Disabled="@Runner.IsSyncRunning"
+                           OnClick="@(() => _ = Runner.StartSyncAsync())">
+                    @(Runner.IsSyncRunning ? "同步進行中" : "同步遠端設定")
+                </MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">執行中的作業</MudText>
+            <OperationProgressList />
+        </MudStack>
+    </MudPaper>
+</MudStack>
+
+@code {
+    protected override void OnInitialized() {
+        Runner.Changed += OnRunnerChanged;
+    }
+
+    public void Dispose() {
+        Runner.Changed -= OnRunnerChanged;
+    }
+
+    private void OnRunnerChanged(object? sender, EventArgs e) {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

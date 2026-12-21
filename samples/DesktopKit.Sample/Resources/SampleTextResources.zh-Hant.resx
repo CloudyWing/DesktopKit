@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Nav.Home" xml:space="preserve">
+    <value>首頁</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Nav.Operations" xml:space="preserve">
+    <value>作業進度</value>
+  </data>
+  <data name="Nav.Updates" xml:space="preserve">
+    <value>更新模擬</value>
+  </data>
+  <data name="Nav.Theme" xml:space="preserve">
+    <value>主題與連結</value>
+  </data>
+  <data name="Nav.Prompts" xml:space="preserve">
+    <value>對話框與錯誤</value>
+  </data>
+  <data name="Nav.Host" xml:space="preserve">
+    <value>宿主功能</value>
+  </data>
+  <data name="Nav.System" xml:space="preserve">
+    <value>系統服務</value>
+  </data>
+  <data name="Nav.FileUndo" xml:space="preserve">
+    <value>可復原操作</value>
+  </data>
+  <data name="Nav.About" xml:space="preserve">
+    <value>關於</value>
+  </data>
+  <data name="Home.Description" xml:space="preserve">
+    <value>選擇要查看的示範項目。</value>
+  </data>
+  <data name="Home.Settings.Description" xml:space="preserve">
+    <value>外觀、關閉行為、開機自動啟動與更新模式。</value>
+  </data>
+  <data name="Home.Operations.Description" xml:space="preserve">
+    <value>具名作業的進度回報與個別取消。</value>
+  </data>
+  <data name="Home.Updates.Description" xml:space="preserve">
+    <value>更新的各種狀態與更新前的檢查。</value>
+  </data>
+  <data name="Home.Theme.Description" xml:space="preserve">
+    <value>深淺色主題切換與外部連結的開啟方式。</value>
+  </data>
+  <data name="Home.Prompts.Description" xml:space="preserve">
+    <value>通知、確認對話框與錯誤畫面。</value>
+  </data>
+  <data name="Home.Host.Description" xml:space="preserve">
+    <value>視窗關閉、畫面重建、單一執行個體與啟動參數。</value>
+  </data>
+  <data name="Home.System.Description" xml:space="preserve">
+    <value>檔案對話框、剪貼簿、通知、外部啟動與防止睡眠。</value>
+  </data>
+  <data name="Home.FileUndo.Title" xml:space="preserve">
+    <value>可復原操作</value>
+  </data>
+  <data name="Home.FileUndo.Description" xml:space="preserve">
+    <value>搬移、重新命名、複製、刪除與建立資料夾，並從紀錄還原。</value>
+  </data>
+  <data name="Home.About.Description" xml:space="preserve">
+    <value>版本、診斷資訊與第三方授權聲明。</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Settings.Description" xml:space="preserve">
+    <value>調整外觀、語言、視窗關閉行為、開機啟動與軟體更新偏好。</value>
+  </data>
+  <data name="Settings.CloseBehavior.Exit" xml:space="preserve">
+    <value>結束程式</value>
+  </data>
+  <data name="Settings.CloseBehavior.MinimizeToTray" xml:space="preserve">
+    <value>縮到系統匣，程式繼續執行</value>
+  </data>
+  <data name="Settings.Language.Title" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="Settings.Language.Description" xml:space="preserve">
+    <value>選擇應用程式介面使用的語言。</value>
+  </data>
+  <data name="Settings.Language.Label" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="Settings.Language.System" xml:space="preserve">
+    <value>跟隨系統</value>
+  </data>
+  <data name="Settings.Language.SaveError" xml:space="preserve">
+    <value>無法儲存語言設定。</value>
+  </data>
+  <data name="Settings.Startup.UnknownReason" xml:space="preserve">
+    <value>無法讀取目前的開機自動啟動設定，請稍後再試。</value>
+  </data>
+  <data name="Settings.Startup.DifferentCommandWarning" xml:space="preserve">
+    <value>已有開機自動啟動項目，但指向不同的程式或啟動參數。開啟開關會改為目前的程式。</value>
+  </data>
+</root>

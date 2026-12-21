@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="WpfTexts.WebView2RuntimeTitle" xml:space="preserve">
+    <value>WebView2 Runtime is missing</value>
+  </data>
+  <data name="WpfTexts.WebView2RuntimeMessage" xml:space="preserve">
+    <value>Microsoft Edge WebView2 Evergreen Runtime wasn't found. Install the official Runtime, then restart the app.</value>
+  </data>
+  <data name="WpfTexts.WebView2RuntimeDownloadFormat" xml:space="preserve">
+    <value>{0}
+
+Official download page: {1}</value>
+  </data>
+  <data name="WpfTexts.SingleInstanceTimedOutFormat" xml:space="preserve">
+    <value>{0} is already running but isn't responding. Try again in a moment.</value>
+  </data>
+  <data name="WpfTexts.StartupFailureTitle" xml:space="preserve">
+    <value>Can't start</value>
+  </data>
+  <data name="WpfTexts.StartupFailureMessage" xml:space="preserve">
+    <value>The app failed to start. Try again later.</value>
+  </data>
+  <data name="WpfTexts.StartupTimedOutMessage" xml:space="preserve">
+    <value>The app took too long to start. Try again later.</value>
+  </data>
+  <data name="WpfTexts.GlobalErrorTitle" xml:space="preserve">
+    <value>An unexpected error occurred</value>
+  </data>
+  <data name="WpfTexts.GlobalErrorMessage" xml:space="preserve">
+    <value>The app ran into an unexpected error and will close.</value>
+  </data>
+  <data name="WpfTexts.ShutdownTimedOutMessage" xml:space="preserve">
+    <value>Background tasks haven't finished. Try closing again in a moment.</value>
+  </data>
+  <data name="WpfTexts.ShutdownFailedMessage" xml:space="preserve">
+    <value>Couldn't finish the background tasks before closing. Try again later.</value>
+  </data>
+  <data name="WpfTexts.TrayUnavailableMessage" xml:space="preserve">
+    <value>Couldn't show the tray icon, so the window stays open.</value>
+  </data>
+  <data name="WpfTexts.TrayOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="WpfTexts.TrayExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+</root>

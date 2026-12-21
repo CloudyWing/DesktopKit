@@ -1,0 +1,40 @@
+#nullable enable
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.Arguments.set -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.DesktopAppLaunchOptions() -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.EnvironmentVariables.get -> System.Collections.Generic.IDictionary<string!, string!>!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.ExecutablePath.get -> string!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.ExecutablePath.init -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.PollInterval.get -> System.TimeSpan
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.PollInterval.set -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.ScreenshotDirectory.get -> string?
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.ScreenshotDirectory.set -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.ShutdownTimeout.get -> System.TimeSpan
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.ShutdownTimeout.set -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.StartupMarkerVariable.get -> string!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.StartupMarkerVariable.set -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.StartupTimeout.get -> System.TimeSpan
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.StartupTimeout.set -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.TemporaryRootName.get -> string!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.TemporaryRootName.set -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.UserDataDirectoryVariable.get -> string!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions.UserDataDirectoryVariable.set -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.Application.get -> FlaUI.Core.Application!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.Automation.get -> FlaUI.UIA3.UIA3Automation!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.CaptureScreen(string! name) -> string!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.CloseAndWaitForExit(System.TimeSpan? timeout = null) -> bool
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.DataDirectory.get -> string!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.Dispose() -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.ExitCode.get -> int?
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.GetDialogTexts(string! title, string! confirmButtonName = "確定", int maxDepth = 8) -> System.Collections.Generic.IReadOnlyList<string!>!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.HasExited.get -> bool
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.MainWindow.get -> FlaUI.Core.AutomationElements.Window!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.MarkerPath.get -> string!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.ProcessId.get -> int
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.WaitForElement(string! name, FlaUI.Core.Definitions.ControlType controlType, System.TimeSpan? timeout = null) -> FlaUI.Core.AutomationElements.AutomationElement!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.WorkingRoot.get -> string!
+CloudyWing.DesktopKit.Testing.Desktop.DirectoryCleanup
+static CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.Launch(CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions! options) -> CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession!
+static CloudyWing.DesktopKit.Testing.Desktop.DirectoryCleanup.TryDelete(string! path, int maxAttempts = 10, System.TimeSpan? retryInterval = null) -> bool

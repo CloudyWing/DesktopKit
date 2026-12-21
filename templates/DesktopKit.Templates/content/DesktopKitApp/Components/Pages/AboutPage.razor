@@ -1,0 +1,12 @@
+@page "/about"
+@using CloudyWing.DesktopKit.Core
+@using System.IO
+@inject UserDataDirectory DataDirectory
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="關於" Description="檢視版本資訊，並開啟記錄資料夾。" />
+
+    <AboutSection AppName="DESKTOPKIT_DISPLAY_NAME"
+                  Version="@ApplicationVersion.FromAssembly(typeof(DesktopKitApp.App).Assembly)"
+                  LogDirectory="@Path.Combine(DataDirectory.FullPath, "logs")" />
+</MudStack>

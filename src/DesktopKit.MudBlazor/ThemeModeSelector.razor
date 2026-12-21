@@ -1,0 +1,19 @@
+@using global::MudBlazor
+@inject ThemeService ThemeService
+<MudStack Spacing="2">
+    <MudText Typo="Typo.subtitle2" id="@LabelId">@LabelText</MudText>
+    <MudToggleGroup T="ThemeMode" Value="@ThemeService.Mode" ValueChanged="@OnModeChangedAsync" SelectionMode="SelectionMode.SingleSelection" Color="Color.Primary" Outlined="true" Delimiters="true" aria-labelledby="@LabelId">
+        <MudToggleItem Value="@ThemeMode.System">
+            <MudIcon Icon="@GetIcon(ThemeMode.System)" Size="Size.Small" Class="mr-2" />@ThemeTexts.System
+        </MudToggleItem>
+        <MudToggleItem Value="@ThemeMode.Light">
+            <MudIcon Icon="@GetIcon(ThemeMode.Light)" Size="Size.Small" Class="mr-2" />@ThemeTexts.Light
+        </MudToggleItem>
+        <MudToggleItem Value="@ThemeMode.Dark">
+            <MudIcon Icon="@GetIcon(ThemeMode.Dark)" Size="Size.Small" Class="mr-2" />@ThemeTexts.Dark
+        </MudToggleItem>
+    </MudToggleGroup>
+    @if (!string.IsNullOrWhiteSpace(ThemeService.SaveErrorMessage)) {
+        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true">@ThemeService.SaveErrorMessage</MudAlert>
+    }
+</MudStack>

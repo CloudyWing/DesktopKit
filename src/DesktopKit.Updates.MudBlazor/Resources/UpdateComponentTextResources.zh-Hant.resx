@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UpdateTexts.DefaultTitle" xml:space="preserve">
+    <value>軟體更新</value>
+  </data>
+  <data name="UpdateTexts.DefaultDescription" xml:space="preserve">
+    <value>設定自動檢查更新與新版下載方式，或立即手動檢查更新。</value>
+  </data>
+  <data name="UpdateTexts.AutoCheckLabel" xml:space="preserve">
+    <value>自動檢查更新</value>
+  </data>
+  <data name="UpdateTexts.ModeLegend" xml:space="preserve">
+    <value>更新模式</value>
+  </data>
+  <data name="UpdateTexts.AutomaticModeText" xml:space="preserve">
+    <value>自動背景下載</value>
+  </data>
+  <data name="UpdateTexts.ManualModeText" xml:space="preserve">
+    <value>由我按下才下載</value>
+  </data>
+  <data name="UpdateTexts.CheckButton" xml:space="preserve">
+    <value>檢查更新</value>
+  </data>
+  <data name="UpdateTexts.DownloadButton" xml:space="preserve">
+    <value>下載</value>
+  </data>
+  <data name="UpdateTexts.DismissButton" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="UpdateTexts.CancelDownloadButton" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="UpdateTexts.ApplyButton" xml:space="preserve">
+    <value>套用並重新啟動</value>
+  </data>
+  <data name="UpdateTexts.RestartingText" xml:space="preserve">
+    <value>正在重新啟動…</value>
+  </data>
+  <data name="UpdateTexts.ReleaseNotesTitle" xml:space="preserve">
+    <value>版本說明</value>
+  </data>
+  <data name="UpdateTexts.CurrentVersionFormat" xml:space="preserve">
+    <value>目前版本 v{0}</value>
+  </data>
+  <data name="UpdateTexts.DismissedMessage" xml:space="preserve">
+    <value>已取消本次更新通知。</value>
+  </data>
+  <data name="UpdateTexts.DownloadCancelledMessage" xml:space="preserve">
+    <value>已取消下載更新檔。</value>
+  </data>
+  <data name="UpdateTexts.UpToDateTextFormat" xml:space="preserve">
+    <value>目前已是最新版本（v{0}）。</value>
+  </data>
+  <data name="UpdateTexts.AvailableTitleFormat" xml:space="preserve">
+    <value>有新版本可用：v{0}</value>
+  </data>
+  <data name="UpdateTexts.ManualModeHint" xml:space="preserve">
+    <value>目前為手動下載模式，請確認版本說明後按下「下載」。</value>
+  </data>
+  <data name="UpdateTexts.DownloadCancelledHint" xml:space="preserve">
+    <value>已取消本次下載，您可確認版本說明後重新按下「下載」。</value>
+  </data>
+  <data name="UpdateTexts.DownloadProgressFormat" xml:space="preserve">
+    <value>下載進度（v{0}）</value>
+  </data>
+  <data name="UpdateTexts.ReadyTitleFormat" xml:space="preserve">
+    <value>v{0} 已下載完成，可立即套用</value>
+  </data>
+  <data name="UpdateTexts.ReadyDescription" xml:space="preserve">
+    <value>重新啟動應用程式後將自動完成更新。</value>
+  </data>
+  <data name="UpdateTexts.ApplyCancelledPrefix" xml:space="preserve">
+    <value>已取消套用</value>
+  </data>
+  <data name="UpdateTexts.ReadyIndicatorLabelFormat" xml:space="preserve">
+    <value>v{0} 可套用</value>
+  </data>
+  <data name="UpdateTexts.ReadyIndicatorAriaLabelFormat" xml:space="preserve">
+    <value>{0}，前往設定</value>
+  </data>
+  <data name="UpdateTexts.UpToDateFallback" xml:space="preserve">
+    <value>目前已是最新版本。</value>
+  </data>
+  <data name="UpdateTexts.AvailableTitleFallback" xml:space="preserve">
+    <value>有新版本可用</value>
+  </data>
+  <data name="UpdateTexts.ReadyTitleFallback" xml:space="preserve">
+    <value>新版本已下載完成，可立即套用</value>
+  </data>
+  <data name="UpdateTexts.DownloadProgressLabel" xml:space="preserve">
+    <value>下載進度</value>
+  </data>
+  <data name="UpdateTexts.ReadyIndicatorLabelFallback" xml:space="preserve">
+    <value>可套用更新</value>
+  </data>
+  <data name="UpdateTexts.NotInstalledStatus" xml:space="preserve">
+    <value>目前不是安裝版，無法自動更新</value>
+  </data>
+  <data name="UpdateTexts.ManagedByStoreStatus" xml:space="preserve">
+    <value>由 Microsoft Store 更新</value>
+  </data>
+  <data name="UpdateTexts.IdleStatus" xml:space="preserve">
+    <value>尚未檢查更新</value>
+  </data>
+  <data name="UpdateTexts.CheckingStatus" xml:space="preserve">
+    <value>正在檢查更新</value>
+  </data>
+  <data name="UpdateTexts.ApplyingStatus" xml:space="preserve">
+    <value>正在套用更新</value>
+  </data>
+  <data name="UpdateTexts.CheckFailedPrefix" xml:space="preserve">
+    <value>無法檢查更新</value>
+  </data>
+  <data name="UpdateTexts.DownloadFailedPrefix" xml:space="preserve">
+    <value>無法下載更新</value>
+  </data>
+  <data name="UpdateTexts.FailedPrefix" xml:space="preserve">
+    <value>更新失敗</value>
+  </data>
+  <data name="UpdateTexts.PrefixedReasonFormat" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+</root>

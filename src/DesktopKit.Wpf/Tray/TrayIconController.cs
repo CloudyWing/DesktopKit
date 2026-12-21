@@ -1,0 +1,181 @@
+using CloudyWing.DesktopKit.Core;
+using Microsoft.Extensions.Logging;
+
+namespace CloudyWing.DesktopKit.Wpf;
+
+/// <summary>
+/// 系統匣圖示的控制邏輯：延遲建立、顯示與隱藏、氣泡通知與事件轉發。所有操作都經 <see cref="IUiDispatcher" /> 切到 UI 執行緒，
+/// 狀態只在 UI 執行緒存取，因此不需要鎖。
+/// </summary>
+internal sealed partial class TrayIconController : IDisposable {
+    internal const int BalloonTimeoutMilliseconds = 5000;
+
+    private readonly TrayIconOptions options;
+    private readonly ITrayIconAdapter adapter;
+    private readonly IUiDispatcher dispatcher;
+    private readonly ILogger logger;
+    private bool isCreated;
+    private int isDisposeRequested;
+    private bool isDisposed;
+    private volatile bool isVisible;
+    private string? balloonData;
+    private bool isBalloonTagged;
+
+    internal TrayIconController(
+        TrayIconOptions options,
+        ITrayIconAdapter adapter,
+        IUiDispatcher dispatcher,
+        ILogger logger
+    ) {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(adapter);
+        ArgumentNullException.ThrowIfNull(dispatcher);
+        ArgumentNullException.ThrowIfNull(logger);
+
+        this.options = options;
+        this.adapter = adapter;
+        this.dispatcher = dispatcher;
+        this.logger = logger;
+        adapter.OpenRequested += OnAdapterOpenRequested;
+        adapter.ExitRequested += OnAdapterExitRequested;
+        adapter.BalloonClicked += OnAdapterBalloonClicked;
+    }
+
+    internal event EventHandler? OpenRequested;
+
+    internal event EventHandler? ExitRequested;
+
+    internal event EventHandler? BalloonClicked;
+
+    internal event EventHandler<TrayBalloonActivatedEventArgs>? BalloonActivated;
+
+    internal bool IsVisible => isVisible;
+
+    internal bool TryShow() {
+        return dispatcher.Invoke(() => {
+            if (isDisposed) {
+                return false;
+            }
+
+            try {
+                if (!isCreated) {
+                    adapter.Create(options.ToolTip, options.IconUri, options.OpenText, options.ExitText);
+                    isCreated = true;
+                }
+
+                adapter.SetVisible(true);
+                isVisible = true;
+                return true;
+            } catch (Exception exception) {
+                // 建立或顯示失敗時狀態維持未顯示，下次呼叫會重試。
+                LogShowFailed(exception);
+                return false;
+            }
+        });
+    }
+
+    internal void Hide() {
+        dispatcher.Invoke(() => {
+            if (isDisposed || !isCreated) {
+                return;
+            }
+
+            try {
+                adapter.SetVisible(false);
+                isVisible = false;
+                ClearBalloonState();
+            } catch (Exception exception) {
+                LogHideFailed(exception);
+            }
+        });
+    }
+
+    internal bool TryShowBalloon(string title, string message, StatusKind kind) {
+        return TryShowBalloon(title, message, kind, null, false);
+    }
+
+    // isTagged 為 true 表示氣泡由帶資料的多載顯示。NotifyIcon 同時只有一則氣泡，後一則取代前一則（不論前一則是否帶資料），
+    // 因此只在顯示成功之後才記下資料；顯示失敗時前一則的狀態維持原樣。
+    internal bool TryShowBalloon(string title, string message, StatusKind kind, string? data, bool isTagged) {
+        return dispatcher.Invoke(() => {
+            if (isDisposed || !isVisible) {
+                return false;
+            }
+
+            try {
+                adapter.ShowBalloon(title, message, ToBalloonIcon(kind), BalloonTimeoutMilliseconds);
+                balloonData = data;
+                isBalloonTagged = isTagged;
+                return true;
+            } catch (Exception exception) {
+                LogBalloonFailed(exception);
+                return false;
+            }
+        });
+    }
+
+    public void Dispose() {
+        // 先以原子操作攔下重複釋放：在切換到 UI 執行緒之前判斷，避免容器在執行緒集區再次釋放時，
+        // 因 UI 執行緒正同步等待釋放完成而互相等待。
+        if (Interlocked.Exchange(ref isDisposeRequested, 1) != 0) {
+            return;
+        }
+
+        dispatcher.Invoke(() => {
+            isDisposed = true;
+            isVisible = false;
+            ClearBalloonState();
+            adapter.OpenRequested -= OnAdapterOpenRequested;
+            adapter.ExitRequested -= OnAdapterExitRequested;
+            adapter.BalloonClicked -= OnAdapterBalloonClicked;
+            try {
+                adapter.Dispose();
+            } catch (Exception exception) {
+                LogDisposeFailed(exception);
+            }
+        });
+    }
+
+    private static TrayBalloonIcon ToBalloonIcon(StatusKind kind) {
+        return kind switch {
+            StatusKind.Warning => TrayBalloonIcon.Warning,
+            StatusKind.Error => TrayBalloonIcon.Error,
+            _ => TrayBalloonIcon.Info
+        };
+    }
+
+    private void OnAdapterOpenRequested(object? sender, EventArgs e) {
+        OpenRequested?.Invoke(this, e);
+    }
+
+    private void OnAdapterExitRequested(object? sender, EventArgs e) {
+        ExitRequested?.Invoke(this, e);
+    }
+
+    private void OnAdapterBalloonClicked(object? sender, EventArgs e) {
+        // 先取出並清空，點擊只會歸屬於最近一則氣泡一次；氣泡逾時或被關閉不會清空（轉接器沒有關閉事件）。
+        string? data = balloonData;
+        bool isTagged = isBalloonTagged;
+        ClearBalloonState();
+
+        BalloonClicked?.Invoke(this, e);
+        BalloonActivated?.Invoke(this, new TrayBalloonActivatedEventArgs(data, isTagged));
+    }
+
+    private void ClearBalloonState() {
+        balloonData = null;
+        isBalloonTagged = false;
+    }
+
+    [LoggerMessage(EventId = 4301, Level = LogLevel.Warning, Message = "無法顯示系統匣圖示。")]
+    private partial void LogShowFailed(Exception exception);
+
+    [LoggerMessage(EventId = 4302, Level = LogLevel.Warning, Message = "無法隱藏系統匣圖示。")]
+    private partial void LogHideFailed(Exception exception);
+
+    [LoggerMessage(EventId = 4303, Level = LogLevel.Warning, Message = "無法顯示系統匣氣泡通知。")]
+    private partial void LogBalloonFailed(Exception exception);
+
+    [LoggerMessage(EventId = 4304, Level = LogLevel.Warning, Message = "釋放系統匣圖示時擲出例外。")]
+    private partial void LogDisposeFailed(Exception exception);
+}

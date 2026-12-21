@@ -1,0 +1,351 @@
+#nullable enable
+CloudyWing.DesktopKit.Wpf.ActivationRequestedEventArgs
+CloudyWing.DesktopKit.Wpf.ActivationRequestedEventArgs.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+CloudyWing.DesktopKit.Wpf.ActivationRequestedEventArgs.IsTruncated.get -> bool
+CloudyWing.DesktopKit.Wpf.BlazorWebViewHost
+CloudyWing.DesktopKit.Wpf.BlazorWebViewHost.BlazorWebViewHost(System.Windows.Controls.Panel! container, System.IServiceProvider! services, CloudyWing.DesktopKit.Wpf.WebViewHostOptions! options, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.BlazorWebViewHost!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.BlazorWebViewHost.Dispose() -> void
+CloudyWing.DesktopKit.Wpf.BlazorWebViewHost.NavigateToAsync(string! route) -> System.Threading.Tasks.Task<bool>!
+CloudyWing.DesktopKit.Wpf.BlazorWebViewHost.RequestRebuild(string! reason) -> void
+CloudyWing.DesktopKit.Wpf.BlazorWebViewHost.RequestRebuild(string! reason, bool skipDelay) -> void
+CloudyWing.DesktopKit.Wpf.BlazorWebViewHost.Start() -> void
+CloudyWing.DesktopKit.Wpf.BlazorWebViewHost.TryHandleUnhandledException(System.Exception! exception) -> bool
+CloudyWing.DesktopKit.Wpf.CloseBehavior
+CloudyWing.DesktopKit.Wpf.CloseBehavior.Exit = 0 -> CloudyWing.DesktopKit.Wpf.CloseBehavior
+CloudyWing.DesktopKit.Wpf.CloseBehavior.MinimizeToTray = 1 -> CloudyWing.DesktopKit.Wpf.CloseBehavior
+CloudyWing.DesktopKit.Wpf.DesktopKitWpfOptions
+CloudyWing.DesktopKit.Wpf.DesktopKitWpfOptions.AreDevToolsEnabled.get -> bool
+CloudyWing.DesktopKit.Wpf.DesktopKitWpfOptions.AreDevToolsEnabled.set -> void
+CloudyWing.DesktopKit.Wpf.DesktopKitWpfOptions.DesktopKitWpfOptions() -> void
+CloudyWing.DesktopKit.Wpf.ExternalLauncherOptions
+CloudyWing.DesktopKit.Wpf.ExternalLauncherOptions.AllowedUrlSchemes.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+CloudyWing.DesktopKit.Wpf.ExternalLauncherOptions.AllowedUrlSchemes.set -> void
+CloudyWing.DesktopKit.Wpf.ExternalLauncherOptions.ExternalLauncherOptions() -> void
+CloudyWing.DesktopKit.Wpf.ExternalLinkMode
+CloudyWing.DesktopKit.Wpf.ExternalLinkMode.Cancel = 1 -> CloudyWing.DesktopKit.Wpf.ExternalLinkMode
+CloudyWing.DesktopKit.Wpf.ExternalLinkMode.OpenInDefaultBrowser = 0 -> CloudyWing.DesktopKit.Wpf.ExternalLinkMode
+CloudyWing.DesktopKit.Wpf.ExternalLinkMode.OpenInWebView = 2 -> CloudyWing.DesktopKit.Wpf.ExternalLinkMode
+CloudyWing.DesktopKit.Wpf.GlobalExceptionHandler
+CloudyWing.DesktopKit.Wpf.GlobalExceptionHandler.Dispose() -> void
+CloudyWing.DesktopKit.Wpf.GlobalExceptionHandler.SetHost(CloudyWing.DesktopKit.Wpf.BlazorWebViewHost! host) -> void
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.ErrorMessage.get -> string?
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.ErrorMessage.set -> void
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.ErrorTitle.get -> string?
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.ErrorTitle.set -> void
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.ExitCode.get -> int
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.ExitCode.set -> void
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.GlobalExceptionOptions() -> void
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.RenderFailureHandler.get -> System.Action<System.Exception!>?
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.RenderFailureHandler.set -> void
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.UiExceptionHandler.get -> System.Func<System.Exception!, CloudyWing.DesktopKit.Wpf.UiExceptionAction>?
+CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions.UiExceptionHandler.set -> void
+CloudyWing.DesktopKit.Wpf.IStartupRegistration
+CloudyWing.DesktopKit.Wpf.IStartupRegistration.DisableAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Wpf.StartupRegistrationState>!
+CloudyWing.DesktopKit.Wpf.IStartupRegistration.EnableAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Wpf.StartupRegistrationState>!
+CloudyWing.DesktopKit.Wpf.IStartupRegistration.GetStateAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Wpf.StartupRegistrationState>!
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.BrowserProcessExited = 16 -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.Default = CloudyWing.DesktopKit.Wpf.RecoveryTriggers.SessionUnlock | CloudyWing.DesktopKit.Wpf.RecoveryTriggers.PowerResume | CloudyWing.DesktopKit.Wpf.RecoveryTriggers.DisplaySettingsChanged | CloudyWing.DesktopKit.Wpf.RecoveryTriggers.RenderProcessFailed | CloudyWing.DesktopKit.Wpf.RecoveryTriggers.BrowserProcessExited | CloudyWing.DesktopKit.Wpf.RecoveryTriggers.GraphicsException -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.DisplaySettingsChanged = 4 -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.GraphicsException = 32 -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.None = 0 -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.PowerResume = 2 -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.RenderProcessFailed = 8 -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.SessionConsoleConnect = 128 -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.SessionRemoteConnect = 64 -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.SessionUnlock = 1 -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.RecoveryTriggers.WindowRestoredFromHidden = 256 -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.ShellExternalLauncher
+CloudyWing.DesktopKit.Wpf.ShellExternalLauncher.OpenFolderAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.ExternalLaunchStatus>!
+CloudyWing.DesktopKit.Wpf.ShellExternalLauncher.OpenUrlAsync(string! url, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.ExternalLaunchStatus>!
+CloudyWing.DesktopKit.Wpf.ShellExternalLauncher.ShellExternalLauncher(CloudyWing.DesktopKit.Wpf.ExternalLauncherOptions? options = null, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.ShellExternalLauncher!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.ShellRecycleBin
+CloudyWing.DesktopKit.Wpf.ShellRecycleBin.IsSupported.get -> bool
+CloudyWing.DesktopKit.Wpf.ShellRecycleBin.RecycleAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.RecycleResult!>!
+CloudyWing.DesktopKit.Wpf.ShellRecycleBin.RestoreAsync(string! token, string! originalPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.RecycleRestoreOutcome!>!
+CloudyWing.DesktopKit.Wpf.ShellRecycleBin.ShellRecycleBin(Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.ShellRecycleBin!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceCoordinator
+CloudyWing.DesktopKit.Wpf.SingleInstanceCoordinator.ActivationRequested -> System.EventHandler<CloudyWing.DesktopKit.Wpf.ActivationRequestedEventArgs!>?
+CloudyWing.DesktopKit.Wpf.SingleInstanceCoordinator.Dispose() -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceCoordinator.Outcome.get -> CloudyWing.DesktopKit.Wpf.SingleInstanceOutcome
+CloudyWing.DesktopKit.Wpf.SingleInstanceCoordinator.SetActivationHandler(System.Action! handler) -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceCoordinator.TimedOutMessage.get -> string!
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.ActivationArguments.get -> System.Collections.Generic.IReadOnlyList<string!>?
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.ActivationArguments.set -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.AppId.get -> string!
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.AppId.set -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.AttemptTimeout.get -> System.TimeSpan
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.AttemptTimeout.set -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.DisplayName.get -> string!
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.DisplayName.set -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.MutexNameFormat.get -> string?
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.MutexNameFormat.set -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.NegotiationTimeout.get -> System.TimeSpan
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.NegotiationTimeout.set -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.PipeNameFormat.get -> string?
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.PipeNameFormat.set -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.RetryInterval.get -> System.TimeSpan
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.RetryInterval.set -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceOptions.SingleInstanceOptions() -> void
+CloudyWing.DesktopKit.Wpf.SingleInstanceOutcome
+CloudyWing.DesktopKit.Wpf.SingleInstanceOutcome.Primary = 0 -> CloudyWing.DesktopKit.Wpf.SingleInstanceOutcome
+CloudyWing.DesktopKit.Wpf.SingleInstanceOutcome.SignaledPrimary = 1 -> CloudyWing.DesktopKit.Wpf.SingleInstanceOutcome
+CloudyWing.DesktopKit.Wpf.SingleInstanceOutcome.TimedOut = 2 -> CloudyWing.DesktopKit.Wpf.SingleInstanceOutcome
+CloudyWing.DesktopKit.Wpf.SleepPreventionGuard
+CloudyWing.DesktopKit.Wpf.SleepPreventionGuard.Dispose() -> void
+CloudyWing.DesktopKit.Wpf.SleepPreventionGuard.IsPreventingSleep.get -> bool
+CloudyWing.DesktopKit.Wpf.SleepPreventionGuard.SleepPreventionGuard(CloudyWing.DesktopKit.Core.IOperationKeyMonitor! monitor, CloudyWing.DesktopKit.Wpf.SleepPreventionOptions! options, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.SleepPreventionGuard!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.SleepPreventionOptions
+CloudyWing.DesktopKit.Wpf.SleepPreventionOptions.KeepDisplayOn.get -> bool
+CloudyWing.DesktopKit.Wpf.SleepPreventionOptions.KeepDisplayOn.set -> void
+CloudyWing.DesktopKit.Wpf.SleepPreventionOptions.Keys.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+CloudyWing.DesktopKit.Wpf.SleepPreventionOptions.Keys.set -> void
+CloudyWing.DesktopKit.Wpf.SleepPreventionOptions.SleepPreventionOptions() -> void
+CloudyWing.DesktopKit.Wpf.StartMinimized
+CloudyWing.DesktopKit.Wpf.StartMinimizedOptions
+CloudyWing.DesktopKit.Wpf.StartMinimizedOptions.Argument.get -> string!
+CloudyWing.DesktopKit.Wpf.StartMinimizedOptions.Argument.set -> void
+CloudyWing.DesktopKit.Wpf.StartMinimizedOptions.StartMinimizedOnStartupTask.get -> bool
+CloudyWing.DesktopKit.Wpf.StartMinimizedOptions.StartMinimizedOnStartupTask.set -> void
+CloudyWing.DesktopKit.Wpf.StartMinimizedOptions.StartMinimizedOptions() -> void
+CloudyWing.DesktopKit.Wpf.StartMinimizedPresentOptions
+CloudyWing.DesktopKit.Wpf.StartMinimizedPresentOptions.Logger.get -> Microsoft.Extensions.Logging.ILogger?
+CloudyWing.DesktopKit.Wpf.StartMinimizedPresentOptions.Logger.set -> void
+CloudyWing.DesktopKit.Wpf.StartMinimizedPresentOptions.StartMinimizedPresentOptions() -> void
+CloudyWing.DesktopKit.Wpf.StartMinimizedPresentOptions.Tray.get -> CloudyWing.DesktopKit.Wpf.TrayIconService?
+CloudyWing.DesktopKit.Wpf.StartMinimizedPresentOptions.Tray.set -> void
+CloudyWing.DesktopKit.Wpf.StartupGuard
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.ExitCode.get -> int
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.ExitCode.set -> void
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.FailureMessage.get -> string!
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.FailureMessage.set -> void
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.FailureTitle.get -> string!
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.FailureTitle.set -> void
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.StartupGuardOptions() -> void
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.TimedOutMessage.get -> string!
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.TimedOutMessage.set -> void
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.Timeout.get -> System.TimeSpan?
+CloudyWing.DesktopKit.Wpf.StartupGuardOptions.Timeout.set -> void
+CloudyWing.DesktopKit.Wpf.StartupPresentation
+CloudyWing.DesktopKit.Wpf.StartupPresentation.HiddenToTray = 1 -> CloudyWing.DesktopKit.Wpf.StartupPresentation
+CloudyWing.DesktopKit.Wpf.StartupPresentation.Minimized = 2 -> CloudyWing.DesktopKit.Wpf.StartupPresentation
+CloudyWing.DesktopKit.Wpf.StartupPresentation.Shown = 0 -> CloudyWing.DesktopKit.Wpf.StartupPresentation
+CloudyWing.DesktopKit.Wpf.StartupRegistration
+CloudyWing.DesktopKit.Wpf.StartupRegistration.GetState() -> CloudyWing.DesktopKit.Wpf.StartupRegistrationState
+CloudyWing.DesktopKit.Wpf.StartupRegistration.StartupRegistration(CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions! options, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.StartupRegistration!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.StartupRegistration.TryDisable() -> bool
+CloudyWing.DesktopKit.Wpf.StartupRegistration.TryEnable() -> bool
+CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions
+CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions.Arguments.set -> void
+CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions.ExecutablePath.get -> string?
+CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions.ExecutablePath.set -> void
+CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions.StartupRegistrationOptions() -> void
+CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions.StartupTaskId.get -> string!
+CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions.StartupTaskId.set -> void
+CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions.ValueName.get -> string!
+CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions.ValueName.set -> void
+CloudyWing.DesktopKit.Wpf.StartupRegistrationState
+CloudyWing.DesktopKit.Wpf.StartupRegistrationState.DisabledByPolicy = 5 -> CloudyWing.DesktopKit.Wpf.StartupRegistrationState
+CloudyWing.DesktopKit.Wpf.StartupRegistrationState.DisabledByUser = 4 -> CloudyWing.DesktopKit.Wpf.StartupRegistrationState
+CloudyWing.DesktopKit.Wpf.StartupRegistrationState.EnabledByPolicy = 6 -> CloudyWing.DesktopKit.Wpf.StartupRegistrationState
+CloudyWing.DesktopKit.Wpf.StartupRegistrationState.NotRegistered = 0 -> CloudyWing.DesktopKit.Wpf.StartupRegistrationState
+CloudyWing.DesktopKit.Wpf.StartupRegistrationState.Registered = 1 -> CloudyWing.DesktopKit.Wpf.StartupRegistrationState
+CloudyWing.DesktopKit.Wpf.StartupRegistrationState.RegisteredWithDifferentCommand = 2 -> CloudyWing.DesktopKit.Wpf.StartupRegistrationState
+CloudyWing.DesktopKit.Wpf.StartupRegistrationState.Unknown = 3 -> CloudyWing.DesktopKit.Wpf.StartupRegistrationState
+CloudyWing.DesktopKit.Wpf.StartupRegistrations
+CloudyWing.DesktopKit.Wpf.StartupTaskRegistration
+CloudyWing.DesktopKit.Wpf.StartupTaskRegistration.DisableAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Wpf.StartupRegistrationState>!
+CloudyWing.DesktopKit.Wpf.StartupTaskRegistration.EnableAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Wpf.StartupRegistrationState>!
+CloudyWing.DesktopKit.Wpf.StartupTaskRegistration.GetStateAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Wpf.StartupRegistrationState>!
+CloudyWing.DesktopKit.Wpf.StartupTaskRegistration.StartupTaskRegistration(string! taskId, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.StartupTaskRegistration!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.TitleBarTheme
+CloudyWing.DesktopKit.Wpf.TitleBarTheme.Dark = 2 -> CloudyWing.DesktopKit.Wpf.TitleBarTheme
+CloudyWing.DesktopKit.Wpf.TitleBarTheme.Light = 1 -> CloudyWing.DesktopKit.Wpf.TitleBarTheme
+CloudyWing.DesktopKit.Wpf.TitleBarTheme.System = 0 -> CloudyWing.DesktopKit.Wpf.TitleBarTheme
+CloudyWing.DesktopKit.Wpf.TitleBarThemeController
+CloudyWing.DesktopKit.Wpf.TitleBarThemeController.Dispose() -> void
+CloudyWing.DesktopKit.Wpf.TitleBarThemeController.IsDark.get -> bool
+CloudyWing.DesktopKit.Wpf.TitleBarThemeController.Theme.get -> CloudyWing.DesktopKit.Wpf.TitleBarTheme
+CloudyWing.DesktopKit.Wpf.TitleBarThemeController.Theme.set -> void
+CloudyWing.DesktopKit.Wpf.TitleBarThemeController.TitleBarThemeController(System.Windows.Window! window, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.TitleBarThemeController!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.TrayBalloonActivatedEventArgs
+CloudyWing.DesktopKit.Wpf.TrayBalloonActivatedEventArgs.Data.get -> string?
+CloudyWing.DesktopKit.Wpf.TrayBalloonActivatedEventArgs.IsTagged.get -> bool
+CloudyWing.DesktopKit.Wpf.TrayIconOptions
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.ExitText.get -> string?
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.ExitText.set -> void
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.IconUri.get -> System.Uri?
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.IconUri.set -> void
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.OpenText.get -> string?
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.OpenText.set -> void
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.ToolTip.get -> string!
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.ToolTip.set -> void
+CloudyWing.DesktopKit.Wpf.TrayIconOptions.TrayIconOptions() -> void
+CloudyWing.DesktopKit.Wpf.TrayIconService
+CloudyWing.DesktopKit.Wpf.TrayIconService.BalloonActivated -> System.EventHandler<CloudyWing.DesktopKit.Wpf.TrayBalloonActivatedEventArgs!>?
+CloudyWing.DesktopKit.Wpf.TrayIconService.BalloonClicked -> System.EventHandler?
+CloudyWing.DesktopKit.Wpf.TrayIconService.Dispose() -> void
+CloudyWing.DesktopKit.Wpf.TrayIconService.ExitRequested -> System.EventHandler?
+CloudyWing.DesktopKit.Wpf.TrayIconService.Hide() -> void
+CloudyWing.DesktopKit.Wpf.TrayIconService.IsVisible.get -> bool
+CloudyWing.DesktopKit.Wpf.TrayIconService.OpenRequested -> System.EventHandler?
+CloudyWing.DesktopKit.Wpf.TrayIconService.TrayIconService(CloudyWing.DesktopKit.Wpf.TrayIconOptions! options, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.TrayIconService!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.TrayIconService.TryShow() -> bool
+CloudyWing.DesktopKit.Wpf.TrayIconService.TryShowBalloon(string! title, string! message) -> bool
+CloudyWing.DesktopKit.Wpf.TrayIconService.TryShowBalloon(string! title, string! message, CloudyWing.DesktopKit.Core.StatusKind kind) -> bool
+CloudyWing.DesktopKit.Wpf.TrayIconService.TryShowBalloon(string! title, string! message, CloudyWing.DesktopKit.Core.StatusKind kind, string? data) -> bool
+CloudyWing.DesktopKit.Wpf.TrayNotificationOptions
+CloudyWing.DesktopKit.Wpf.TrayNotificationOptions.ShowTrayIconIfHidden.get -> bool
+CloudyWing.DesktopKit.Wpf.TrayNotificationOptions.ShowTrayIconIfHidden.set -> void
+CloudyWing.DesktopKit.Wpf.TrayNotificationOptions.TrayNotificationOptions() -> void
+CloudyWing.DesktopKit.Wpf.TrayUserNotificationService
+CloudyWing.DesktopKit.Wpf.TrayUserNotificationService.Clicked -> System.EventHandler<CloudyWing.DesktopKit.Core.UserNotificationClickedEventArgs!>?
+CloudyWing.DesktopKit.Wpf.TrayUserNotificationService.Dispose() -> void
+CloudyWing.DesktopKit.Wpf.TrayUserNotificationService.TrayUserNotificationService(CloudyWing.DesktopKit.Wpf.TrayIconService! tray, CloudyWing.DesktopKit.Wpf.TrayNotificationOptions? options = null, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.TrayUserNotificationService!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.TrayUserNotificationService.TryShow(CloudyWing.DesktopKit.Core.UserNotification! notification) -> bool
+CloudyWing.DesktopKit.Wpf.UiExceptionAction
+CloudyWing.DesktopKit.Wpf.UiExceptionAction.Ignore = 1 -> CloudyWing.DesktopKit.Wpf.UiExceptionAction
+CloudyWing.DesktopKit.Wpf.UiExceptionAction.LeaveUnhandled = 2 -> CloudyWing.DesktopKit.Wpf.UiExceptionAction
+CloudyWing.DesktopKit.Wpf.UiExceptionAction.ShowErrorAndExit = 0 -> CloudyWing.DesktopKit.Wpf.UiExceptionAction
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeGuard
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions.DownloadUrl.get -> string!
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions.DownloadUrl.set -> void
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions.ExitCode.get -> int
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions.ExitCode.set -> void
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions.Message.get -> string!
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions.Message.set -> void
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions.Title.get -> string!
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions.Title.set -> void
+CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions.WebView2RuntimeOptions() -> void
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.AllowedPermissions.get -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.AllowedPermissions.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.ExternalLinks.get -> CloudyWing.DesktopKit.Wpf.ExternalLinkMode
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.ExternalLinks.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.HostPage.get -> string!
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.HostPage.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.Recovery.get -> CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions!
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.RootComponentType.get -> System.Type?
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.RootComponentType.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.RootSelector.get -> string!
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.RootSelector.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.UserDataFolder.get -> string?
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.UserDataFolder.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.WebViewHostOptions() -> void
+CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.Autoplay = 256 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.Camera = 2 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.ClipboardRead = 32 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.FileReadWrite = 128 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.Geolocation = 4 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.LocalFonts = 512 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.Microphone = 1 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.MidiSystemExclusiveMessages = 1024 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.MultipleAutomaticDownloads = 64 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.None = 0 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.Notifications = 8 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.OtherSensors = 16 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.PersistentStorage = 4096 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.WindowManagement = 2048 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.BusyCoordinator.get -> CloudyWing.DesktopKit.Core.IBusyCoordinator?
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.BusyCoordinator.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.BusyRecheckDelay.get -> System.TimeSpan
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.BusyRecheckDelay.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.DebounceDelay.get -> System.TimeSpan
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.DebounceDelay.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.IsBusy.get -> System.Func<bool>?
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.IsBusy.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.ReleaseTimeout.get -> System.TimeSpan
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.ReleaseTimeout.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.Triggers.get -> CloudyWing.DesktopKit.Wpf.RecoveryTriggers
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.Triggers.set -> void
+CloudyWing.DesktopKit.Wpf.WebViewRecoveryOptions.WebViewRecoveryOptions() -> void
+CloudyWing.DesktopKit.Wpf.WindowActivation
+CloudyWing.DesktopKit.Wpf.WindowCloseController
+CloudyWing.DesktopKit.Wpf.WindowCloseController.Dispose() -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseController.IsExitInProgress.get -> bool
+CloudyWing.DesktopKit.Wpf.WindowCloseController.RequestExit() -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseController.WindowCloseController(System.Windows.Window! window, CloudyWing.DesktopKit.Wpf.WindowCloseOptions! options, CloudyWing.DesktopKit.Wpf.TrayIconService? tray = null, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.WindowCloseController!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.Behavior.get -> CloudyWing.DesktopKit.Wpf.CloseBehavior
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.Behavior.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.BehaviorProvider.get -> System.Func<CloudyWing.DesktopKit.Wpf.CloseBehavior>?
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.BehaviorProvider.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.BusyCoordinator.get -> CloudyWing.DesktopKit.Core.IBusyCoordinator?
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.BusyCoordinator.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.CancelActiveOperationsOnClose.get -> bool
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.CancelActiveOperationsOnClose.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownAsync.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownFailedMessage.get -> string?
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownFailedMessage.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownTimedOutMessage.get -> string?
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownTimedOutMessage.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownTimeout.get -> System.TimeSpan
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownTimeout.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.TrayUnavailableMessage.get -> string?
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.TrayUnavailableMessage.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.WindowCloseOptions() -> void
+CloudyWing.DesktopKit.Wpf.WindowPlacementOptions
+CloudyWing.DesktopKit.Wpf.WindowPlacementOptions.FileName.get -> string!
+CloudyWing.DesktopKit.Wpf.WindowPlacementOptions.FileName.set -> void
+CloudyWing.DesktopKit.Wpf.WindowPlacementOptions.SaveDelay.get -> System.TimeSpan
+CloudyWing.DesktopKit.Wpf.WindowPlacementOptions.SaveDelay.set -> void
+CloudyWing.DesktopKit.Wpf.WindowPlacementOptions.WindowPlacementOptions() -> void
+CloudyWing.DesktopKit.Wpf.WindowPlacementTracker
+CloudyWing.DesktopKit.Wpf.WindowPlacementTracker.Dispose() -> void
+CloudyWing.DesktopKit.Wpf.WindowsPackageIdentity
+CloudyWing.DesktopKit.Wpf.WindowsPackageIdentity.HasIdentity.get -> bool
+CloudyWing.DesktopKit.Wpf.WindowsPackageIdentity.LocalApplicationDataPath.get -> string?
+CloudyWing.DesktopKit.Wpf.WindowsPackageIdentity.PackageFamilyName.get -> string?
+CloudyWing.DesktopKit.Wpf.WindowsPackageIdentity.PackageFullName.get -> string?
+CloudyWing.DesktopKit.Wpf.WindowsStoreLicenseService
+CloudyWing.DesktopKit.Wpf.WindowsStoreLicenseService.GetAppLicenseAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.StoreAppLicenseResult!>!
+CloudyWing.DesktopKit.Wpf.WindowsStoreLicenseService.RequestPurchaseAsync(string! storeId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.StorePurchaseResult!>!
+CloudyWing.DesktopKit.Wpf.WindowsStoreLicenseService.WindowsStoreLicenseService(Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.WindowsStoreLicenseService!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.WorkingDirectoryGuard
+CloudyWing.DesktopKit.Wpf.WorkingDirectoryOptions
+CloudyWing.DesktopKit.Wpf.WorkingDirectoryOptions.ApplicationDirectory.get -> string?
+CloudyWing.DesktopKit.Wpf.WorkingDirectoryOptions.ApplicationDirectory.set -> void
+CloudyWing.DesktopKit.Wpf.WorkingDirectoryOptions.FallbackDirectory.get -> string?
+CloudyWing.DesktopKit.Wpf.WorkingDirectoryOptions.FallbackDirectory.set -> void
+CloudyWing.DesktopKit.Wpf.WorkingDirectoryOptions.IsEnabled.get -> bool
+CloudyWing.DesktopKit.Wpf.WorkingDirectoryOptions.IsEnabled.set -> void
+CloudyWing.DesktopKit.Wpf.WorkingDirectoryOptions.WorkingDirectoryOptions() -> void
+CloudyWing.DesktopKit.Wpf.WpfClipboardOptions
+CloudyWing.DesktopKit.Wpf.WpfClipboardOptions.MaxAttempts.get -> int
+CloudyWing.DesktopKit.Wpf.WpfClipboardOptions.MaxAttempts.set -> void
+CloudyWing.DesktopKit.Wpf.WpfClipboardOptions.RetryDelay.get -> System.TimeSpan
+CloudyWing.DesktopKit.Wpf.WpfClipboardOptions.RetryDelay.set -> void
+CloudyWing.DesktopKit.Wpf.WpfClipboardOptions.WpfClipboardOptions() -> void
+CloudyWing.DesktopKit.Wpf.WpfClipboardService
+CloudyWing.DesktopKit.Wpf.WpfClipboardService.TryGetTextAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+CloudyWing.DesktopKit.Wpf.WpfClipboardService.TrySetTextAsync(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+CloudyWing.DesktopKit.Wpf.WpfClipboardService.WpfClipboardService(CloudyWing.DesktopKit.Wpf.WpfClipboardOptions? options = null, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.WpfClipboardService!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.WpfFileDialogService
+CloudyWing.DesktopKit.Wpf.WpfFileDialogService.PickFileAsync(CloudyWing.DesktopKit.Core.FilePickerOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+CloudyWing.DesktopKit.Wpf.WpfFileDialogService.PickFolderAsync(CloudyWing.DesktopKit.Core.FolderPickerOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+CloudyWing.DesktopKit.Wpf.WpfFileDialogService.PickSaveFileAsync(CloudyWing.DesktopKit.Core.SaveFilePickerOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+CloudyWing.DesktopKit.Wpf.WpfFileDialogService.WpfFileDialogService(Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.WpfFileDialogService!>? logger = null) -> void
+CloudyWing.DesktopKit.Wpf.WpfServiceCollectionExtensions
+CloudyWing.DesktopKit.Wpf.WpfSystemServiceCollectionExtensions
+static CloudyWing.DesktopKit.Wpf.GlobalExceptionHandler.Attach(System.Windows.Application! application, Microsoft.Extensions.Logging.ILogger! logger, CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions? options = null, CloudyWing.DesktopKit.Wpf.BlazorWebViewHost? host = null) -> CloudyWing.DesktopKit.Wpf.GlobalExceptionHandler!
+static CloudyWing.DesktopKit.Wpf.SingleInstanceCoordinator.Create(CloudyWing.DesktopKit.Wpf.SingleInstanceOptions! options, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.SingleInstanceCoordinator!>? logger = null) -> CloudyWing.DesktopKit.Wpf.SingleInstanceCoordinator!
+static CloudyWing.DesktopKit.Wpf.StartMinimized.IsRequested(System.Collections.Generic.IReadOnlyList<string!>! arguments, CloudyWing.DesktopKit.Wpf.StartMinimizedOptions? options = null) -> bool
+static CloudyWing.DesktopKit.Wpf.StartMinimized.Present(System.Windows.Window! window, bool startMinimized, CloudyWing.DesktopKit.Wpf.StartMinimizedPresentOptions? options = null) -> CloudyWing.DesktopKit.Wpf.StartupPresentation
+static CloudyWing.DesktopKit.Wpf.StartupGuard.Run(System.Windows.Application! application, System.Action! startup, CloudyWing.DesktopKit.Wpf.StartupGuardOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> bool
+static CloudyWing.DesktopKit.Wpf.StartupGuard.RunAsync(System.Windows.Application! application, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! startup, CloudyWing.DesktopKit.Wpf.StartupGuardOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> System.Threading.Tasks.Task<bool>!
+static CloudyWing.DesktopKit.Wpf.StartupRegistrations.Create(CloudyWing.DesktopKit.Core.IPackageIdentity! packageIdentity, CloudyWing.DesktopKit.Wpf.StartupRegistrationOptions! options, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> CloudyWing.DesktopKit.Wpf.IStartupRegistration!
+static CloudyWing.DesktopKit.Wpf.WebView2RuntimeGuard.EnsureAvailable(CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions? options = null) -> bool
+static CloudyWing.DesktopKit.Wpf.WindowActivation.Restore(System.Windows.Window! window) -> void
+static CloudyWing.DesktopKit.Wpf.WindowPlacementTracker.AttachAsync(System.Windows.Window! window, CloudyWing.DesktopKit.Core.AtomicFileStore! store, CloudyWing.DesktopKit.Wpf.WindowPlacementOptions? options = null, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Wpf.WindowPlacementTracker!>? logger = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Wpf.WindowPlacementTracker!>!
+static CloudyWing.DesktopKit.Wpf.WindowsPackageIdentity.Current.get -> CloudyWing.DesktopKit.Wpf.WindowsPackageIdentity!
+static CloudyWing.DesktopKit.Wpf.WorkingDirectoryGuard.Apply(CloudyWing.DesktopKit.Wpf.WorkingDirectoryOptions! options, Microsoft.Extensions.Logging.ILogger? logger = null) -> bool
+static CloudyWing.DesktopKit.Wpf.WpfServiceCollectionExtensions.AddDesktopKitWpf(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<CloudyWing.DesktopKit.Wpf.DesktopKitWpfOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static CloudyWing.DesktopKit.Wpf.WpfSystemServiceCollectionExtensions.AddDesktopKitWpfSystemServices(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

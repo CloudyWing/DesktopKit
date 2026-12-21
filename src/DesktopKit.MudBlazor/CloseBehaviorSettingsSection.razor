@@ -1,0 +1,14 @@
+@typeparam TValue
+@using global::MudBlazor
+@SettingsSectionCard.Create(TitleText, DescriptionText, Saving, ErrorText, Content)
+
+@code {
+    private RenderFragment Content => @<fieldset class="dk-radio-fieldset">
+        <legend class="dk-field-label">@LegendText</legend>
+        <MudRadioGroup T="TValue" Value="@Value" ValueChanged="@OnValueChangedAsync" Disabled="@(Disabled || Saving)">
+            @foreach (SettingOption<TValue> option in Options ?? []) {
+                <MudRadio T="TValue" Value="@option.Value" Color="Color.Primary">@option.Text</MudRadio>
+            }
+        </MudRadioGroup>
+    </fieldset>;
+}

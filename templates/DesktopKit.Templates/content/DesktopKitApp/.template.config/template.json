@@ -1,0 +1,83 @@
+{
+  "author": "CloudyWing",
+  "classifications": ["Desktop", "WPF", "Blazor"],
+  "identity": "CloudyWing.DesktopKit.Templates.WpfBlazorApp",
+  "name": "DesktopKit WPF + Blazor App",
+  "description": "以 DesktopKit.Hosting 啟動的 WPF + BlazorWebView + MudBlazor App，含版面骨架、設定頁與關於頁。",
+  "shortName": "desktopkit-wpf",
+  "sourceName": "DesktopKitApp",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "copyOnly": ["**/*.png"]
+        }
+      ]
+    }
+  ],
+  "symbols": {
+    "DisplayName": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "視窗標題與頁面標題顯示的 App 名稱。",
+      "defaultValue": "DesktopKit App",
+      "replaces": "DESKTOPKIT_DISPLAY_NAME"
+    },
+    "UpdateRepositoryUrl": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "發佈更新的 GitHub 儲存庫網址，必須是 HTTPS。",
+      "defaultValue": "https://github.com/OWNER/REPO",
+      "replaces": "DESKTOPKIT_UPDATE_URL"
+    },
+    "DesktopKitVersion": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "DesktopKit 套件的版本。",
+      "defaultValue": "__DESKTOPKIT_VERSION__",
+      "replaces": "DESKTOPKIT_PACKAGE_VERSION"
+    },
+    "MsixIdentityName": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "MSIX 的套件識別名稱（Identity Name）；未指定時使用專案名稱。上架 Microsoft Store 時須改為 Partner Center 保留的名稱。",
+      "defaultValue": ""
+    },
+    "MsixIdentityNameResolved": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "MsixIdentityName",
+        "fallbackVariableName": "name"
+      },
+      "replaces": "MSIX_IDENTITY_NAME"
+    },
+    "MsixPublisher": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "MSIX 的發行者（Publisher），格式為 CN=...；未指定時使用 CN=加上專案名稱。簽章憑證的 Subject 與上架時須與此一致。",
+      "defaultValue": "",
+      "replaces": "MSIX_PUBLISHER"
+    },
+    "MsixPublisherDisplayName": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "MSIX 的發行者顯示名稱；未指定時使用專案名稱。",
+      "defaultValue": ""
+    },
+    "MsixPublisherDisplayNameResolved": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "MsixPublisherDisplayName",
+        "fallbackVariableName": "name"
+      },
+      "replaces": "MSIX_PUBLISHER_DISPLAY_NAME"
+    }
+  }
+}

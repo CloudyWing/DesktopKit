@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UpdateMessages.InvalidSource" xml:space="preserve">
+    <value>更新來源必須是 HTTPS 網址，且不可包含帳號密碼。</value>
+  </data>
+  <data name="UpdateMessages.FeedProviderFailed" xml:space="preserve">
+    <value>無法取得自訂更新來源，請稍後再試。</value>
+  </data>
+  <data name="UpdateMessages.CheckFailed" xml:space="preserve">
+    <value>無法連線到更新來源，請稍後再試。</value>
+  </data>
+  <data name="UpdateMessages.DownloadFailed" xml:space="preserve">
+    <value>請稍後再試。</value>
+  </data>
+  <data name="UpdateMessages.SourceChanged" xml:space="preserve">
+    <value>更新來源已變更，請重新檢查更新。</value>
+  </data>
+  <data name="UpdateMessages.ApplyTimedOut" xml:space="preserve">
+    <value>目前仍有進行中的作業，請稍後再試。</value>
+  </data>
+  <data name="UpdateMessages.HookFailed" xml:space="preserve">
+    <value>套用前的準備作業失敗，已取消套用。</value>
+  </data>
+  <data name="UpdateMessages.ApplyFailed" xml:space="preserve">
+    <value>無法套用更新，請稍後再試。</value>
+  </data>
+  <data name="UpdateMessages.GateBusyReason" xml:space="preserve">
+    <value>作業進行中，請完成後再更新。</value>
+  </data>
+  <data name="UpdateMessages.GateClosingReason" xml:space="preserve">
+    <value>應用程式正在關閉，無法套用更新。</value>
+  </data>
+</root>

@@ -1,0 +1,45 @@
+@inherits LayoutComponentBase
+@inject IUpdateService UpdateService
+@inject IStringLocalizer<SampleTextResources> T
+
+<AppLayout Title="DesktopKit Sample" NavItems="@navItems" Version="@UpdateService.State.CurrentVersion" AboutHref="/about">
+    <UpdateIndicator>
+        <UpdateReadyIndicator Href="/settings" />
+    </UpdateIndicator>
+    <ChildContent>
+        @Body
+    </ChildContent>
+</AppLayout>
+<UpdateStartup />
+
+@code {
+    private IReadOnlyList<AppNavItem> navItems = [];
+
+    protected override void OnInitialized() {
+        navItems = [
+            new AppNavItem {
+                Text = T["Nav.Home"],
+                Href = "/",
+                Icon = Icons.Material.Filled.Home,
+                Match = NavLinkMatch.All
+            },
+            new AppNavItem { Text = T["Nav.Settings"], Href = "/settings", Icon = Icons.Material.Filled.Settings },
+            new AppNavItem {
+                Text = T["Nav.Operations"],
+                Href = "/operations",
+                Icon = Icons.Material.Filled.Autorenew
+            },
+            new AppNavItem {
+                Text = T["Nav.Updates"],
+                Href = "/updates",
+                Icon = Icons.Material.Filled.SystemUpdateAlt
+            },
+            new AppNavItem { Text = T["Nav.Theme"], Href = "/theme", Icon = Icons.Material.Filled.Palette },
+            new AppNavItem { Text = T["Nav.Prompts"], Href = "/prompts", Icon = Icons.Material.Filled.Forum },
+            new AppNavItem { Text = T["Nav.Host"], Href = "/host", Icon = Icons.Material.Filled.Computer },
+            new AppNavItem { Text = T["Nav.System"], Href = "/system", Icon = Icons.Material.Filled.SettingsSuggest },
+            new AppNavItem { Text = T["Nav.FileUndo"], Href = "/file-undo", Icon = Icons.Material.Filled.Undo },
+            new AppNavItem { Text = T["Nav.About"], Href = "/about", Icon = Icons.Material.Filled.Info }
+        ];
+    }
+}

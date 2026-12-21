@@ -1,0 +1,49 @@
+# Changelog
+
+## v0.1.0
+
+### New Features
+
+- 新增 `CloudyWing.DesktopKit.Core` 核心套件，不依賴 Blazor、MudBlazor 與 WPF：
+  - 原子檔案儲存，含樂觀並行、損毀判別、只在檔案不存在時寫入與取代前備份。
+  - 泛型 JSON 設定儲存，含設定檔版本遷移與出廠範本。
+  - 使用者資料目錄與輪替檔案記錄。
+  - 忙碌狀態協調，含依作業鍵觀察進行中的作業，以及具名作業的進度回報與個別取消。
+  - 診斷資訊與組件版本字串。
+  - 原生服務介面（檔案對話框、剪貼簿與外部啟動）、使用者通知介面，以及畫面內通知與確認對話框的核心服務。
+  - 繁體中文與英文兩種語系的介面文字，可登錄 App 的資源來源覆寫內建文字或加入其他語言。
+- 新增 `CloudyWing.DesktopKit.Security` 套件，以 Windows DPAPI 保護位元組與字串，字串格式為 `dpapi:` 加 Base64。只支援 Windows。
+- 新增 `CloudyWing.DesktopKit.Updates` 更新套件，不依賴 Blazor 與 WPF：
+  - Velopack 包裝與更新狀態機，含自動下載與手動下載兩種模式、版本說明，失敗狀態標示失敗發生在檢查或下載。
+  - 套用前檢查與 Hook、啟動檢查、選用的定時檢查與關閉時套用。
+  - 檔案型的更新偏好儲存，以及以忙碌狀態協調器判定的更新套用閘門。
+- 新增 `CloudyWing.DesktopKit.MudBlazor` 套件：
+  - 共用調色盤（主色可由 App 覆寫）、選用的繁體中文字型，以及主題模式偏好與檔案型儲存、主題選擇元件與 AppBar 主題選單。
+  - 基底 CSS、App 外殼與版面骨架（`AppLayout`、`PageHeading`）。
+  - 設定區塊（外觀、關閉行為、開機自動啟動）、忙碌指示與作業進度清單、關於與診斷區塊。
+  - 確認對話框橋接元件與錯誤畫面元件。
+- 新增 `CloudyWing.DesktopKit.Updates.MudBlazor` 套件，提供更新設定面板（含更新模式選擇與版本說明）、AppBar「可套用」更新提示與啟動觸發元件。
+- 新增 `CloudyWing.DesktopKit.Wpf` WPF 宿主套件，不依賴 MudBlazor 與 Velopack，只支援 Windows：
+  - BlazorWebView 宿主與外部連結策略、WebView 權限（預設拒絕）、WebView2 Runtime 檢查與啟動失敗處理。
+  - 標題列深淺色、單一執行個體（含啟動參數傳遞）、WebView 重建與路由還原。
+  - 系統匣、關閉流程（可等待忙碌狀態協調器）與全域未處理例外攔截。
+  - 系統服務實作（檔案對話框、剪貼簿、外部啟動、系統匣通知）、開機自動啟動、啟動時最小化、工作目錄修正、視窗位置與大小記憶、作業期間防止睡眠。
+- 新增 `CloudyWing.DesktopKit.Hosting` 套件，以 `DesktopApp` 組裝啟動與關閉流程，只支援 Windows：
+  - 依固定順序執行 Velopack、WebView2 Runtime 檢查、工作目錄修正、等待前一程序結束、單一執行個體、啟動失敗處理、Generic Host、全域未處理例外攔截、主視窗、視窗位置還原與初次顯示，關閉時依固定順序停止與釋放。
+  - 多數步驟可關閉或取代，另有四個掛鉤，可指定介面語系。
+  - 啟動完成標記與使用者資料目錄的環境變數導向，供 UI 測試使用。
+  - 繪圖執行緒失效後以新程序重新啟動：偵測 WPF 繪圖失效例外與 UI 執行緒停止回應，等待進行中的作業後啟動新程序並結束舊程序，次數上限與選項見 `DesktopAppOptions.RenderFailureRecovery`，`DesktopApp.RenderFailureRestartTrigger` 提供重啟來源；Wpf 套件新增 `GlobalExceptionOptions.RenderFailureHandler` 與 `WindowCloseController.IsExitInProgress`。
+- 新增 `CloudyWing.DesktopKit.Testing.Components` 套件，提供 bUnit 元件測試支援 `ComponentTestBase`、`ElementQueries` 與 `TemporaryDirectory`，不依賴特定測試框架。
+- 新增 `CloudyWing.DesktopKit.Testing.Desktop` 套件，提供 FlaUI 桌面 UI 測試支援：以暫存資料目錄啟動 App、等待啟動完成標記、依名稱與型別等待元素、讀取 WebView 內對話框文字、關閉並等待處理序結束、截圖與可重試的暫存目錄清理。不依賴特定測試框架，只支援 Windows。
+- 新增 `CloudyWing.DesktopKit.Templates` 專案範本套件（`desktopkit-wpf`），產生以 `DesktopApp` 啟動的 WPF + BlazorWebView + MudBlazor App，含版面骨架、主題切換、設定頁、關於頁與 DPI 資訊清單。
+- 新增 MSIX 版支援：
+  - `IPackageIdentity` 偵測套件身分，`DesktopApp` 在有套件身分時把使用者資料目錄放在套件的 `LocalCache`（`UserDataDirectoryOptions.LocalApplicationDataRoot`）。
+  - 更新階段新增 `UpdatePhase.ManagedByStore`，MSIX 版由 Microsoft Store 更新，不檢查也不下載 Velopack 更新，設定面板只顯示目前版本與狀態。
+  - 開機自動啟動以 `StartupRegistrations.Create` 依套件身分選擇 `Run` 登錄機碼或 StartupTask，`IStartupRegistration` 提供非同步的狀態查詢、啟用與停用，`StartupRegistrationState` 新增 `DisabledByUser`、`DisabledByPolicy` 與 `EnabledByPolicy`。`DesktopApp.IsStartupTaskActivation` 與 `StartMinimizedOptions.StartMinimizedOnStartupTask` 讓開機啟動可最小化顯示。
+  - `IStoreLicenseService` 查詢 App 與 Add-on 授權並發起購買，Wpf 套件提供 `WindowsStoreLicenseService`。
+  - 專案範本與範例宿主加入 MSIX 打包（`dotnet publish -p:GenerateMsix=true`），CI 增加範本的 MSIX 打包檢查。
+- 新增可復原的檔案操作：`IFileOperationService` 執行移動、重新命名、複製、刪除到資源回收筒與建立資料夾，保存操作紀錄並可整批或逐筆還原，還原不覆寫既有檔案。Wpf 套件提供 `ShellRecycleBin`，範例宿主新增「可復原操作」頁。
+- 新增執行期切換介面語言：`IUICultureService` 切換後立即生效並保存於 `ui-culture.json`，下次啟動時優先於 `DesktopAppOptions.UICulture`，選擇跟隨系統時使用 Windows 顯示語言。`AppShell` 在切換後重建路由子樹，範例宿主的語言設定改用此服務。
+  - `IUICultureService.SystemCulture` 提供 Windows 顯示語言，語言選擇介面可據此在使用者從未選擇、App 指定了不同預設語言時，以實際生效的語言作為選取項。
+- `StartupSettingsSection` 新增 `DisabledBy` 參數（`StartupDisabledBy.User` 或 `Policy`），未提供 `DisabledReason` 時依 UI 語系顯示內建的停用說明。
+

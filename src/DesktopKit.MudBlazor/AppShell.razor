@@ -1,0 +1,25 @@
+@using global::MudBlazor
+@using Microsoft.AspNetCore.Components.Routing
+@using CloudyWing.DesktopKit.Core
+@implements IDisposable
+@inject IServiceProvider Services
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<PromptBridge />
+@* OnParametersSet 已確認 AppAssembly 不為 null，編譯器無法跨方法追蹤這項保證。 *@
+@* 語言切換時 cultureKey 改變，整個路由子樹重建，使在 OnInitialized 快取文字的元件重新取得新語言的文字。 *@
+<Router @key="cultureKey" AppAssembly="AppAssembly!" AdditionalAssemblies="AdditionalAssemblies">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="DefaultLayout" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="DefaultLayout">
+            @if (NotFound is not null) {
+                @NotFound
+            } else {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">@ShellTexts.NotFound</MudAlert>
+            }
+        </LayoutView>
+    </NotFound>
+</Router>

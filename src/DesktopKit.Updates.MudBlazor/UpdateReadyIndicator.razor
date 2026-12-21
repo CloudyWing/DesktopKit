@@ -1,0 +1,10 @@
+@using global::MudBlazor
+@using CloudyWing.DesktopKit.Updates
+@inject IUpdateService UpdateService
+@inject NavigationManager Navigation
+@if (UpdateService.State.Phase == UpdatePhase.Ready) {
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.ArrowCircleDown"
+        Class="dk-update-indicator" OnClick="Navigate" aria-label="@AriaLabelText" title="@AriaLabelText">
+        <span class="dk-update-indicator-label">@LabelText</span>
+    </MudButton>
+}

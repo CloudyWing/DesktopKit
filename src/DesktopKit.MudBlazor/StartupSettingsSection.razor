@@ -1,0 +1,24 @@
+@using global::MudBlazor
+@SettingsSectionCard.Create(TitleText, DescriptionText, Saving, ErrorText, Content)
+
+@code {
+    private RenderFragment Content => @<MudStack Spacing="2">
+        <MudSwitch T="bool" Value="@Enabled" ValueChanged="@OnEnabledChangedAsync" Color="Color.Primary"
+                   Disabled="@(IsDisabled || Saving)" Label="@EnabledLabelText" />
+        @if (ShowStartMinimized) {
+            <div class="dk-sub-option-indent">
+                <MudCheckBox T="bool" Value="@StartMinimized" ValueChanged="@OnStartMinimizedChangedAsync" Color="Color.Primary"
+                             Disabled="@(IsDisabled || Saving || !Enabled)" Label="@StartMinimizedLabelText" />
+                @if (!Enabled && !IsDisabled) {
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">@StartMinimizedDisabledHintText</MudText>
+                }
+            </div>
+        }
+        @if (DisabledReasonText is not null) {
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">@DisabledReasonText</MudText>
+        }
+        @if (!string.IsNullOrWhiteSpace(WarningText)) {
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true">@WarningText</MudAlert>
+        }
+    </MudStack>;
+}

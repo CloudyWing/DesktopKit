@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'release/**'
+      - 'hotfix/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 範例宿主是 WPF 專案，與套件同在 DesktopKit.slnx，只能在 Windows runner 建置。
+  build-test:
+    uses: CloudyWing/devops-templates/.github/workflows/reusable-dotnet-ci.yml@v1
+    with:
+      solution: DesktopKit.slnx
+      dotnet-version: 10.0.x
+      runs-on: windows-latest
+      warnaserror: true
+      pack: true
+
+  # 只驗證 Core 測試在 Linux 上的跨平台行為（路徑分隔字元、檔名字元等）；WPF 相關專案只能在 Windows runner 建置。
+  core-tests-linux:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      DOTNET_NOLOGO: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # MinVer 依 git tag 計算版號，需要完整歷史
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test tests/DesktopKit.Tests/DesktopKit.Tests.csproj --configuration Release
+
+  # 打包後檢查十個套件的相依清單符合套件邊界。
+  package-dependencies:
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      DOTNET_NOLOGO: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # MinVer 依 git tag 計算版號，需要完整歷史
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Pack
+        run: dotnet pack DesktopKit.slnx --configuration Release --output artifacts
+
+      - name: Check package dependencies
+        shell: pwsh
+        run: ./build/Test-PackageDependencies.ps1 -PackageDirectory artifacts
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: nupkg
+          path: artifacts/*.nupkg
+
+  # 以打包後的範本產生 App，確認 MSIX 打包規則可用：產出的 .msix 存在，且 manifest 的版本為四段。
+  template-msix:
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      DOTNET_NOLOGO: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # MinVer 依 git tag 計算版號，需要完整歷史
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Pack
+        run: dotnet pack DesktopKit.slnx --configuration Release --output artifacts
+
+      - name: Generate app from template and publish MSIX
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $artifacts = Join-Path $env:GITHUB_WORKSPACE 'artifacts'
+
+          # 版本由套件檔名解析，與 MinVer 依 git tag 計算的版號一致。
+          $hosting = Get-ChildItem -LiteralPath $artifacts -Filter 'CloudyWing.DesktopKit.Hosting.*.nupkg' |
+            Where-Object { $_.Name -notlike '*.symbols.nupkg' } |
+            Select-Object -First 1
+          $version = $hosting.BaseName.Substring('CloudyWing.DesktopKit.Hosting.'.Length)
+
+          dotnet new install (Join-Path $artifacts "CloudyWing.DesktopKit.Templates.$version.nupkg")
+          if ($LASTEXITCODE -ne 0) { throw 'dotnet new install 失敗。' }
+
+          # 產出位置必須在 repo 外，避免匯入 repo 根目錄的 Directory.Build.props。
+          $probe = Join-Path $env:RUNNER_TEMP 'MsixProbe'
+          dotnet new desktopkit-wpf -n MsixProbe -o $probe --DesktopKitVersion $version
+          if ($LASTEXITCODE -ne 0) { throw 'dotnet new 失敗。' }
+
+          # 套件來源以專案資料夾內的 nuget.config 指定（本機套件目錄加 nuget.org），不在命令列傳多個 --source。
+          $nugetConfig = @"
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="local" value="$artifacts" />
+              <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+            </packageSources>
+          </configuration>
+          "@
+          Set-Content -LiteralPath (Join-Path $probe 'nuget.config') -Value $nugetConfig -Encoding utf8
+
+          Push-Location $probe
+          try {
+            dotnet publish -c Release -r win-x64 --self-contained -p:GenerateMsix=true
+            if ($LASTEXITCODE -ne 0) { throw 'dotnet publish 失敗。' }
+
+            $msix = Get-ChildItem -Recurse -Filter '*.msix' | Select-Object -First 1
+            if ($null -eq $msix -or $msix.Length -le 0) { throw '找不到 MSIX，或檔案大小為 0。' }
+
+            $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" |
+              Sort-Object FullName -Descending |
+              Select-Object -First 1
+            $unpacked = Join-Path $env:RUNNER_TEMP 'MsixProbeUnpacked'
+            & $makeappx.FullName unpack /p $msix.FullName /d $unpacked /o
+            if ($LASTEXITCODE -ne 0) { throw 'makeappx unpack 失敗。' }
+
+            $manifest = [xml](Get-Content -LiteralPath (Join-Path $unpacked 'AppxManifest.xml') -Raw)
+            $identityVersion = $manifest.Package.Identity.Version
+            if ($identityVersion -notmatch '^[0-9]+(\.[0-9]+){3}$') { throw "Identity 版本不是四段：$identityVersion" }
+            Write-Host "MSIX 驗證通過：$($msix.Name)，版本 $identityVersion"
+          } finally {
+            Pop-Location
+          }

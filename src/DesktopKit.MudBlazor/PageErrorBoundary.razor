@@ -1,0 +1,10 @@
+@using global::MudBlazor
+@inherits ErrorBoundaryBase
+@if (CurrentException is null) {
+    @ChildContent
+} else {
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
+        <MudText>@ErrorTexts.Title</MudText>
+        <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="Recover">@ErrorTexts.Retry</MudButton>
+    </MudAlert>
+}

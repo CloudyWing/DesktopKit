@@ -1,0 +1,155 @@
+#nullable enable
+CloudyWing.DesktopKit.Hosting.ActivationStepOptions
+CloudyWing.DesktopKit.Hosting.ActivationStepOptions.ActivationStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.ActivationStepOptions.IsEnabled.get -> bool
+CloudyWing.DesktopKit.Hosting.ActivationStepOptions.IsEnabled.set -> void
+CloudyWing.DesktopKit.Hosting.ActivationStepOptions.Replacement.get -> System.Action<CloudyWing.DesktopKit.Wpf.ActivationRequestedEventArgs!, CloudyWing.DesktopKit.Hosting.DesktopApp!>?
+CloudyWing.DesktopKit.Hosting.ActivationStepOptions.Replacement.set -> void
+CloudyWing.DesktopKit.Hosting.CloseControllerStepOptions
+CloudyWing.DesktopKit.Hosting.CloseControllerStepOptions.CloseControllerStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.DesktopApp
+CloudyWing.DesktopKit.Hosting.DesktopApp.ActivationRequested -> System.EventHandler<CloudyWing.DesktopKit.Wpf.ActivationRequestedEventArgs!>?
+CloudyWing.DesktopKit.Hosting.DesktopApp.Application.get -> System.Windows.Application!
+CloudyWing.DesktopKit.Hosting.DesktopApp.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+CloudyWing.DesktopKit.Hosting.DesktopApp.CloseController.get -> CloudyWing.DesktopKit.Wpf.WindowCloseController?
+CloudyWing.DesktopKit.Hosting.DesktopApp.Host.get -> Microsoft.Extensions.Hosting.IHost?
+CloudyWing.DesktopKit.Hosting.DesktopApp.IsStartupMarkerEnabled.get -> bool
+CloudyWing.DesktopKit.Hosting.DesktopApp.IsStartupTaskActivation.get -> bool
+CloudyWing.DesktopKit.Hosting.DesktopApp.IsUserDataDirectoryRedirected.get -> bool
+CloudyWing.DesktopKit.Hosting.DesktopApp.MainWindow.get -> System.Windows.Window?
+CloudyWing.DesktopKit.Hosting.DesktopApp.Options.get -> CloudyWing.DesktopKit.Hosting.DesktopAppOptions!
+CloudyWing.DesktopKit.Hosting.DesktopApp.PackageIdentity.get -> CloudyWing.DesktopKit.Core.IPackageIdentity!
+CloudyWing.DesktopKit.Hosting.DesktopApp.RenderFailureRestartTrigger.get -> CloudyWing.DesktopKit.Hosting.RenderFailureTrigger?
+CloudyWing.DesktopKit.Hosting.DesktopApp.Services.get -> System.IServiceProvider!
+CloudyWing.DesktopKit.Hosting.DesktopApp.SingleInstance.get -> CloudyWing.DesktopKit.Wpf.SingleInstanceCoordinator?
+CloudyWing.DesktopKit.Hosting.DesktopApp.Tray.get -> CloudyWing.DesktopKit.Wpf.TrayIconService?
+CloudyWing.DesktopKit.Hosting.DesktopApp.WebViewHost.get -> CloudyWing.DesktopKit.Wpf.BlazorWebViewHost?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.Activation.get -> CloudyWing.DesktopKit.Hosting.ActivationStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.AppId.get -> string!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.AppId.init -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.ApplyUpdateOnExit.get -> bool
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.ApplyUpdateOnExit.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.ConfigureDataDirectory.get -> System.Action<CloudyWing.DesktopKit.Core.UserDataDirectoryOptions!>?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.ConfigureDataDirectory.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.ConfigureHost.get -> System.Action<Microsoft.Extensions.Hosting.HostApplicationBuilder!, CloudyWing.DesktopKit.Hosting.DesktopApp!>?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.ConfigureHost.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.ConfigureWpf.get -> System.Action<CloudyWing.DesktopKit.Wpf.DesktopKitWpfOptions!>?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.ConfigureWpf.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.DesktopAppOptions() -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.DisplayName.get -> string?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.DisplayName.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.ExceptionHandler.get -> CloudyWing.DesktopKit.Hosting.ExceptionHandlerStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.HostPage.get -> string!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.HostPage.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.InitialPresentation.get -> CloudyWing.DesktopKit.Hosting.InitialPresentationStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.MainWindow.get -> CloudyWing.DesktopKit.Hosting.MainWindowStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.OnBeforeServices.get -> System.Func<CloudyWing.DesktopKit.Hosting.DesktopApp!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.OnBeforeServices.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.OnExiting.get -> System.Action<CloudyWing.DesktopKit.Hosting.DesktopApp!>?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.OnExiting.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.OnMainWindowCreated.get -> System.Func<CloudyWing.DesktopKit.Hosting.DesktopApp!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.OnMainWindowCreated.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.OnStarted.get -> System.Func<CloudyWing.DesktopKit.Hosting.DesktopApp!, System.Threading.Tasks.Task!>?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.OnStarted.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.RenderFailureRecovery.get -> CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.RootComponentType.get -> System.Type!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.RootComponentType.init -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.SingleInstance.get -> CloudyWing.DesktopKit.Hosting.SingleInstanceStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.StartupGuard.get -> CloudyWing.DesktopKit.Hosting.StartupGuardStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.StorageAppName.get -> string?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.StorageAppName.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.TestSupport.get -> CloudyWing.DesktopKit.Hosting.DesktopAppTestSupportOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.UICulture.get -> System.Globalization.CultureInfo?
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.UICulture.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.Velopack.get -> CloudyWing.DesktopKit.Hosting.VelopackStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.WebView2Runtime.get -> CloudyWing.DesktopKit.Hosting.WebView2RuntimeStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.WindowPlacement.get -> CloudyWing.DesktopKit.Hosting.WindowPlacementStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.WorkingDirectory.get -> CloudyWing.DesktopKit.Hosting.WorkingDirectoryStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppStepOptions<TOptions>
+CloudyWing.DesktopKit.Hosting.DesktopAppStepOptions<TOptions>.Configure.get -> System.Action<TOptions!, CloudyWing.DesktopKit.Hosting.DesktopApp!>?
+CloudyWing.DesktopKit.Hosting.DesktopAppStepOptions<TOptions>.Configure.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppStepOptions<TOptions>.IsEnabled.get -> bool
+CloudyWing.DesktopKit.Hosting.DesktopAppStepOptions<TOptions>.IsEnabled.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppTestSupportOptions
+CloudyWing.DesktopKit.Hosting.DesktopAppTestSupportOptions.DesktopAppTestSupportOptions() -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppTestSupportOptions.StartupMarkerVariable.get -> string!
+CloudyWing.DesktopKit.Hosting.DesktopAppTestSupportOptions.StartupMarkerVariable.set -> void
+CloudyWing.DesktopKit.Hosting.DesktopAppTestSupportOptions.UserDataDirectoryVariable.get -> string!
+CloudyWing.DesktopKit.Hosting.DesktopAppTestSupportOptions.UserDataDirectoryVariable.set -> void
+CloudyWing.DesktopKit.Hosting.ExceptionHandlerStepOptions
+CloudyWing.DesktopKit.Hosting.ExceptionHandlerStepOptions.ExceptionHandlerStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.ExceptionHandlerStepOptions.Replacement.get -> System.Func<CloudyWing.DesktopKit.Wpf.GlobalExceptionOptions!, CloudyWing.DesktopKit.Hosting.DesktopApp!, System.IDisposable?>?
+CloudyWing.DesktopKit.Hosting.ExceptionHandlerStepOptions.Replacement.set -> void
+CloudyWing.DesktopKit.Hosting.InitialPresentationStepOptions
+CloudyWing.DesktopKit.Hosting.InitialPresentationStepOptions.InitialPresentationStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.InitialPresentationStepOptions.Replacement.get -> System.Action<System.Windows.Window!, bool, CloudyWing.DesktopKit.Wpf.TrayIconService?>?
+CloudyWing.DesktopKit.Hosting.InitialPresentationStepOptions.Replacement.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.CloseController.get -> CloudyWing.DesktopKit.Hosting.CloseControllerStepOptions!
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.ConfigureWebView.get -> System.Action<CloudyWing.DesktopKit.Wpf.WebViewHostOptions!, CloudyWing.DesktopKit.Hosting.DesktopApp!>?
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.ConfigureWebView.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Factory.get -> System.Func<CloudyWing.DesktopKit.Hosting.DesktopApp!, System.Windows.Window!>?
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Factory.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Height.get -> double
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Height.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.MainWindowStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.MinHeight.get -> double
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.MinHeight.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.MinWidth.get -> double
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.MinWidth.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Title.get -> string?
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Title.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.TitleBarFollowsTheme.get -> bool
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.TitleBarFollowsTheme.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Tray.get -> CloudyWing.DesktopKit.Hosting.TrayStepOptions!
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Width.get -> double
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Width.set -> void
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.ActiveOperationsTimeout.get -> System.TimeSpan
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.ActiveOperationsTimeout.set -> void
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.MaxRestarts.get -> int
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.MaxRestarts.set -> void
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.PreviousProcessExitTimeout.get -> System.TimeSpan
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.PreviousProcessExitTimeout.set -> void
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.RenderFailureRecoveryOptions() -> void
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.RestartWindow.get -> System.TimeSpan
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.RestartWindow.set -> void
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.UnresponsiveTimeout.get -> System.TimeSpan
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryOptions.UnresponsiveTimeout.set -> void
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryStepOptions
+CloudyWing.DesktopKit.Hosting.RenderFailureRecoveryStepOptions.RenderFailureRecoveryStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.RenderFailureTrigger
+CloudyWing.DesktopKit.Hosting.RenderFailureTrigger.Exception = 0 -> CloudyWing.DesktopKit.Hosting.RenderFailureTrigger
+CloudyWing.DesktopKit.Hosting.RenderFailureTrigger.Unresponsive = 1 -> CloudyWing.DesktopKit.Hosting.RenderFailureTrigger
+CloudyWing.DesktopKit.Hosting.SingleInstanceStepOptions
+CloudyWing.DesktopKit.Hosting.SingleInstanceStepOptions.Replacement.get -> System.Func<CloudyWing.DesktopKit.Wpf.SingleInstanceOptions!, bool>?
+CloudyWing.DesktopKit.Hosting.SingleInstanceStepOptions.Replacement.set -> void
+CloudyWing.DesktopKit.Hosting.SingleInstanceStepOptions.SingleInstanceStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.StartupGuardStepOptions
+CloudyWing.DesktopKit.Hosting.StartupGuardStepOptions.Replacement.get -> System.Func<System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>!, CloudyWing.DesktopKit.Wpf.StartupGuardOptions!, System.Threading.Tasks.Task<bool>!>?
+CloudyWing.DesktopKit.Hosting.StartupGuardStepOptions.Replacement.set -> void
+CloudyWing.DesktopKit.Hosting.StartupGuardStepOptions.StartupGuardStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.TrayStepOptions
+CloudyWing.DesktopKit.Hosting.TrayStepOptions.TrayStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.VelopackStepOptions
+CloudyWing.DesktopKit.Hosting.VelopackStepOptions.Configure.get -> System.Action<Velopack.VelopackApp!>?
+CloudyWing.DesktopKit.Hosting.VelopackStepOptions.Configure.set -> void
+CloudyWing.DesktopKit.Hosting.VelopackStepOptions.IsEnabled.get -> bool
+CloudyWing.DesktopKit.Hosting.VelopackStepOptions.IsEnabled.set -> void
+CloudyWing.DesktopKit.Hosting.VelopackStepOptions.Replacement.get -> System.Action?
+CloudyWing.DesktopKit.Hosting.VelopackStepOptions.Replacement.set -> void
+CloudyWing.DesktopKit.Hosting.VelopackStepOptions.VelopackStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.WebView2RuntimeStepOptions
+CloudyWing.DesktopKit.Hosting.WebView2RuntimeStepOptions.Replacement.get -> System.Func<CloudyWing.DesktopKit.Wpf.WebView2RuntimeOptions!, bool>?
+CloudyWing.DesktopKit.Hosting.WebView2RuntimeStepOptions.Replacement.set -> void
+CloudyWing.DesktopKit.Hosting.WebView2RuntimeStepOptions.WebView2RuntimeStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.WindowPlacementStepOptions
+CloudyWing.DesktopKit.Hosting.WindowPlacementStepOptions.Replacement.get -> System.Func<System.Windows.Window!, CloudyWing.DesktopKit.Hosting.DesktopApp!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.IDisposable?>!>?
+CloudyWing.DesktopKit.Hosting.WindowPlacementStepOptions.Replacement.set -> void
+CloudyWing.DesktopKit.Hosting.WindowPlacementStepOptions.WindowPlacementStepOptions() -> void
+CloudyWing.DesktopKit.Hosting.WorkingDirectoryStepOptions
+CloudyWing.DesktopKit.Hosting.WorkingDirectoryStepOptions.Replacement.get -> System.Action<CloudyWing.DesktopKit.Wpf.WorkingDirectoryOptions!>?
+CloudyWing.DesktopKit.Hosting.WorkingDirectoryStepOptions.Replacement.set -> void
+CloudyWing.DesktopKit.Hosting.WorkingDirectoryStepOptions.WorkingDirectoryStepOptions() -> void
+static CloudyWing.DesktopKit.Hosting.DesktopApp.Attach(System.Windows.Application! application, CloudyWing.DesktopKit.Hosting.DesktopAppOptions! options) -> CloudyWing.DesktopKit.Hosting.DesktopApp!

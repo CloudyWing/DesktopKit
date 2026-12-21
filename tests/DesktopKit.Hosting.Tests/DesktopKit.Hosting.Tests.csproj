@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Description>DesktopKit.Hosting 與 DesktopKit.Testing.Desktop 的單元測試與套件邊界測試。</Description>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DesktopKit.Hosting\DesktopKit.Hosting.csproj" />
+    <ProjectReference Include="..\..\src\DesktopKit.Testing.Desktop\DesktopKit.Testing.Desktop.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="bunit" Version="2.13.3" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="NSubstitute" Version="5.3.0" />
+    <PackageReference Include="NUnit" Version="4.4.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\DesktopKit.Tests\Support\ListLogger.cs" Link="Support\ListLogger.cs" />
+  </ItemGroup>
+</Project>

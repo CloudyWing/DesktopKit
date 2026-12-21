@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AboutTexts.VersionLabel" xml:space="preserve">
+    <value>目前版本</value>
+  </data>
+  <data name="AboutTexts.CopyButtonText" xml:space="preserve">
+    <value>複製診斷資訊</value>
+  </data>
+  <data name="AboutTexts.OpenLogsButtonText" xml:space="preserve">
+    <value>開啟記錄資料夾</value>
+  </data>
+  <data name="AboutTexts.DiagnosticsTitle" xml:space="preserve">
+    <value>診斷資訊</value>
+  </data>
+  <data name="AboutTexts.DiagnosticsDescription" xml:space="preserve">
+    <value>按下「複製診斷資訊」時會複製下列內容。</value>
+  </data>
+  <data name="AboutTexts.NoticesTitle" xml:space="preserve">
+    <value>授權與第三方聲明</value>
+  </data>
+  <data name="AboutTexts.NoticesDescription" xml:space="preserve">
+    <value>本應用程式使用下列開放原始碼套件，點選項目即可展開授權聲明。</value>
+  </data>
+  <data name="AboutTexts.ExpandAllText" xml:space="preserve">
+    <value>全部展開</value>
+  </data>
+  <data name="AboutTexts.CollapseAllText" xml:space="preserve">
+    <value>全部收合</value>
+  </data>
+  <data name="AboutTexts.VersionChipFormat" xml:space="preserve">
+    <value>v{0}</value>
+  </data>
+  <data name="AboutTexts.NoLogDirectoryText" xml:space="preserve">
+    <value>尚未設定記錄資料夾。</value>
+  </data>
+  <data name="AboutTexts.CopiedMessage" xml:space="preserve">
+    <value>已複製診斷資訊。</value>
+  </data>
+  <data name="AboutTexts.CopyFailedMessage" xml:space="preserve">
+    <value>無法複製診斷資訊，請再試一次。</value>
+  </data>
+  <data name="AboutTexts.OpenedMessageFormat" xml:space="preserve">
+    <value>已開啟記錄資料夾：{0}</value>
+  </data>
+  <data name="AboutTexts.CreatedAndOpenedMessageFormat" xml:space="preserve">
+    <value>已建立並開啟記錄資料夾：{0}</value>
+  </data>
+  <data name="AboutTexts.CreateFailedMessage" xml:space="preserve">
+    <value>無法建立記錄資料夾，請確認資料夾位置可寫入。</value>
+  </data>
+  <data name="AboutTexts.OpenFailedMessage" xml:space="preserve">
+    <value>無法開啟記錄資料夾，請再試一次。</value>
+  </data>
+  <data name="AboutTexts.OpenRejectedMessage" xml:space="preserve">
+    <value>無法開啟記錄資料夾，資料夾路徑無效。</value>
+  </data>
+  <data name="AboutTexts.OpenNotFoundMessage" xml:space="preserve">
+    <value>找不到記錄資料夾，請確認該位置存在且是資料夾。</value>
+  </data>
+  <data name="ErrorTexts.Title" xml:space="preserve">
+    <value>這個畫面發生錯誤</value>
+  </data>
+  <data name="ErrorTexts.Retry" xml:space="preserve">
+    <value>重試</value>
+  </data>
+  <data name="OperationTexts.UnnamedText" xml:space="preserve">
+    <value>作業進行中</value>
+  </data>
+  <data name="OperationTexts.MultipleTextFormat" xml:space="preserve">
+    <value>{0} 個作業進行中</value>
+  </data>
+  <data name="OperationTexts.CancelText" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="OperationTexts.CancellingText" xml:space="preserve">
+    <value>正在取消…</value>
+  </data>
+  <data name="OperationTexts.IndeterminateText" xml:space="preserve">
+    <value>處理中…</value>
+  </data>
+  <data name="OperationTexts.EmptyText" xml:space="preserve">
+    <value>目前沒有執行中的作業</value>
+  </data>
+  <data name="SettingsTexts.SavingText" xml:space="preserve">
+    <value>正在保存設定…</value>
+  </data>
+  <data name="SettingsTexts.CloseBehaviorTitle" xml:space="preserve">
+    <value>關閉視窗時</value>
+  </data>
+  <data name="SettingsTexts.CloseBehaviorDescription" xml:space="preserve">
+    <value>設定按下視窗右上角關閉按鈕後的程式行為。</value>
+  </data>
+  <data name="SettingsTexts.CloseBehaviorLegend" xml:space="preserve">
+    <value>關閉行為</value>
+  </data>
+  <data name="SettingsTexts.StartupTitle" xml:space="preserve">
+    <value>開機自動啟動</value>
+  </data>
+  <data name="SettingsTexts.StartupDescription" xml:space="preserve">
+    <value>登入 Windows 時自動啟動應用程式，並可選擇以最小化狀態常駐。</value>
+  </data>
+  <data name="SettingsTexts.StartupEnabledLabel" xml:space="preserve">
+    <value>登入 Windows 時自動啟動</value>
+  </data>
+  <data name="SettingsTexts.StartupStartMinimizedLabel" xml:space="preserve">
+    <value>啟動時最小化</value>
+  </data>
+  <data name="SettingsTexts.StartupStartMinimizedDisabledHint" xml:space="preserve">
+    <value>啟用「登入 Windows 時自動啟動」後即可設定此選項。</value>
+  </data>
+  <data name="SettingsTexts.StartupDisabledByUser" xml:space="preserve">
+    <value>已被使用者停用，請到 Windows 設定的「啟動應用程式」重新開啟。</value>
+  </data>
+  <data name="SettingsTexts.StartupDisabledByPolicy" xml:space="preserve">
+    <value>已由系統管理原則控制，無法在此變更。</value>
+  </data>
+  <data name="ShellTexts.NotFound" xml:space="preserve">
+    <value>找不到這個頁面。</value>
+  </data>
+  <data name="ShellTexts.NavToggleLabel" xml:space="preserve">
+    <value>開啟或關閉導覽</value>
+  </data>
+  <data name="ShellTexts.VersionTextFormat" xml:space="preserve">
+    <value>v{0}</value>
+  </data>
+  <data name="ShellTexts.VersionLabelFormat" xml:space="preserve">
+    <value>版本 v{0}，前往關於</value>
+  </data>
+  <data name="ThemeTexts.DefaultLabel" xml:space="preserve">
+    <value>主題</value>
+  </data>
+  <data name="ThemeTexts.System" xml:space="preserve">
+    <value>跟隨系統</value>
+  </data>
+  <data name="ThemeTexts.Light" xml:space="preserve">
+    <value>淺色</value>
+  </data>
+  <data name="ThemeTexts.Dark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="ThemeTexts.MenuLabelFormat" xml:space="preserve">
+    <value>主題：{0}</value>
+  </data>
+  <data name="ThemeTexts.AppearanceTitle" xml:space="preserve">
+    <value>外觀</value>
+  </data>
+  <data name="ThemeTexts.AppearanceDescription" xml:space="preserve">
+    <value>選擇淺色、深色，或跟隨 Windows 的設定。</value>
+  </data>
+  <data name="ThemeTexts.SaveErrorMessage" xml:space="preserve">
+    <value>無法儲存主題設定。</value>
+  </data>
+</root>

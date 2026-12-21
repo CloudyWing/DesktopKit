@@ -1,0 +1,66 @@
+namespace CloudyWing.DesktopKit.Wpf;
+
+/// <summary>
+/// 指定哪些事件會排程重建 WebView。沒有勾選的來源不會觸發重建。
+/// </summary>
+[Flags]
+public enum RecoveryTriggers {
+    /// <summary>
+    /// 不使用任何自動觸發來源。
+    /// </summary>
+    None = 0,
+
+    /// <summary>
+    /// 工作階段解除鎖定。
+    /// </summary>
+    SessionUnlock = 1,
+
+    /// <summary>
+    /// 系統從睡眠或休眠恢復。
+    /// </summary>
+    PowerResume = 2,
+
+    /// <summary>
+    /// 顯示設定變更。
+    /// </summary>
+    DisplaySettingsChanged = 4,
+
+    /// <summary>
+    /// WebView2 的 render 程序結束或沒有回應。
+    /// </summary>
+    RenderProcessFailed = 8,
+
+    /// <summary>
+    /// WebView2 的 browser 程序結束。
+    /// </summary>
+    BrowserProcessExited = 16,
+
+    /// <summary>
+    /// 已知的 WebView2 圖形例外，由 <c>BlazorWebViewHost.TryHandleUnhandledException</c> 判定。
+    /// </summary>
+    GraphicsException = 32,
+
+    /// <summary>
+    /// 遠端桌面連線至工作階段。預設不啟用。
+    /// </summary>
+    SessionRemoteConnect = 64,
+
+    /// <summary>
+    /// 主控台重新連線至工作階段。預設不啟用。
+    /// </summary>
+    SessionConsoleConnect = 128,
+
+    /// <summary>
+    /// 視窗由隱藏狀態還原（<c>IsVisible</c> 由 <see langword="false" /> 變為 <see langword="true" />）。預設不啟用。
+    /// </summary>
+    /// <remarks>
+    /// 涵蓋所有讓視窗再次顯示的來源，例如系統匣、單一執行個體喚醒與 App 直接呼叫 <c>Show</c>。
+    /// 第一次顯示不重建，最小化後還原也不重建，因為最小化不改變 <c>IsVisible</c>。
+    /// </remarks>
+    WindowRestoredFromHidden = 256,
+
+    /// <summary>
+    /// 預設的觸發來源，不含遠端與主控台連線，也不含 <see cref="WindowRestoredFromHidden" />。
+    /// </summary>
+    Default = SessionUnlock | PowerResume | DisplaySettingsChanged | RenderProcessFailed | BrowserProcessExited | GraphicsException
+}

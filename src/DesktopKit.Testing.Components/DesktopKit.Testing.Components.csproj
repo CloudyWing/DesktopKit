@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <Description>DesktopKit 的 bUnit 元件測試支援：寬鬆 JSInterop 與 MudBlazor 服務的測試基底、對話框與彈出層容器、依文字與標籤查詢元素、暫存目錄。不依賴特定測試框架。</Description>
+    <!-- RS0041 只會回報 Razor 產生的 BuildRenderTree（產生碼不啟用 nullable），開發者撰寫的成員仍受檢查。 -->
+    <NoWarn>$(NoWarn);RS0041</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="bunit" Version="2.13.3" />
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
+    <PackageReference Include="MudBlazor" Version="9.11.0" />
+  </ItemGroup>
+</Project>

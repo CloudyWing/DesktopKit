@@ -1,0 +1,36 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="NuGet.config" />
+    <File Path="Directory.Build.props" />
+    <File Path="README.md" />
+    <File Path="LICENSE.md" />
+    <File Path="build/Test-PackageDependencies.ps1" />
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/release.yml" />
+    <File Path=".github/dependabot.yml" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/DesktopKit.Core/DesktopKit.Core.csproj" />
+    <Project Path="src/DesktopKit.Security/DesktopKit.Security.csproj" />
+    <Project Path="src/DesktopKit.Updates/DesktopKit.Updates.csproj" />
+    <Project Path="src/DesktopKit.MudBlazor/DesktopKit.MudBlazor.csproj" />
+    <Project Path="src/DesktopKit.Updates.MudBlazor/DesktopKit.Updates.MudBlazor.csproj" />
+    <Project Path="src/DesktopKit.Wpf/DesktopKit.Wpf.csproj" />
+    <Project Path="src/DesktopKit.Hosting/DesktopKit.Hosting.csproj" />
+    <Project Path="src/DesktopKit.Testing.Desktop/DesktopKit.Testing.Desktop.csproj" />
+    <Project Path="src/DesktopKit.Testing.Components/DesktopKit.Testing.Components.csproj" />
+  </Folder>
+  <Folder Name="/templates/">
+    <Project Path="templates/DesktopKit.Templates/DesktopKit.Templates.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/DesktopKit.Sample/DesktopKit.Sample.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DesktopKit.Tests/DesktopKit.Tests.csproj" />
+    <Project Path="tests/DesktopKit.Wpf.Tests/DesktopKit.Wpf.Tests.csproj" />
+    <Project Path="tests/DesktopKit.Hosting.Tests/DesktopKit.Hosting.Tests.csproj" />
+  </Folder>
+</Solution>

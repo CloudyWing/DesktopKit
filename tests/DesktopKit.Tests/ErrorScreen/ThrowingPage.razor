@@ -1,0 +1,8 @@
+@page "/throwing-page"
+<p class="throwing-page">throwing page</p>
+
+@code {
+    protected override void OnInitialized() {
+        throw new InvalidOperationException("secret-detail");
+    }
+}

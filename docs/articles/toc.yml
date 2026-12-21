@@ -1,0 +1,22 @@
+- name: 入門指南
+  href: getting-started.md
+- name: 功能說明
+  items:
+    - name: 軟體更新
+      href: updates.md
+    - name: 設定儲存、記錄與機密保護
+      href: storage-and-security.md
+    - name: 對話框、通知與錯誤畫面
+      href: prompts-and-errors.md
+    - name: 外殼、設定區塊與關於頁
+      href: shell-and-components.md
+    - name: WPF 宿主
+      href: wpf-host.md
+    - name: 系統服務
+      href: system-services.md
+    - name: 忙碌狀態與作業進度
+      href: busy-and-operations.md
+    - name: 介面文字語系
+      href: localization.md
+    - name: 測試支援
+      href: testing.md

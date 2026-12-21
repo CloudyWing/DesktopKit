@@ -1,0 +1,39 @@
+@using global::MudBlazor
+@using CloudyWing.DesktopKit.Core
+@inject IOperationTracker Tracker
+@{
+    IReadOnlyList<TrackedOperationSnapshot> operations = Tracker.GetActivity().TrackedOperations;
+}
+@if (operations.Count == 0) {
+    @if (EmptyContent is not null) {
+        @EmptyContent
+    } else {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">@ResolvedEmptyText</MudText>
+    }
+} else {
+    <MudStack Spacing="3">
+        @foreach (TrackedOperationSnapshot operation in operations) {
+            <div class="dk-progress-row" @key="operation.Id">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Baseline">
+                    <MudText Typo="Typo.subtitle2">@operation.DisplayName</MudText>
+                    @if (operation.Percent is int percent) {
+                        <MudText Typo="Typo.subtitle2">@percent%</MudText>
+                    } else {
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">@ResolvedIndeterminateText</MudText>
+                    }
+                </MudStack>
+                @if (operation.Percent is int value) {
+                    <MudProgressLinear Color="Color.Primary" Value="@value" aria-label="@operation.DisplayName" />
+                } else {
+                    <MudProgressLinear Color="Color.Primary" Indeterminate="true" aria-label="@operation.DisplayName" />
+                }
+                @if (!string.IsNullOrWhiteSpace(operation.Detail)) {
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">@operation.Detail</MudText>
+                }
+                <MudButton Color="Color.Error" Variant="Variant.Text" Disabled="@operation.IsCancellationRequested" OnClick="@(() => Cancel(operation.Id))">
+                    @(operation.IsCancellationRequested ? ResolvedCancellingText : ResolvedCancelText)
+                </MudButton>
+            </div>
+        }
+    </MudStack>
+}

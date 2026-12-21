@@ -1,0 +1,21 @@
+<span class="throwing-content">child content</span>
+
+@code {
+    /// <summary>取得或設定判斷是否在初始化時擲例外的函式，未指定時不擲例外。</summary>
+    [Parameter]
+    public Func<bool>? ShouldThrow { get; set; }
+
+    /// <summary>取得或設定每次完成繪製時呼叫的回呼，供測試計算繪製次數。</summary>
+    [Parameter]
+    public Action? Rendered { get; set; }
+
+    protected override void OnInitialized() {
+        if (ShouldThrow?.Invoke() == true) {
+            throw new InvalidOperationException("secret-detail");
+        }
+    }
+
+    protected override void OnAfterRender(bool firstRender) {
+        Rendered?.Invoke();
+    }
+}

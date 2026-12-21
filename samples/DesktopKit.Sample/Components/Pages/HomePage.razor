@@ -1,0 +1,39 @@
+@page "/"
+@inject IStringLocalizer<SampleTextResources> T
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="DesktopKit Sample" Description="@T["Home.Description"]" />
+
+    <MudGrid Spacing="3">
+        @foreach (DemoSection section in sections) {
+            <MudItem xs="12" sm="6">
+                <MudPaper Elevation="0" Outlined="true" Class="pa-4" Style="height: 100%;">
+                    <MudStack Spacing="1">
+                        <MudLink Href="@section.Href" Typo="Typo.h6">@section.Title</MudLink>
+                        <MudText Typo="Typo.body2">@section.Description</MudText>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        }
+    </MudGrid>
+</MudStack>
+
+@code {
+    private IReadOnlyList<DemoSection> sections = [];
+
+    protected override void OnInitialized() {
+        sections = [
+            new(T["Nav.Settings"], "/settings", T["Home.Settings.Description"]),
+            new(T["Nav.Operations"], "/operations", T["Home.Operations.Description"]),
+            new(T["Nav.Updates"], "/updates", T["Home.Updates.Description"]),
+            new(T["Nav.Theme"], "/theme", T["Home.Theme.Description"]),
+            new(T["Nav.Prompts"], "/prompts", T["Home.Prompts.Description"]),
+            new(T["Nav.Host"], "/host", T["Home.Host.Description"]),
+            new(T["Nav.System"], "/system", T["Home.System.Description"]),
+            new(T["Home.FileUndo.Title"], "/file-undo", T["Home.FileUndo.Description"]),
+            new(T["Nav.About"], "/about", T["Home.About.Description"])
+        ];
+    }
+
+    private sealed record DemoSection(string Title, string Href, string Description);
+}

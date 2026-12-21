@@ -1,0 +1,6 @@
+@using global::MudBlazor
+@inject ThemeService ThemeService
+<MudThemeProvider @ref="themeProvider" Theme="@resolvedTheme" IsDarkMode="@isDarkMode" />
+<div class="@(isDarkMode ? "dk-theme-dark" : "dk-theme-light")">
+    @ChildContent
+</div>

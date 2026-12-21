@@ -1,0 +1,81 @@
+@using global::MudBlazor
+@using CloudyWing.DesktopKit.Updates
+@inject IUpdateService UpdateService
+@inject ISnackbar Snackbar
+<MudPaper Elevation="0" Outlined="true" Class="content-card">
+    <div class="dk-card-header-row">
+        <MudText Typo="Typo.h6">@TitleText</MudText>
+        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@CurrentVersionText</MudChip>
+    </div>
+    <MudText Typo="Typo.body2" Class="mud-text-secondary">@DescriptionText</MudText>
+    @if (State.Phase != UpdatePhase.ManagedByStore) {
+        <MudSwitch T="bool" Color="Color.Primary" Label="@AutoCheckLabelText" Value="@AutoCheckEnabled" ValueChanged="@OnAutoCheckChangedAsync" />
+        <fieldset class="dk-radio-fieldset">
+            <legend class="dk-field-label">@ModeLegendText</legend>
+            <MudRadioGroup T="UpdateDownloadMode" Value="@DownloadMode" ValueChanged="@OnModeChangedAsync">
+                <MudRadio T="UpdateDownloadMode" Value="@UpdateDownloadMode.Automatic" Color="Color.Primary">@ResolvedAutomaticModeText</MudRadio>
+                <MudRadio T="UpdateDownloadMode" Value="@UpdateDownloadMode.Manual" Color="Color.Primary">@ResolvedManualModeText</MudRadio>
+            </MudRadioGroup>
+        </fieldset>
+    }
+    <div class="dk-sub-panel" aria-live="polite" aria-atomic="true">
+        @switch (State.Phase) {
+            case UpdatePhase.Available:
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                    <MudText Typo="Typo.subtitle2">@StatusText</MudText>
+                    @if (!string.IsNullOrWhiteSpace(AvailableHint)) {
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">@AvailableHint</MudText>
+                    }
+                </MudAlert>
+                @if (!string.IsNullOrWhiteSpace(State.ReleaseNotes)) {
+                    <MudText Typo="Typo.subtitle2">@ReleaseNotesTitleText</MudText>
+                    <div class="dk-release-notes">@State.ReleaseNotes</div>
+                }
+                <div class="dk-action-row">
+                    <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="DownloadAsync">@ResolvedDownloadButtonText</MudButton>
+                    <MudButton Variant="Variant.Text" OnClick="Dismiss">@ResolvedDismissButtonText</MudButton>
+                </div>
+                break;
+            case UpdatePhase.Downloading:
+                <div class="dk-progress-header">
+                    <MudText Typo="Typo.subtitle2">@StatusText</MudText>
+                    <span class="dk-progress-percent">@State.DownloadPercent%</span>
+                </div>
+                <MudProgressLinear Value="@State.DownloadPercent" Color="Color.Primary" aria-label="@StatusText" />
+                <div class="dk-action-row">
+                    <MudButton Color="Color.Error" Variant="Variant.Text" OnClick="CancelDownload">@ResolvedCancelDownloadButtonText</MudButton>
+                </div>
+                break;
+            case UpdatePhase.Ready:
+                <MudAlert Severity="Severity.Success" Variant="Variant.Outlined">
+                    <MudText Typo="Typo.subtitle2">@StatusText</MudText>
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">@ReadyDescriptionText</MudText>
+                </MudAlert>
+                @ApplySection
+                break;
+            case UpdatePhase.Applying:
+                <MudText Typo="Typo.body2">@StatusText</MudText>
+                @ApplySection
+                break;
+            case UpdatePhase.ManagedByStore:
+                <MudText Typo="Typo.body2">@StatusText</MudText>
+                break;
+            default:
+                <MudText Typo="Typo.body2">@StatusText</MudText>
+                <div class="dk-action-row">
+                    <MudButton Color="Color.Primary" Variant="Variant.Outlined" Disabled="@(!CanCheck)" OnClick="CheckAsync">@ResolvedCheckButtonText</MudButton>
+                </div>
+                break;
+        }
+        @if (!string.IsNullOrWhiteSpace(NoticeText)) {
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">@NoticeText</MudText>
+        }
+    </div>
+    @ChildContent
+</MudPaper>
+
+@code {
+    private RenderFragment ApplySection => @<div class="dk-action-row">
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(!CanApply)" OnClick="ApplyAsync">@(IsRestarting ? ResolvedRestartingText : ResolvedApplyButtonText)</MudButton>
+    </div>;
+}

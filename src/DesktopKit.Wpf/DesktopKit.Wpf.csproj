@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>桌面 App 的 WPF 宿主共用套件，提供 BlazorWebView 宿主、WebView 權限預設拒絕、WebView 重建、單一執行個體與啟動參數傳遞、啟動失敗處理、標題列深淺色、系統匣、關閉流程、全域未處理例外攔截，以及系統服務實作（檔案對話框、剪貼簿、外部啟動、系統匣通知）、開機啟動、啟動時最小化、工作目錄修正、視窗位置記憶與作業期間防止睡眠。只支援 Windows。</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CloudyWing.DesktopKit.Wpf.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Wpf" Version="10.0.130" />
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.8" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DesktopKit.Core\DesktopKit.Core.csproj" />
+  </ItemGroup>
+</Project>

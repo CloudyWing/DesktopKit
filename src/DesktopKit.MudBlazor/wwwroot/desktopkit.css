@@ -1,0 +1,336 @@
+/* DesktopKit 基底樣式：頁面外框與版面骨架（AppLayout、PageHeading、內容卡片）、
+   AppBar 右側的忙碌指示、錯誤提示、作業進度、關於與更新區塊使用的 dk- 版面規則，
+   以及連結樣式（主色加底線，外部連結加外開圖示）。
+   不含 body 的字型規則，字型由 DesktopKitThemeProvider.UseTraditionalChineseFonts 負責。
+   連結選擇器排除含 mud- 類別的錨點，避免影響 MudButton、MudNavLink 與 MudLink。 */
+
+html,
+body,
+#app {
+    width: 100%;
+    min-width: 320px;
+    min-height: 100%;
+    margin: 0;
+}
+
+.app-layout {
+    min-height: 100vh;
+}
+
+.app-title {
+    margin-inline-start: 0.5rem;
+}
+
+.main-content {
+    min-height: 100vh;
+}
+
+.page-container {
+    padding-block: 1.5rem;
+}
+
+.page-stack {
+    width: 100%;
+}
+
+.page-heading {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.content-card {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.navigation-menu {
+    padding: 0.5rem;
+}
+
+.dk-theme-light .navigation-menu {
+    --mud-palette-drawer-icon: #64748b;
+}
+
+.dk-theme-dark .navigation-menu {
+    --mud-palette-drawer-icon: #94a3b8;
+}
+
+.mud-button-root,
+.mud-icon-button,
+.mud-nav-link {
+    min-height: 44px;
+}
+
+.mud-button-root {
+    min-width: 44px;
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 2000;
+    padding: 0.75rem 1rem;
+    color: #fff;
+    background: var(--mud-palette-error, #b42318);
+}
+
+#blazor-error-ui .reload {
+    margin-inline-start: 0.5rem;
+    color: inherit;
+}
+
+#blazor-error-ui .dismiss {
+    float: right;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.dk-appbar-actions {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.dk-drawer-footer {
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 0.25rem 0.5rem;
+    border-top: 1px solid var(--mud-palette-divider);
+}
+
+.dk-drawer-version {
+    width: 100%;
+    min-height: 44px;
+    justify-content: flex-start;
+    padding: 0 1rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    text-transform: none;
+    color: var(--mud-palette-text-secondary);
+}
+
+.dk-busy-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+    height: 44px;
+    min-height: 44px;
+    max-width: 240px;
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 999px;
+    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-surface);
+    color: var(--mud-palette-text-primary);
+}
+
+.dk-busy-indicator-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mud-button-root.dk-update-indicator {
+    flex: 0 0 auto;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    border-radius: 999px;
+    border: 1px solid var(--mud-palette-primary);
+}
+
+.mud-button-root.dk-update-indicator .mud-button-icon-start {
+    margin-inline: 0 0.25rem;
+}
+
+.mud-icon-button.dk-theme-menu {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+}
+
+.dk-action-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.dk-progress-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.dk-progress-percent {
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.dk-card-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.dk-sub-panel {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--mud-palette-background);
+    border: 1px solid var(--mud-palette-divider);
+}
+
+.dk-release-notes {
+    margin: 0;
+    font-size: 0.875rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.dk-detail-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.dk-detail-list > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, auto) minmax(0, 1fr);
+    gap: 0.75rem;
+    font-size: 0.875rem;
+}
+
+.dk-detail-list dt {
+    color: var(--mud-palette-text-secondary);
+}
+
+.dk-detail-list dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.dk-progress-row {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.dk-progress-row > .mud-button-root {
+    justify-self: start;
+}
+
+@media (max-width: 640px) {
+    .dk-detail-list > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.125rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .dk-busy-indicator,
+    .mud-button-root.dk-update-indicator,
+    .mud-icon-button.dk-theme-menu {
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        max-width: 44px;
+        padding: 0;
+        gap: 0;
+        justify-content: center;
+        border-width: 1px;
+        border-style: solid;
+        border-radius: 50%;
+        background: var(--mud-palette-surface);
+    }
+
+    .dk-busy-indicator,
+    .mud-icon-button.dk-theme-menu {
+        border-color: var(--mud-palette-lines-default);
+    }
+
+    .mud-button-root.dk-update-indicator {
+        border-color: var(--mud-palette-primary);
+        color: var(--mud-palette-primary);
+    }
+
+    .mud-button-root.dk-update-indicator .mud-button-icon-start {
+        margin: 0;
+    }
+
+    .dk-busy-indicator-label,
+    .dk-update-indicator-label {
+        display: none;
+    }
+}
+
+a:not([class*="mud-"]) {
+    color: var(--mud-palette-primary);
+    text-decoration: underline;
+}
+
+a:not([class*="mud-"]):hover {
+    text-decoration-thickness: 2px;
+}
+
+a[href^="http://"]:not([class*="mud-"])::after,
+a[href^="https://"]:not([class*="mud-"])::after,
+a[target="_blank"]:not([class*="mud-"])::after {
+    content: "";
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-inline-start: 0.25em;
+    vertical-align: -0.05em;
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H5v12h12v-6h2v8H3V5h2z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H5v12h12v-6h2v8H3V5h2z'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.dk-sub-option-indent {
+    display: grid;
+    gap: 0.25rem;
+    padding-inline-start: 1.5rem;
+}
+
+.dk-saving-indicator {
+    display: grid;
+    gap: 0.375rem;
+}
+
+.dk-field-label {
+    font-size: 0.75rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.dk-radio-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}

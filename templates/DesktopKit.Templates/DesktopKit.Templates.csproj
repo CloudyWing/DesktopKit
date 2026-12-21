@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>CloudyWing.DesktopKit.Templates</PackageId>
+    <PackageType>Template</PackageType>
+    <Description>DesktopKit 的 dotnet new 專案範本：產生以 DesktopKit.Hosting 啟動的 WPF + BlazorWebView + MudBlazor App，含版面骨架、主題切換、設定頁、關於頁、單一執行個體、錯誤畫面與 DPI 資訊清單。</Description>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IncludeSymbols>false</IncludeSymbols>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <TemplateConfigSource>$(MSBuildProjectDirectory)\content\DesktopKitApp\.template.config\template.json</TemplateConfigSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="content\**\*" Exclude="content\**\bin\**;content\**\obj\**;content\DesktopKitApp\.template.config\template.json" Pack="true" PackagePath="content\" />
+  </ItemGroup>
+  <Target Name="StampTemplateVersion" BeforeTargets="_GetPackageFiles" DependsOnTargets="MinVer">
+    <PropertyGroup>
+      <TemplateConfigStamped>$(IntermediateOutputPath)template.json</TemplateConfigStamped>
+      <StampedTemplateText>$([System.IO.File]::ReadAllText('$(TemplateConfigSource)').Replace('__DESKTOPKIT_VERSION__', '$(PackageVersion)'))</StampedTemplateText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(TemplateConfigStamped)" Lines="$(StampedTemplateText)" Overwrite="true" />
+    <ItemGroup>
+      <None Include="$(TemplateConfigStamped)" Pack="true" PackagePath="content\DesktopKitApp\.template.config\" />
+    </ItemGroup>
+  </Target>
+</Project>

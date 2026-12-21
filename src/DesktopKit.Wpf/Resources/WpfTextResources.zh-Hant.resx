@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="WpfTexts.WebView2RuntimeTitle" xml:space="preserve">
+    <value>缺少 WebView2 Runtime</value>
+  </data>
+  <data name="WpfTexts.WebView2RuntimeMessage" xml:space="preserve">
+    <value>找不到 Microsoft Edge WebView2 Evergreen Runtime。請先安裝官方 Runtime，再重新啟動應用程式。</value>
+  </data>
+  <data name="WpfTexts.WebView2RuntimeDownloadFormat" xml:space="preserve">
+    <value>{0}
+
+官方下載頁：{1}</value>
+  </data>
+  <data name="WpfTexts.SingleInstanceTimedOutFormat" xml:space="preserve">
+    <value>{0}已在執行，但目前沒有回應。請稍候再試。</value>
+  </data>
+  <data name="WpfTexts.StartupFailureTitle" xml:space="preserve">
+    <value>無法啟動</value>
+  </data>
+  <data name="WpfTexts.StartupFailureMessage" xml:space="preserve">
+    <value>應用程式啟動失敗，請稍後再試一次。</value>
+  </data>
+  <data name="WpfTexts.StartupTimedOutMessage" xml:space="preserve">
+    <value>應用程式啟動逾時，請稍後再試一次。</value>
+  </data>
+  <data name="WpfTexts.GlobalErrorTitle" xml:space="preserve">
+    <value>發生未預期的錯誤</value>
+  </data>
+  <data name="WpfTexts.GlobalErrorMessage" xml:space="preserve">
+    <value>程式發生未預期的錯誤，即將關閉。</value>
+  </data>
+  <data name="WpfTexts.ShutdownTimedOutMessage" xml:space="preserve">
+    <value>背景作業尚未完成，請稍後再試一次關閉。</value>
+  </data>
+  <data name="WpfTexts.ShutdownFailedMessage" xml:space="preserve">
+    <value>無法完成關閉前的背景作業，請稍後再試一次。</value>
+  </data>
+  <data name="WpfTexts.TrayUnavailableMessage" xml:space="preserve">
+    <value>無法顯示系統匣圖示，視窗仍保持開啟。</value>
+  </data>
+  <data name="WpfTexts.TrayOpen" xml:space="preserve">
+    <value>開啟</value>
+  </data>
+  <data name="WpfTexts.TrayExit" xml:space="preserve">
+    <value>結束</value>
+  </data>
+</root>

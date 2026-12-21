@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <IsPackable>false</IsPackable>
+    <Description>DesktopKit 的 WPF + BlazorWebView 示範宿主，使用模擬更新引擎走完更新流程與主題切換。</Description>
+    <MsixIdentityName>CloudyWing.DesktopKit.Sample</MsixIdentityName>
+    <MsixPublisher>CN=CloudyWing</MsixPublisher>
+    <MsixPublisherDisplayName>CloudyWing</MsixPublisherDisplayName>
+    <MsixDisplayName>DesktopKit Sample</MsixDisplayName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DesktopKit.Core\DesktopKit.Core.csproj" />
+    <ProjectReference Include="..\..\src\DesktopKit.Updates\DesktopKit.Updates.csproj" />
+    <ProjectReference Include="..\..\src\DesktopKit.MudBlazor\DesktopKit.MudBlazor.csproj" />
+    <ProjectReference Include="..\..\src\DesktopKit.Updates.MudBlazor\DesktopKit.Updates.MudBlazor.csproj" />
+    <ProjectReference Include="..\..\src\DesktopKit.Wpf\DesktopKit.Wpf.csproj" />
+    <ProjectReference Include="..\..\src\DesktopKit.Hosting\DesktopKit.Hosting.csproj" />
+  </ItemGroup>
+  <!-- MSIX 打包規則與範本共用同一份；加上 -p:GenerateMsix=true 發佈時才產生套件。 -->
+  <Import Project="..\..\templates\DesktopKit.Templates\content\DesktopKitApp\Packaging\Msix.targets" />
+</Project>

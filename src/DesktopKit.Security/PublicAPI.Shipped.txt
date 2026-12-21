@@ -1,0 +1,18 @@
+#nullable enable
+CloudyWing.DesktopKit.Security.DpapiSecretProtector
+CloudyWing.DesktopKit.Security.DpapiSecretProtector.DpapiSecretProtector(byte[]! entropy) -> void
+CloudyWing.DesktopKit.Security.DpapiSecretProtector.Protect(byte[]! plaintext) -> byte[]!
+CloudyWing.DesktopKit.Security.DpapiSecretProtector.Unprotect(byte[]! protectedData) -> byte[]!
+CloudyWing.DesktopKit.Security.DpapiStringProtector
+CloudyWing.DesktopKit.Security.DpapiStringProtector.DpapiStringProtector(CloudyWing.DesktopKit.Security.ISecretProtector! inner) -> void
+CloudyWing.DesktopKit.Security.DpapiStringProtector.IsProtected(string? value) -> bool
+CloudyWing.DesktopKit.Security.DpapiStringProtector.Protect(string! plaintext) -> string!
+CloudyWing.DesktopKit.Security.DpapiStringProtector.Unprotect(string! protectedValue) -> string!
+CloudyWing.DesktopKit.Security.ISecretProtector
+CloudyWing.DesktopKit.Security.ISecretProtector.Protect(byte[]! plaintext) -> byte[]!
+CloudyWing.DesktopKit.Security.ISecretProtector.Unprotect(byte[]! protectedData) -> byte[]!
+CloudyWing.DesktopKit.Security.IStringSecretProtector
+CloudyWing.DesktopKit.Security.IStringSecretProtector.IsProtected(string? value) -> bool
+CloudyWing.DesktopKit.Security.IStringSecretProtector.Protect(string! plaintext) -> string!
+CloudyWing.DesktopKit.Security.IStringSecretProtector.Unprotect(string! protectedValue) -> string!
+const CloudyWing.DesktopKit.Security.DpapiStringProtector.Prefix = "dpapi:" -> string!

@@ -1,0 +1,79 @@
+@page "/settings"
+@using CloudyWing.DesktopKit.Wpf
+@using DesktopKitApp.Services
+@implements IDisposable
+@inject AppPreferences Preferences
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="設定" Description="調整外觀、視窗關閉行為、開機啟動與軟體更新偏好。" />
+
+    <AppearanceSettingsSection />
+
+    <CloseBehaviorSettingsSection TValue="CloseBehavior" Options="closeBehaviorOptions"
+                                  Value="@Preferences.CloseBehavior" ValueChanged="@OnCloseBehaviorChangedAsync"
+                                  ErrorText="@Preferences.CloseBehaviorErrorText" />
+
+    <StartupSettingsSection Enabled="@(Preferences.StartupState is StartupRegistrationState.Registered or StartupRegistrationState.EnabledByPolicy)"
+                            EnabledChanged="@OnStartupEnabledChangedAsync"
+                            StartMinimized="@Preferences.StartMinimized" StartMinimizedChanged="@OnStartMinimizedChangedAsync"
+                            Disabled="@(!Preferences.IsStartupRegistrationAvailable || Preferences.StartupState == StartupRegistrationState.Unknown || Preferences.IsStartupLocked)"
+                            DisabledReason="@GetStartupDisabledReason()"
+                            DisabledBy="@GetStartupDisabledBy()"
+                            WarningText="@(Preferences.StartupState == StartupRegistrationState.RegisteredWithDifferentCommand ? "開機自動啟動的命令與目前的程式位置不同，重新開啟開關即可修正。" : null)"
+                            ErrorText="@Preferences.StartupErrorText" />
+
+    <UpdateSettingsPanel />
+</MudStack>
+
+@code {
+    private static readonly IReadOnlyList<SettingOption<CloseBehavior>> closeBehaviorOptions = [
+        new() { Value = CloseBehavior.Exit, Text = "結束程式" },
+        new() { Value = CloseBehavior.MinimizeToTray, Text = "縮到系統匣，程式繼續執行" }
+    ];
+
+    private string? GetStartupDisabledReason() {
+        if (!Preferences.IsStartupRegistrationAvailable) {
+            return "測試資料目錄模式下不變更開機自動啟動。";
+        }
+
+        return Preferences.StartupState switch {
+            StartupRegistrationState.Unknown => "無法判定目前的開機自動啟動狀態，因此不提供變更。",
+            _ => null
+        };
+    }
+
+    private StartupDisabledBy? GetStartupDisabledBy() {
+        return Preferences.StartupState switch {
+            StartupRegistrationState.DisabledByUser => StartupDisabledBy.User,
+            StartupRegistrationState.DisabledByPolicy or StartupRegistrationState.EnabledByPolicy => StartupDisabledBy.Policy,
+            _ => null
+        };
+    }
+
+    protected override async Task OnInitializedAsync() {
+        Preferences.Changed += OnPreferencesChanged;
+
+        // 使用者可能已在 Windows 設定變更 StartupTask，進入頁面時重新讀取。
+        await Preferences.RefreshStartupStateAsync();
+    }
+
+    public void Dispose() {
+        Preferences.Changed -= OnPreferencesChanged;
+    }
+
+    private Task OnCloseBehaviorChangedAsync(CloseBehavior value) {
+        return Preferences.SetCloseBehaviorAsync(value);
+    }
+
+    private Task OnStartupEnabledChangedAsync(bool enabled) {
+        return Preferences.SetStartupEnabledAsync(enabled);
+    }
+
+    private Task OnStartMinimizedChangedAsync(bool value) {
+        return Preferences.SetStartMinimizedAsync(value);
+    }
+
+    private void OnPreferencesChanged() {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

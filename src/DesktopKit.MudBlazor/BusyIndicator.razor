@@ -1,0 +1,12 @@
+@using global::MudBlazor
+@inject IServiceProvider Services
+@{
+    // 每次 render 只取一次作業快照，title、aria-label 與內文使用同一份文字。
+    string? text = Text;
+}
+@if (text is not null) {
+    <div class="dk-busy-indicator" role="status" aria-live="polite" title="@text" aria-label="@text">
+        <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+        <span class="dk-busy-indicator-label">@text</span>
+    </div>
+}

@@ -1,0 +1,15 @@
+@using global::MudBlazor
+@inject ThemeService ThemeService
+<MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+    <ActivatorContent Context="menuContext">
+        <MudIconButton Icon="@ThemeTexts.GetModeIcon(ThemeService.Mode)" Class="dk-theme-menu" OnClick="@menuContext.ToggleAsync" aria-label="@ButtonName" title="@ButtonName" />
+    </ActivatorContent>
+    <ChildContent>
+        @foreach (ThemeMode mode in Modes) {
+            <MudMenuItem Icon="@(mode == ThemeService.Mode ? Icons.Material.Filled.Check : null)"
+                         role="menuitemradio"
+                         aria-checked="@(mode == ThemeService.Mode ? "true" : "false")"
+                         OnClick="@(() => OnModeSelectedAsync(mode))">@ThemeTexts.GetModeText(mode)</MudMenuItem>
+        }
+    </ChildContent>
+</MudMenu>

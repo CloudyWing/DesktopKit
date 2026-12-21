@@ -1,0 +1,163 @@
+#nullable enable
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGate
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGate.AvailabilityChanged -> System.EventHandler?
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGate.BusyCoordinatorUpdateApplyGate(CloudyWing.DesktopKit.Core.IBusyCoordinator! coordinator, CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions? options = null, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGate!>? logger = null) -> void
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGate.EnterAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<CloudyWing.DesktopKit.Updates.UpdateApplyGateResult!>
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGate.GetAvailability() -> CloudyWing.DesktopKit.Updates.UpdateApplyAvailability!
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.BusyCoordinatorUpdateApplyGateOptions() -> void
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.BusyReason.get -> string?
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.BusyReason.set -> void
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.ClosingReason.get -> string?
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.ClosingReason.set -> void
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.ApplyGateTimeout.get -> System.TimeSpan
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.ApplyGateTimeout.set -> void
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.ApplyUpdateOnExit.get -> bool
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.ApplyUpdateOnExit.set -> void
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.DefaultDownloadMode.get -> CloudyWing.DesktopKit.Updates.UpdateDownloadMode
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.DefaultDownloadMode.set -> void
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.DesktopKitUpdateOptions() -> void
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.IsPeriodicCheckEnabled.get -> bool
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.IsPeriodicCheckEnabled.set -> void
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.PeriodicCheckInterval.get -> System.TimeSpan
+CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.PeriodicCheckInterval.set -> void
+CloudyWing.DesktopKit.Updates.FileUpdatePreferenceStore
+CloudyWing.DesktopKit.Updates.FileUpdatePreferenceStore.FileUpdatePreferenceStore(CloudyWing.DesktopKit.Core.AtomicFileStore! store, string! relativePath = "updates.json", Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.Updates.FileUpdatePreferenceStore!>? logger = null) -> void
+CloudyWing.DesktopKit.Updates.FileUpdatePreferenceStore.LoadAutoCheckEnabled() -> bool
+CloudyWing.DesktopKit.Updates.FileUpdatePreferenceStore.LoadDownloadMode() -> CloudyWing.DesktopKit.Updates.UpdateDownloadMode?
+CloudyWing.DesktopKit.Updates.FileUpdatePreferenceStore.SaveAutoCheckEnabledAsync(bool enabled, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.Updates.FileUpdatePreferenceStore.SaveDownloadModeAsync(CloudyWing.DesktopKit.Updates.UpdateDownloadMode mode, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.Updates.IUpdateApplyGate
+CloudyWing.DesktopKit.Updates.IUpdateApplyGate.AvailabilityChanged -> System.EventHandler?
+CloudyWing.DesktopKit.Updates.IUpdateApplyGate.EnterAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<CloudyWing.DesktopKit.Updates.UpdateApplyGateResult!>
+CloudyWing.DesktopKit.Updates.IUpdateApplyGate.GetAvailability() -> CloudyWing.DesktopKit.Updates.UpdateApplyAvailability!
+CloudyWing.DesktopKit.Updates.IUpdateApplyHook
+CloudyWing.DesktopKit.Updates.IUpdateApplyHook.BeforeApplyAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<CloudyWing.DesktopKit.Updates.UpdateHookResult!>
+CloudyWing.DesktopKit.Updates.IUpdateEngine
+CloudyWing.DesktopKit.Updates.IUpdateEngine.ApplyAndRestart(CloudyWing.DesktopKit.Updates.UpdateOffer! offer) -> void
+CloudyWing.DesktopKit.Updates.IUpdateEngine.ApplyOnExit(CloudyWing.DesktopKit.Updates.UpdateOffer? offer) -> void
+CloudyWing.DesktopKit.Updates.IUpdateEngine.CheckAsync(CloudyWing.DesktopKit.Updates.UpdateSourceSelection! source, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Updates.UpdateOffer?>!
+CloudyWing.DesktopKit.Updates.IUpdateEngine.CurrentVersion.get -> string!
+CloudyWing.DesktopKit.Updates.IUpdateEngine.DownloadAsync(CloudyWing.DesktopKit.Updates.UpdateOffer! offer, System.IProgress<int>! progress, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.Updates.IUpdateEngine.HasPendingUpdate.get -> bool
+CloudyWing.DesktopKit.Updates.IUpdateEngine.IsInstalled.get -> bool
+CloudyWing.DesktopKit.Updates.IUpdateFeedProvider
+CloudyWing.DesktopKit.Updates.IUpdateFeedProvider.GetCustomFeedUrl() -> string?
+CloudyWing.DesktopKit.Updates.IUpdatePreferenceStore
+CloudyWing.DesktopKit.Updates.IUpdatePreferenceStore.LoadAutoCheckEnabled() -> bool
+CloudyWing.DesktopKit.Updates.IUpdatePreferenceStore.LoadDownloadMode() -> CloudyWing.DesktopKit.Updates.UpdateDownloadMode?
+CloudyWing.DesktopKit.Updates.IUpdatePreferenceStore.SaveAutoCheckEnabledAsync(bool enabled, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.Updates.IUpdatePreferenceStore.SaveDownloadModeAsync(CloudyWing.DesktopKit.Updates.UpdateDownloadMode mode, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.Updates.IUpdateService
+CloudyWing.DesktopKit.Updates.IUpdateService.ApplyAndRestartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Updates.UpdateApplyResult!>!
+CloudyWing.DesktopKit.Updates.IUpdateService.ApplyAvailabilityChanged -> System.EventHandler?
+CloudyWing.DesktopKit.Updates.IUpdateService.ApplyOnExitAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Updates.UpdateApplyResult!>!
+CloudyWing.DesktopKit.Updates.IUpdateService.CancelDownload() -> bool
+CloudyWing.DesktopKit.Updates.IUpdateService.CheckAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Updates.UpdateState!>!
+CloudyWing.DesktopKit.Updates.IUpdateService.DismissAvailableUpdate() -> bool
+CloudyWing.DesktopKit.Updates.IUpdateService.DownloadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Updates.UpdateState!>!
+CloudyWing.DesktopKit.Updates.IUpdateService.DownloadMode.get -> CloudyWing.DesktopKit.Updates.UpdateDownloadMode
+CloudyWing.DesktopKit.Updates.IUpdateService.GetApplyAvailability() -> CloudyWing.DesktopKit.Updates.UpdateApplyAvailability!
+CloudyWing.DesktopKit.Updates.IUpdateService.IsAutoCheckEnabled.get -> bool
+CloudyWing.DesktopKit.Updates.IUpdateService.SetAutoCheckEnabledAsync(bool enabled, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.Updates.IUpdateService.SetDownloadModeAsync(CloudyWing.DesktopKit.Updates.UpdateDownloadMode mode, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.Updates.IUpdateService.Start() -> void
+CloudyWing.DesktopKit.Updates.IUpdateService.State.get -> CloudyWing.DesktopKit.Updates.UpdateState!
+CloudyWing.DesktopKit.Updates.IUpdateService.StateChanged -> System.EventHandler?
+CloudyWing.DesktopKit.Updates.IUpdateService.UpdateReady -> System.EventHandler<CloudyWing.DesktopKit.Updates.UpdateReadyEventArgs!>?
+CloudyWing.DesktopKit.Updates.UpdateApplyAvailability
+CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.CanApply.get -> bool
+CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.CanApply.init -> void
+CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.Reason.get -> string?
+CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.Reason.init -> void
+CloudyWing.DesktopKit.Updates.UpdateApplyGateResult
+CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.DeniedReason.get -> string?
+CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.IsGranted.get -> bool
+CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.Lease.get -> System.IAsyncDisposable?
+CloudyWing.DesktopKit.Updates.UpdateApplyGateServiceCollectionExtensions
+CloudyWing.DesktopKit.Updates.UpdateApplyResult
+CloudyWing.DesktopKit.Updates.UpdateApplyResult.Reason.get -> string?
+CloudyWing.DesktopKit.Updates.UpdateApplyResult.Reason.init -> void
+CloudyWing.DesktopKit.Updates.UpdateApplyResult.Status.get -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateApplyResult.Status.init -> void
+CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateApplyStatus.Blocked = 4 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateApplyStatus.Cancelled = 7 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateApplyStatus.Failed = 8 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateApplyStatus.HookFailed = 6 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateApplyStatus.NotReady = 2 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateApplyStatus.Skipped = 1 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateApplyStatus.SourceChanged = 3 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateApplyStatus.Started = 0 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateApplyStatus.TimedOut = 5 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
+CloudyWing.DesktopKit.Updates.UpdateDownloadMode
+CloudyWing.DesktopKit.Updates.UpdateDownloadMode.Automatic = 0 -> CloudyWing.DesktopKit.Updates.UpdateDownloadMode
+CloudyWing.DesktopKit.Updates.UpdateDownloadMode.Manual = 1 -> CloudyWing.DesktopKit.Updates.UpdateDownloadMode
+CloudyWing.DesktopKit.Updates.UpdateFailureKind
+CloudyWing.DesktopKit.Updates.UpdateFailureKind.Check = 1 -> CloudyWing.DesktopKit.Updates.UpdateFailureKind
+CloudyWing.DesktopKit.Updates.UpdateFailureKind.Download = 2 -> CloudyWing.DesktopKit.Updates.UpdateFailureKind
+CloudyWing.DesktopKit.Updates.UpdateFailureKind.None = 0 -> CloudyWing.DesktopKit.Updates.UpdateFailureKind
+CloudyWing.DesktopKit.Updates.UpdateHookResult
+CloudyWing.DesktopKit.Updates.UpdateHookResult.FailureReason.get -> string?
+CloudyWing.DesktopKit.Updates.UpdateHookResult.FailureReason.init -> void
+CloudyWing.DesktopKit.Updates.UpdateHookResult.IsSuccess.get -> bool
+CloudyWing.DesktopKit.Updates.UpdateHookResult.IsSuccess.init -> void
+CloudyWing.DesktopKit.Updates.UpdateOffer
+CloudyWing.DesktopKit.Updates.UpdateOffer.ReleaseNotes.get -> string?
+CloudyWing.DesktopKit.Updates.UpdateOffer.ReleaseNotes.init -> void
+CloudyWing.DesktopKit.Updates.UpdateOffer.Version.get -> string!
+CloudyWing.DesktopKit.Updates.UpdateOffer.Version.init -> void
+CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdatePhase.Applying = 7 -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdatePhase.Available = 4 -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdatePhase.Checking = 2 -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdatePhase.Downloading = 5 -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdatePhase.Failed = 8 -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdatePhase.Idle = 1 -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdatePhase.ManagedByStore = 9 -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdatePhase.NotInstalled = 0 -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdatePhase.Ready = 6 -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdatePhase.UpToDate = 3 -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdateReadyEventArgs
+CloudyWing.DesktopKit.Updates.UpdateReadyEventArgs.UpdateReadyEventArgs(string! version) -> void
+CloudyWing.DesktopKit.Updates.UpdateReadyEventArgs.Version.get -> string!
+CloudyWing.DesktopKit.Updates.UpdateServiceCollectionExtensions
+CloudyWing.DesktopKit.Updates.UpdateSourceKind
+CloudyWing.DesktopKit.Updates.UpdateSourceKind.CustomFeed = 1 -> CloudyWing.DesktopKit.Updates.UpdateSourceKind
+CloudyWing.DesktopKit.Updates.UpdateSourceKind.GitHub = 0 -> CloudyWing.DesktopKit.Updates.UpdateSourceKind
+CloudyWing.DesktopKit.Updates.UpdateSourceResolution
+CloudyWing.DesktopKit.Updates.UpdateSourceResolution.FailureReason.get -> string?
+CloudyWing.DesktopKit.Updates.UpdateSourceResolution.IsValid.get -> bool
+CloudyWing.DesktopKit.Updates.UpdateSourceResolution.Selection.get -> CloudyWing.DesktopKit.Updates.UpdateSourceSelection?
+CloudyWing.DesktopKit.Updates.UpdateSourceResolver
+CloudyWing.DesktopKit.Updates.UpdateSourceSelection
+CloudyWing.DesktopKit.Updates.UpdateSourceSelection.Kind.get -> CloudyWing.DesktopKit.Updates.UpdateSourceKind
+CloudyWing.DesktopKit.Updates.UpdateSourceSelection.Kind.init -> void
+CloudyWing.DesktopKit.Updates.UpdateSourceSelection.Location.get -> System.Uri!
+CloudyWing.DesktopKit.Updates.UpdateSourceSelection.Location.init -> void
+CloudyWing.DesktopKit.Updates.UpdateState
+CloudyWing.DesktopKit.Updates.UpdateState.AvailableVersion.get -> string?
+CloudyWing.DesktopKit.Updates.UpdateState.AvailableVersion.init -> void
+CloudyWing.DesktopKit.Updates.UpdateState.CurrentVersion.get -> string!
+CloudyWing.DesktopKit.Updates.UpdateState.CurrentVersion.init -> void
+CloudyWing.DesktopKit.Updates.UpdateState.DownloadPercent.get -> int
+CloudyWing.DesktopKit.Updates.UpdateState.DownloadPercent.init -> void
+CloudyWing.DesktopKit.Updates.UpdateState.FailureKind.get -> CloudyWing.DesktopKit.Updates.UpdateFailureKind
+CloudyWing.DesktopKit.Updates.UpdateState.FailureKind.init -> void
+CloudyWing.DesktopKit.Updates.UpdateState.FailureReason.get -> string?
+CloudyWing.DesktopKit.Updates.UpdateState.FailureReason.init -> void
+CloudyWing.DesktopKit.Updates.UpdateState.Phase.get -> CloudyWing.DesktopKit.Updates.UpdatePhase
+CloudyWing.DesktopKit.Updates.UpdateState.Phase.init -> void
+CloudyWing.DesktopKit.Updates.UpdateState.ReleaseNotes.get -> string?
+CloudyWing.DesktopKit.Updates.UpdateState.ReleaseNotes.init -> void
+const CloudyWing.DesktopKit.Updates.FileUpdatePreferenceStore.DefaultRelativePath = "updates.json" -> string!
+static CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.Denied(string! reason) -> CloudyWing.DesktopKit.Updates.UpdateApplyGateResult!
+static CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.Granted(System.IAsyncDisposable? lease = null) -> CloudyWing.DesktopKit.Updates.UpdateApplyGateResult!
+static CloudyWing.DesktopKit.Updates.UpdateApplyGateServiceCollectionExtensions.AddDesktopKitBusyUpdateApplyGate(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static CloudyWing.DesktopKit.Updates.UpdateHookResult.Failure(string! reason) -> CloudyWing.DesktopKit.Updates.UpdateHookResult!
+static CloudyWing.DesktopKit.Updates.UpdateHookResult.Success.get -> CloudyWing.DesktopKit.Updates.UpdateHookResult!
+static CloudyWing.DesktopKit.Updates.UpdateServiceCollectionExtensions.AddDesktopKitUpdates(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! gitHubRepositoryUrl, System.Action<CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static CloudyWing.DesktopKit.Updates.UpdateSourceResolution.Failure(string! reason) -> CloudyWing.DesktopKit.Updates.UpdateSourceResolution!
+static CloudyWing.DesktopKit.Updates.UpdateSourceResolution.Success(CloudyWing.DesktopKit.Updates.UpdateSourceSelection! selection) -> CloudyWing.DesktopKit.Updates.UpdateSourceResolution!
+static CloudyWing.DesktopKit.Updates.UpdateSourceResolver.Resolve(string! gitHubRepositoryUrl, string? customFeedUrl) -> CloudyWing.DesktopKit.Updates.UpdateSourceResolution!

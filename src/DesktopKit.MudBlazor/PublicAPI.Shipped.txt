@@ -1,0 +1,286 @@
+#nullable enable
+CloudyWing.DesktopKit.MudBlazor.AboutSection
+CloudyWing.DesktopKit.MudBlazor.AboutSection.AboutSection() -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.AdditionalDiagnosticItems.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.DiagnosticItem!>!
+CloudyWing.DesktopKit.MudBlazor.AboutSection.AdditionalDiagnosticItems.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.AppName.get -> string!
+CloudyWing.DesktopKit.MudBlazor.AboutSection.AppName.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.BuildItems.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.DiagnosticItem!>!
+CloudyWing.DesktopKit.MudBlazor.AboutSection.BuildItems.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.CollapseAllText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.CollapseAllText.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.CopyButtonText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.CopyButtonText.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.DiagnosticsDescription.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.DiagnosticsDescription.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.DiagnosticsTitle.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.DiagnosticsTitle.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.ExpandAllText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.ExpandAllText.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.LogDirectory.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.LogDirectory.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.Notices.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.MudBlazor.ThirdPartyNotice!>!
+CloudyWing.DesktopKit.MudBlazor.AboutSection.Notices.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.NoticesDescription.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.NoticesDescription.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.NoticesTitle.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.NoticesTitle.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.OpenLogsButtonText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.OpenLogsButtonText.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.Version.get -> string!
+CloudyWing.DesktopKit.MudBlazor.AboutSection.Version.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.VersionLabel.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.VersionLabel.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout
+CloudyWing.DesktopKit.MudBlazor.AppLayout.AboutHref.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AppLayout.AboutHref.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.AppBarContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+CloudyWing.DesktopKit.MudBlazor.AppLayout.AppBarContent.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.AppLayout() -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+CloudyWing.DesktopKit.MudBlazor.AppLayout.ChildContent.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.MaxWidth.get -> MudBlazor.MaxWidth
+CloudyWing.DesktopKit.MudBlazor.AppLayout.MaxWidth.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.NavItems.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.MudBlazor.AppNavItem!>!
+CloudyWing.DesktopKit.MudBlazor.AppLayout.NavItems.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.ShowBusyIndicator.get -> bool
+CloudyWing.DesktopKit.MudBlazor.AppLayout.ShowBusyIndicator.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.ShowThemeMenu.get -> bool
+CloudyWing.DesktopKit.MudBlazor.AppLayout.ShowThemeMenu.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.Title.get -> string!
+CloudyWing.DesktopKit.MudBlazor.AppLayout.Title.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.UpdateIndicator.get -> Microsoft.AspNetCore.Components.RenderFragment?
+CloudyWing.DesktopKit.MudBlazor.AppLayout.UpdateIndicator.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.Version.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AppLayout.Version.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppLayout.WrapInErrorBoundary.get -> bool
+CloudyWing.DesktopKit.MudBlazor.AppLayout.WrapInErrorBoundary.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppNavItem
+CloudyWing.DesktopKit.MudBlazor.AppNavItem.Disabled.get -> bool
+CloudyWing.DesktopKit.MudBlazor.AppNavItem.Disabled.init -> void
+CloudyWing.DesktopKit.MudBlazor.AppNavItem.Href.get -> string!
+CloudyWing.DesktopKit.MudBlazor.AppNavItem.Href.init -> void
+CloudyWing.DesktopKit.MudBlazor.AppNavItem.Icon.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AppNavItem.Icon.init -> void
+CloudyWing.DesktopKit.MudBlazor.AppNavItem.Match.get -> Microsoft.AspNetCore.Components.Routing.NavLinkMatch
+CloudyWing.DesktopKit.MudBlazor.AppNavItem.Match.init -> void
+CloudyWing.DesktopKit.MudBlazor.AppNavItem.Text.get -> string!
+CloudyWing.DesktopKit.MudBlazor.AppNavItem.Text.init -> void
+CloudyWing.DesktopKit.MudBlazor.AppShell
+CloudyWing.DesktopKit.MudBlazor.AppShell.AdditionalAssemblies.get -> System.Collections.Generic.IEnumerable<System.Reflection.Assembly!>?
+CloudyWing.DesktopKit.MudBlazor.AppShell.AdditionalAssemblies.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppShell.AppAssembly.get -> System.Reflection.Assembly?
+CloudyWing.DesktopKit.MudBlazor.AppShell.AppAssembly.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppShell.AppShell() -> void
+CloudyWing.DesktopKit.MudBlazor.AppShell.DefaultLayout.get -> System.Type?
+CloudyWing.DesktopKit.MudBlazor.AppShell.DefaultLayout.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppShell.Dispose() -> void
+CloudyWing.DesktopKit.MudBlazor.AppShell.NotFound.get -> Microsoft.AspNetCore.Components.RenderFragment?
+CloudyWing.DesktopKit.MudBlazor.AppShell.NotFound.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppearanceSettingsSection
+CloudyWing.DesktopKit.MudBlazor.AppearanceSettingsSection.AppearanceSettingsSection() -> void
+CloudyWing.DesktopKit.MudBlazor.AppearanceSettingsSection.Description.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AppearanceSettingsSection.Description.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppearanceSettingsSection.Label.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AppearanceSettingsSection.Label.set -> void
+CloudyWing.DesktopKit.MudBlazor.AppearanceSettingsSection.Title.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AppearanceSettingsSection.Title.set -> void
+CloudyWing.DesktopKit.MudBlazor.BusyIndicator
+CloudyWing.DesktopKit.MudBlazor.BusyIndicator.BusyIndicator() -> void
+CloudyWing.DesktopKit.MudBlazor.BusyIndicator.Dispose() -> void
+CloudyWing.DesktopKit.MudBlazor.BusyIndicator.MultipleTextFormat.get -> string?
+CloudyWing.DesktopKit.MudBlazor.BusyIndicator.MultipleTextFormat.set -> void
+CloudyWing.DesktopKit.MudBlazor.BusyIndicator.UnnamedText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.BusyIndicator.UnnamedText.set -> void
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.CloseBehaviorSettingsSection() -> void
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Description.get -> string?
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Description.set -> void
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Disabled.get -> bool
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Disabled.set -> void
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.ErrorText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.ErrorText.set -> void
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Legend.get -> string?
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Legend.set -> void
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Options.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.MudBlazor.SettingOption<TValue>!>?
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Options.set -> void
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Saving.get -> bool
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Saving.set -> void
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Title.get -> string?
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Title.set -> void
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Value.get -> TValue?
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.Value.set -> void
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue>
+CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.ValueChanged.set -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitTheme
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions.PrimaryDark.get -> string?
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions.PrimaryDark.init -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions.PrimaryLight.get -> string?
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions.PrimaryLight.init -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions.SecondaryDark.get -> string?
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions.SecondaryDark.init -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions.SecondaryLight.get -> string?
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions.SecondaryLight.init -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions.UseTraditionalChineseFonts.get -> bool
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions.UseTraditionalChineseFonts.init -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.ChildContent.set -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.DesktopKitThemeProvider() -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.Dispose() -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.PrimaryDark.get -> string?
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.PrimaryDark.set -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.PrimaryLight.get -> string?
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.PrimaryLight.set -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.SecondaryDark.get -> string?
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.SecondaryDark.set -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.SecondaryLight.get -> string?
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.SecondaryLight.set -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.Theme.get -> MudBlazor.MudTheme?
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.Theme.set -> void
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.UseTraditionalChineseFonts.get -> bool
+CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.UseTraditionalChineseFonts.set -> void
+CloudyWing.DesktopKit.MudBlazor.FileThemePreferenceStore
+CloudyWing.DesktopKit.MudBlazor.FileThemePreferenceStore.FileThemePreferenceStore(CloudyWing.DesktopKit.Core.AtomicFileStore! store, string! relativePath = "theme.json", Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.MudBlazor.FileThemePreferenceStore!>? logger = null) -> void
+CloudyWing.DesktopKit.MudBlazor.FileThemePreferenceStore.Load() -> CloudyWing.DesktopKit.MudBlazor.ThemeMode
+CloudyWing.DesktopKit.MudBlazor.FileThemePreferenceStore.SaveAsync(CloudyWing.DesktopKit.MudBlazor.ThemeMode mode, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.MudBlazor.IThemePreferenceStore
+CloudyWing.DesktopKit.MudBlazor.IThemePreferenceStore.Load() -> CloudyWing.DesktopKit.MudBlazor.ThemeMode
+CloudyWing.DesktopKit.MudBlazor.IThemePreferenceStore.SaveAsync(CloudyWing.DesktopKit.MudBlazor.ThemeMode mode, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.MudBlazor.MudBlazorServiceCollectionExtensions
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.CancelText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.CancelText.set -> void
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.CancellingText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.CancellingText.set -> void
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.Dispose() -> void
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.EmptyContent.set -> void
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.EmptyText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.EmptyText.set -> void
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.IndeterminateText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.IndeterminateText.set -> void
+CloudyWing.DesktopKit.MudBlazor.OperationProgressList.OperationProgressList() -> void
+CloudyWing.DesktopKit.MudBlazor.PageErrorBoundary
+CloudyWing.DesktopKit.MudBlazor.PageErrorBoundary.Dispose() -> void
+CloudyWing.DesktopKit.MudBlazor.PageErrorBoundary.PageErrorBoundary(Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.MudBlazor.PageErrorBoundary!>! logger, Microsoft.AspNetCore.Components.NavigationManager! navigation) -> void
+CloudyWing.DesktopKit.MudBlazor.PageHeading
+CloudyWing.DesktopKit.MudBlazor.PageHeading.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+CloudyWing.DesktopKit.MudBlazor.PageHeading.ChildContent.set -> void
+CloudyWing.DesktopKit.MudBlazor.PageHeading.Description.get -> string?
+CloudyWing.DesktopKit.MudBlazor.PageHeading.Description.set -> void
+CloudyWing.DesktopKit.MudBlazor.PageHeading.PageHeading() -> void
+CloudyWing.DesktopKit.MudBlazor.PageHeading.Title.get -> string!
+CloudyWing.DesktopKit.MudBlazor.PageHeading.Title.set -> void
+CloudyWing.DesktopKit.MudBlazor.PromptBridge
+CloudyWing.DesktopKit.MudBlazor.PromptBridge.ConfirmAsync(string! title, string! message, string! confirmText, string! cancelText) -> System.Threading.Tasks.Task<bool>!
+CloudyWing.DesktopKit.MudBlazor.PromptBridge.Dispose() -> void
+CloudyWing.DesktopKit.MudBlazor.PromptBridge.PromptBridge(CloudyWing.DesktopKit.Core.IPromptPresenterRegistry! registry, MudBlazor.ISnackbar! snackbar, MudBlazor.IDialogService! dialogService, Microsoft.Extensions.Logging.ILogger<CloudyWing.DesktopKit.MudBlazor.PromptBridge!>? logger = null) -> void
+CloudyWing.DesktopKit.MudBlazor.PromptBridge.ShowMessageAsync(string! title, string! message, string! okText) -> System.Threading.Tasks.Task<bool>!
+CloudyWing.DesktopKit.MudBlazor.PromptBridge.ShowSnackbar(CloudyWing.DesktopKit.Core.StatusKind kind, string! message) -> void
+CloudyWing.DesktopKit.MudBlazor.SettingOption<TValue>
+CloudyWing.DesktopKit.MudBlazor.SettingOption<TValue>.Text.get -> string!
+CloudyWing.DesktopKit.MudBlazor.SettingOption<TValue>.Text.init -> void
+CloudyWing.DesktopKit.MudBlazor.SettingOption<TValue>.Value.get -> TValue
+CloudyWing.DesktopKit.MudBlazor.SettingOption<TValue>.Value.init -> void
+CloudyWing.DesktopKit.MudBlazor.StartupDisabledBy
+CloudyWing.DesktopKit.MudBlazor.StartupDisabledBy.Policy = 1 -> CloudyWing.DesktopKit.MudBlazor.StartupDisabledBy
+CloudyWing.DesktopKit.MudBlazor.StartupDisabledBy.User = 0 -> CloudyWing.DesktopKit.MudBlazor.StartupDisabledBy
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.Description.get -> string?
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.Description.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.Disabled.get -> bool
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.Disabled.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.DisabledBy.get -> CloudyWing.DesktopKit.MudBlazor.StartupDisabledBy?
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.DisabledBy.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.DisabledReason.get -> string?
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.DisabledReason.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.Enabled.get -> bool
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.Enabled.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.EnabledChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.EnabledChanged.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.EnabledLabel.get -> string?
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.EnabledLabel.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.ErrorText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.ErrorText.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.Saving.get -> bool
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.Saving.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.ShowStartMinimized.get -> bool
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.ShowStartMinimized.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.StartMinimized.get -> bool
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.StartMinimized.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.StartMinimizedChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.StartMinimizedChanged.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.StartMinimizedDisabledHint.get -> string?
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.StartMinimizedDisabledHint.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.StartMinimizedLabel.get -> string?
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.StartMinimizedLabel.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.StartupSettingsSection() -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.Title.get -> string?
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.Title.set -> void
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.WarningText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.WarningText.set -> void
+CloudyWing.DesktopKit.MudBlazor.StatusKindExtensions
+CloudyWing.DesktopKit.MudBlazor.ThemeMode
+CloudyWing.DesktopKit.MudBlazor.ThemeMode.Dark = 2 -> CloudyWing.DesktopKit.MudBlazor.ThemeMode
+CloudyWing.DesktopKit.MudBlazor.ThemeMode.Light = 1 -> CloudyWing.DesktopKit.MudBlazor.ThemeMode
+CloudyWing.DesktopKit.MudBlazor.ThemeMode.System = 0 -> CloudyWing.DesktopKit.MudBlazor.ThemeMode
+CloudyWing.DesktopKit.MudBlazor.ThemeModeMenu
+CloudyWing.DesktopKit.MudBlazor.ThemeModeMenu.Dispose() -> void
+CloudyWing.DesktopKit.MudBlazor.ThemeModeMenu.LabelFormat.get -> string?
+CloudyWing.DesktopKit.MudBlazor.ThemeModeMenu.LabelFormat.set -> void
+CloudyWing.DesktopKit.MudBlazor.ThemeModeMenu.ThemeModeMenu() -> void
+CloudyWing.DesktopKit.MudBlazor.ThemeModeSelector
+CloudyWing.DesktopKit.MudBlazor.ThemeModeSelector.Dispose() -> void
+CloudyWing.DesktopKit.MudBlazor.ThemeModeSelector.Label.get -> string?
+CloudyWing.DesktopKit.MudBlazor.ThemeModeSelector.Label.set -> void
+CloudyWing.DesktopKit.MudBlazor.ThemeModeSelector.ThemeModeSelector() -> void
+CloudyWing.DesktopKit.MudBlazor.ThemeService
+CloudyWing.DesktopKit.MudBlazor.ThemeService.Changed -> System.Action?
+CloudyWing.DesktopKit.MudBlazor.ThemeService.Mode.get -> CloudyWing.DesktopKit.MudBlazor.ThemeMode
+CloudyWing.DesktopKit.MudBlazor.ThemeService.SaveErrorMessage.get -> string?
+CloudyWing.DesktopKit.MudBlazor.ThemeService.SetModeAsync(CloudyWing.DesktopKit.MudBlazor.ThemeMode mode, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.MudBlazor.ThemeService.ThemeService(CloudyWing.DesktopKit.MudBlazor.IThemePreferenceStore! store) -> void
+CloudyWing.DesktopKit.MudBlazor.ThirdPartyNotice
+CloudyWing.DesktopKit.MudBlazor.ThirdPartyNotice.License.get -> string!
+CloudyWing.DesktopKit.MudBlazor.ThirdPartyNotice.License.init -> void
+CloudyWing.DesktopKit.MudBlazor.ThirdPartyNotice.Name.get -> string!
+CloudyWing.DesktopKit.MudBlazor.ThirdPartyNotice.Name.init -> void
+CloudyWing.DesktopKit.MudBlazor.ThirdPartyNotice.NoticeText.get -> string!
+CloudyWing.DesktopKit.MudBlazor.ThirdPartyNotice.NoticeText.init -> void
+CloudyWing.DesktopKit.MudBlazor.ThirdPartyNotice.Version.get -> string?
+CloudyWing.DesktopKit.MudBlazor.ThirdPartyNotice.Version.init -> void
+const CloudyWing.DesktopKit.MudBlazor.DesktopKitTheme.PrimaryDark = "#fb923c" -> string!
+const CloudyWing.DesktopKit.MudBlazor.DesktopKitTheme.PrimaryLight = "#dc2626" -> string!
+const CloudyWing.DesktopKit.MudBlazor.FileThemePreferenceStore.DefaultRelativePath = "theme.json" -> string!
+override CloudyWing.DesktopKit.MudBlazor.AboutSection.OnInitialized() -> void
+override CloudyWing.DesktopKit.MudBlazor.AboutSection.OnParametersSet() -> void
+override CloudyWing.DesktopKit.MudBlazor.AppShell.OnInitialized() -> void
+override CloudyWing.DesktopKit.MudBlazor.AppShell.OnParametersSet() -> void
+override CloudyWing.DesktopKit.MudBlazor.BusyIndicator.OnInitialized() -> void
+override CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.OnParametersSet() -> void
+override CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.OnInitialized() -> void
+override CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.OnParametersSet() -> void
+override CloudyWing.DesktopKit.MudBlazor.OperationProgressList.OnInitialized() -> void
+override CloudyWing.DesktopKit.MudBlazor.PageErrorBoundary.OnErrorAsync(System.Exception! exception) -> System.Threading.Tasks.Task!
+override CloudyWing.DesktopKit.MudBlazor.PageErrorBoundary.OnInitialized() -> void
+override CloudyWing.DesktopKit.MudBlazor.ThemeModeMenu.OnInitialized() -> void
+override CloudyWing.DesktopKit.MudBlazor.ThemeModeSelector.OnInitialized() -> void
+static CloudyWing.DesktopKit.MudBlazor.DesktopKitTheme.Create(CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeOptions? options = null) -> MudBlazor.MudTheme!
+static CloudyWing.DesktopKit.MudBlazor.MudBlazorServiceCollectionExtensions.AddDesktopKitMudBlazor(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static CloudyWing.DesktopKit.MudBlazor.StatusKindExtensions.ToSeverity(this CloudyWing.DesktopKit.Core.StatusKind kind) -> MudBlazor.Severity
+~override CloudyWing.DesktopKit.MudBlazor.AboutSection.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.AppLayout.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.AppShell.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.AppearanceSettingsSection.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.BusyIndicator.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.CloseBehaviorSettingsSection<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.DesktopKitThemeProvider.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.OperationProgressList.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.PageErrorBoundary.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.PageHeading.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.StartupSettingsSection.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.ThemeModeMenu.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.MudBlazor.ThemeModeSelector.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

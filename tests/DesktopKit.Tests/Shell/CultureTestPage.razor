@@ -1,0 +1,10 @@
+@page "/culture-test"
+<p class="culture-page">culture test page @InitializeCount</p>
+
+@code {
+    public static int InitializeCount { get; set; }
+
+    protected override void OnInitialized() {
+        InitializeCount++;
+    }
+}

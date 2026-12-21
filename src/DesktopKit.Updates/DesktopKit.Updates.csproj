@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>桌面 App 的更新套件，包裝 Velopack 並提供更新狀態機、套用前檢查與 Hook、啟動與定時檢查，以及以忙碌協調器判定的更新閘門。不依賴 Blazor 與 WPF。</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.8" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.8" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DesktopKit.Core\DesktopKit.Core.csproj" />
+  </ItemGroup>
+</Project>

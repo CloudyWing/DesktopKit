@@ -1,0 +1,140 @@
+using System.Windows;
+using CloudyWing.DesktopKit.Core;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace CloudyWing.DesktopKit.Wpf;
+
+/// <summary>
+/// 系統匣圖示：選單含「開啟」與「結束」、雙擊開啟、可顯示氣泡通知。圖示延遲到 <see cref="TryShow" /> 才建立。
+/// </summary>
+/// <remarks>
+/// <para>
+/// 建構時捕捉 <c>Application.Current.Dispatcher</c>，因此必須在 <c>Application</c> 建立之後建構；所有操作都會切到 UI 執行緒。
+/// 公開 API 不暴露 WinForms 型別，引用端不需要啟用 <c>UseWindowsForms</c>。
+/// 圖示的可見性規則（例如只在縮到系統匣時顯示）屬 App 邏輯，由 App 依自己的設定呼叫 <see cref="TryShow" /> 與 <see cref="Hide" />。
+/// </para>
+/// <para>
+/// 系統匣同時只能顯示一則氣泡，點擊事件本身不帶識別。帶資料的氣泡（<see cref="TryShowBalloon(string, string, StatusKind, string?)" />）
+/// 的資料歸屬於最近一則成功顯示的氣泡，後一則氣泡取代前一則；使用者點擊時先觸發 <see cref="BalloonClicked" />，
+/// 再觸發 <see cref="BalloonActivated" /> 並清空記下的資料。氣泡逾時或被使用者關閉不會清空資料，圖示隱藏或釋放才會一併清空。
+/// 以不帶資料的多載顯示的氣泡，點擊時 <see cref="BalloonActivated" /> 的 <see cref="TrayBalloonActivatedEventArgs.IsTagged" /> 為 <see langword="false" />。
+/// </para>
+/// </remarks>
+public sealed class TrayIconService : IDisposable {
+    private readonly TrayIconController controller;
+
+    /// <summary>
+    /// 初始化 <see cref="TrayIconService" /> 類別的新執行個體。
+    /// </summary>
+    /// <param name="options">系統匣圖示選項。</param>
+    /// <param name="logger">記錄器。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options" /> 為 <see langword="null" />。</exception>
+    /// <exception cref="ArgumentException"><paramref name="options" /> 的提示文字為空白。</exception>
+    /// <exception cref="InvalidOperationException"><c>Application</c> 尚未建立。</exception>
+    public TrayIconService(TrayIconOptions options, ILogger<TrayIconService>? logger = null) {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentException.ThrowIfNullOrWhiteSpace(options.ToolTip);
+
+        Application application = Application.Current
+            ?? throw new InvalidOperationException("必須在 Application 建立之後才能建立系統匣圖示。");
+
+        // 複製選項，避免建構後的修改影響延遲建立的圖示。
+        TrayIconOptions snapshot = new() {
+            ToolTip = options.ToolTip,
+            IconUri = options.IconUri,
+            OpenText = options.OpenText,
+            ExitText = options.ExitText
+        };
+        controller = new TrayIconController(
+            snapshot,
+            new NotifyIconAdapter(),
+            new WpfUiDispatcher(application.Dispatcher),
+            logger ?? NullLogger<TrayIconService>.Instance
+        );
+        controller.OpenRequested += (_, e) => OpenRequested?.Invoke(this, e);
+        controller.ExitRequested += (_, e) => ExitRequested?.Invoke(this, e);
+        controller.BalloonClicked += (_, e) => BalloonClicked?.Invoke(this, e);
+        controller.BalloonActivated += (_, e) => BalloonActivated?.Invoke(this, e);
+    }
+
+    /// <summary>
+    /// 在使用者選擇選單「開啟」或雙擊圖示時發生。
+    /// </summary>
+    public event EventHandler? OpenRequested;
+
+    /// <summary>
+    /// 在使用者選擇選單「結束」時發生。
+    /// </summary>
+    public event EventHandler? ExitRequested;
+
+    /// <summary>
+    /// 在使用者點擊氣泡通知時發生。
+    /// </summary>
+    public event EventHandler? BalloonClicked;
+
+    /// <summary>
+    /// 在使用者點擊氣泡通知時發生，引數帶有被點擊氣泡的資料；發生在 <see cref="BalloonClicked" /> 之後。
+    /// </summary>
+    public event EventHandler<TrayBalloonActivatedEventArgs>? BalloonActivated;
+
+    /// <summary>
+    /// 取得圖示目前是否顯示。
+    /// </summary>
+    public bool IsVisible => controller.IsVisible;
+
+    /// <summary>
+    /// 顯示圖示，第一次呼叫時才建立。建立或顯示失敗時不擲出例外，只寫入記錄，下次呼叫會重試。
+    /// </summary>
+    /// <returns>圖示已顯示時為 <see langword="true" />；失敗或已釋放時為 <see langword="false" />。</returns>
+    public bool TryShow() {
+        return controller.TryShow();
+    }
+
+    /// <summary>
+    /// 隱藏圖示但不釋放，之後可再呼叫 <see cref="TryShow" />。
+    /// </summary>
+    public void Hide() {
+        controller.Hide();
+    }
+
+    /// <summary>
+    /// 顯示 <see cref="StatusKind.Info" /> 氣泡通知 5 秒。圖示尚未顯示時不會自動建立。
+    /// </summary>
+    /// <param name="title">通知標題。</param>
+    /// <param name="message">通知內容。</param>
+    /// <returns>已顯示時為 <see langword="true" />；圖示未顯示或顯示失敗時為 <see langword="false" />。</returns>
+    public bool TryShowBalloon(string title, string message) {
+        return controller.TryShowBalloon(title, message, StatusKind.Info);
+    }
+
+    /// <summary>
+    /// 顯示氣泡通知 5 秒。圖示尚未顯示時不會自動建立。
+    /// </summary>
+    /// <param name="title">通知標題。</param>
+    /// <param name="message">通知內容。</param>
+    /// <param name="kind">通知的狀態類別，對應氣泡的圖示。</param>
+    /// <returns>已顯示時為 <see langword="true" />；圖示未顯示或顯示失敗時為 <see langword="false" />。</returns>
+    public bool TryShowBalloon(string title, string message, StatusKind kind) {
+        return controller.TryShowBalloon(title, message, kind);
+    }
+
+    /// <summary>
+    /// 顯示帶識別資料的氣泡通知 5 秒，使用者點擊時由 <see cref="BalloonActivated" /> 交還資料。圖示尚未顯示時不會自動建立。
+    /// </summary>
+    /// <param name="title">通知標題。</param>
+    /// <param name="message">通知內容。</param>
+    /// <param name="kind">通知的狀態類別，對應氣泡的圖示。</param>
+    /// <param name="data">識別資料，可為 <see langword="null" />；<see cref="BalloonActivated" /> 的 <see cref="TrayBalloonActivatedEventArgs.IsTagged" /> 一律為 <see langword="true" />。</param>
+    /// <returns>已顯示時為 <see langword="true" />；圖示未顯示或顯示失敗時為 <see langword="false" />，失敗時不更新記下的資料。</returns>
+    public bool TryShowBalloon(string title, string message, StatusKind kind, string? data) {
+        return controller.TryShowBalloon(title, message, kind, data, true);
+    }
+
+    /// <summary>
+    /// 釋放圖示與選單。釋放之後的呼叫不會有作用。
+    /// </summary>
+    public void Dispose() {
+        controller.Dispose();
+    }
+}

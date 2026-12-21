@@ -1,0 +1,133 @@
+<Project>
+  <!--
+    MSIX 打包：以 dotnet publish 的輸出組出套件。
+    用法：dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:GenerateMsix=true
+    輸出：$(MsixOutputDirectory)<AssemblyName>_<Version>_x64.msix，預設在 bin\<Configuration>\<TFM>\win-x64\msix\。
+    MsixOutputDirectory 可為相對（以專案目錄為基準）或絕對路徑，結尾的路徑分隔字元可省略。
+    MsixVersion 指定時必須是四段數字（例如 1.2.3.0），此時不檢查 Version；未指定時由 Version 推得。
+    簽章：指定 MsixCertificatePath 與 MsixCertificatePassword 時以 signtool 簽署。密碼經環境變數傳給 signtool，簽章命令不寫入建置日誌。
+    密碼不可含雙引號，也不可以反斜線結尾。以 -p: 傳入的屬性仍會出現在處理序的命令列與詳細度 diag 的日誌，
+    CI 建議改以環境變數 MsixCertificatePassword 提供（MSBuild 會把環境變數讀成屬性），並避免使用 diag 詳細度。
+    未指定 GenerateMsix=true 時此檔不影響建置與發佈。
+    manifest 範本以 $IdentityName$、$Publisher$、$PublisherDisplayName$、$Version$、$Executable$、$DisplayName$ 為代入記號。
+  -->
+  <PropertyGroup>
+    <MsixManifestTemplate Condition="'$(MsixManifestTemplate)' == ''">$(MSBuildProjectDirectory)\Packaging\AppxManifest.xml</MsixManifestTemplate>
+    <MsixAssetsDirectory Condition="'$(MsixAssetsDirectory)' == ''">$(MSBuildProjectDirectory)\Packaging\Assets</MsixAssetsDirectory>
+    <MsixIdentityName Condition="'$(MsixIdentityName)' == ''">$(AssemblyName)</MsixIdentityName>
+    <MsixPublisher Condition="'$(MsixPublisher)' == ''">CN=$(AssemblyName)</MsixPublisher>
+    <MsixPublisherDisplayName Condition="'$(MsixPublisherDisplayName)' == ''">$(AssemblyName)</MsixPublisherDisplayName>
+    <MsixDisplayName Condition="'$(MsixDisplayName)' == ''">$(AssemblyName)</MsixDisplayName>
+    <MsixWindowsKitsBin Condition="'$(MsixWindowsKitsBin)' == ''">$(MSBuildProgramFiles32)\Windows Kits\10\bin</MsixWindowsKitsBin>
+  </PropertyGroup>
+
+  <!--
+    未指定 MakeAppxPath 與 SignToolPath 時，在 Windows SDK 的 bin\10.*\x64 內搜尋。
+    含 %(...) 的屬性對每個候選各賦值一次，最後一次的值留下，即檔案系統列舉的最後一筆。NTFS 依名稱排序，
+    Windows SDK 的版本目錄（10.0.<建置編號>.0）建置編號都是五位數，名稱順序等於版本順序，最後一筆就是最新的 SDK。
+    「值為空才設定」的條件只放在把結果套用到 MakeAppxPath 與 SignToolPath 的步驟，不放在逐項賦值上。
+    建置編號位數不同的目錄（例如手動放置的 10.0.9999.0）會以名稱順序比較，此時以 MakeAppxPath、SignToolPath 指定。
+  -->
+  <Target Name="_DesktopKitFindMsixTools">
+    <ItemGroup>
+      <_MsixMakeAppxCandidate Include="$(MsixWindowsKitsBin)\10.*\x64\makeappx.exe" />
+      <_MsixSignToolCandidate Include="$(MsixWindowsKitsBin)\10.*\x64\signtool.exe" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_MsixLatestMakeAppx>%(_MsixMakeAppxCandidate.FullPath)</_MsixLatestMakeAppx>
+      <_MsixLatestSignTool>%(_MsixSignToolCandidate.FullPath)</_MsixLatestSignTool>
+      <MakeAppxPath Condition="'$(MakeAppxPath)' == ''">$(_MsixLatestMakeAppx)</MakeAppxPath>
+      <SignToolPath Condition="'$(SignToolPath)' == ''">$(_MsixLatestSignTool)</SignToolPath>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="DesktopKitGenerateMsix" AfterTargets="Publish" DependsOnTargets="_DesktopKitFindMsixTools" Condition="'$(GenerateMsix)' == 'true'">
+    <PropertyGroup>
+      <_MsixSourceVersion>$(Version)</_MsixSourceVersion>
+      <_MsixSourceVersion Condition="'$(_MsixSourceVersion)' == ''">1.0.0</_MsixSourceVersion>
+    </PropertyGroup>
+
+    <!-- MSIX 的版本必須是四段數字，不接受預發行或建置中繼資料尾碼。明確指定 MsixVersion 時只驗證它，不檢查 Version。 -->
+    <Error Condition="'$(MsixVersion)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(MsixVersion)', '^[0-9]+(\.[0-9]+){3}$'))"
+           Text="MsixVersion 必須是四段數字（例如 1.2.3.0），目前是 '$(MsixVersion)'。" />
+    <Error Condition="'$(MsixVersion)' == '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_MsixSourceVersion)', '^[0-9]+(\.[0-9]+){0,3}$'))"
+           Text="MSIX 需要最多四段的數字版本，目前的 Version 是 '$(_MsixSourceVersion)'。請以 -p:Version=1.2.3 指定，不要含預發行尾碼，或以 -p:MsixVersion=1.2.3.0 直接指定套件版本。" />
+
+    <PropertyGroup>
+      <MsixVersion Condition="'$(MsixVersion)' == '' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_MsixSourceVersion)', '^[0-9]+$'))">$(_MsixSourceVersion).0.0.0</MsixVersion>
+      <MsixVersion Condition="'$(MsixVersion)' == '' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_MsixSourceVersion)', '^[0-9]+\.[0-9]+$'))">$(_MsixSourceVersion).0.0</MsixVersion>
+      <MsixVersion Condition="'$(MsixVersion)' == '' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_MsixSourceVersion)', '^[0-9]+\.[0-9]+\.[0-9]+$'))">$(_MsixSourceVersion).0</MsixVersion>
+      <MsixVersion Condition="'$(MsixVersion)' == ''">$(_MsixSourceVersion)</MsixVersion>
+      <!-- NormalizeDirectory 以專案目錄為基準組合路徑：後面的路徑是絕對路徑（例如 UseArtifactsOutput）時直接採用，並補上結尾的分隔字元。 -->
+      <MsixOutputDirectory Condition="'$(MsixOutputDirectory)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(OutputPath)', 'msix'))</MsixOutputDirectory>
+      <MsixOutputDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(MsixOutputDirectory)'))</MsixOutputDirectory>
+      <_MsixLayoutDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'msix-layout'))</_MsixLayoutDirectory>
+      <_MsixPackagePath>$(MsixOutputDirectory)$(AssemblyName)_$(MsixVersion)_x64.msix</_MsixPackagePath>
+    </PropertyGroup>
+
+    <Warning Condition="'$(RuntimeIdentifier)' != 'win-x64'"
+             Text="manifest 固定宣告 x64，但目前的 RuntimeIdentifier 是 '$(RuntimeIdentifier)'。請以 -r win-x64 發佈。" />
+
+    <Error Condition="'$(MakeAppxPath)' == '' or !Exists('$(MakeAppxPath)')"
+           Text="找不到 makeappx.exe。請安裝 Windows SDK，或以 -p:MakeAppxPath=&lt;完整路徑&gt; 指定（目前的 MakeAppxPath 是 '$(MakeAppxPath)'）。" />
+    <Error Condition="!Exists('$(MsixManifestTemplate)')"
+           Text="找不到 manifest 範本。請確認或指定 MsixManifestTemplate（目前是 '$(MsixManifestTemplate)'）。" />
+    <Error Condition="!Exists('$(MsixAssetsDirectory)')"
+           Text="找不到資產目錄。請確認或指定 MsixAssetsDirectory（目前是 '$(MsixAssetsDirectory)'）。" />
+    <Error Condition="'$(MsixCertificatePath)' != '' and ('$(SignToolPath)' == '' or !Exists('$(SignToolPath)'))"
+           Text="指定了 MsixCertificatePath，但找不到 signtool.exe。請安裝 Windows SDK，或以 -p:SignToolPath=&lt;完整路徑&gt; 指定。" />
+
+    <!-- 只有簽署時（指定了 MsixCertificatePath）才檢查密碼字元。密碼經環境變數交給 cmd 展開（%25 是 MSBuild 的 % 跳脫）。命令列以雙引號包住，& | ^ 等字元不需另外跳脫；雙引號與結尾的反斜線無法安全傳遞，直接拒絕。 -->
+    <Error Condition="'$(MsixCertificatePath)' != '' and '$(MsixCertificatePassword)' != '' and ('$(MsixCertificatePassword.Contains(`&quot;`))' == 'True' or '$(MsixCertificatePassword.EndsWith(`\`))' == 'True')"
+           Text="MsixCertificatePassword 不可含雙引號，也不可以反斜線結尾。" />
+
+    <PropertyGroup>
+      <_MsixExecutable>$(AssemblyName).exe</_MsixExecutable>
+      <_MsixSignPasswordArgument Condition="'$(MsixCertificatePassword)' != ''">/p &quot;%25DESKTOPKIT_MSIX_SIGN_PASSWORD%25&quot;</_MsixSignPasswordArgument>
+      <_MsixSignPasswordEnvironment Condition="'$(MsixCertificatePassword)' != ''">DESKTOPKIT_MSIX_SIGN_PASSWORD=$(MsixCertificatePassword.Replace(`%`, `%25`).Replace(`;`, `%3B`))</_MsixSignPasswordEnvironment>
+      <_MsixIdentityNameXml>$(MsixIdentityName.Replace(`&amp;`, `&amp;amp;`).Replace(`&lt;`, `&amp;lt;`).Replace(`&quot;`, `&amp;quot;`))</_MsixIdentityNameXml>
+      <_MsixPublisherXml>$(MsixPublisher.Replace(`&amp;`, `&amp;amp;`).Replace(`&lt;`, `&amp;lt;`).Replace(`&quot;`, `&amp;quot;`))</_MsixPublisherXml>
+      <_MsixPublisherDisplayNameXml>$(MsixPublisherDisplayName.Replace(`&amp;`, `&amp;amp;`).Replace(`&lt;`, `&amp;lt;`).Replace(`&quot;`, `&amp;quot;`))</_MsixPublisherDisplayNameXml>
+      <_MsixDisplayNameXml>$(MsixDisplayName.Replace(`&amp;`, `&amp;amp;`).Replace(`&lt;`, `&amp;lt;`).Replace(`&quot;`, `&amp;quot;`))</_MsixDisplayNameXml>
+      <_MsixManifestText>$([System.IO.File]::ReadAllText('$(MsixManifestTemplate)'))</_MsixManifestText>
+      <_MsixManifestText>$(_MsixManifestText.Replace('$IdentityName$', '$(_MsixIdentityNameXml)'))</_MsixManifestText>
+      <_MsixManifestText>$(_MsixManifestText.Replace('$Publisher$', '$(_MsixPublisherXml)'))</_MsixManifestText>
+      <_MsixManifestText>$(_MsixManifestText.Replace('$PublisherDisplayName$', '$(_MsixPublisherDisplayNameXml)'))</_MsixManifestText>
+      <_MsixManifestText>$(_MsixManifestText.Replace('$DisplayName$', '$(_MsixDisplayNameXml)'))</_MsixManifestText>
+      <_MsixManifestText>$(_MsixManifestText.Replace('$Version$', '$(MsixVersion)'))</_MsixManifestText>
+      <_MsixManifestText>$(_MsixManifestText.Replace('$Executable$', '$(_MsixExecutable)'))</_MsixManifestText>
+      <_MsixHasUnresolved>$(_MsixManifestText.Contains('$'))</_MsixHasUnresolved>
+    </PropertyGroup>
+
+    <Error Condition="'$(_MsixHasUnresolved)' == 'True'"
+           Text="manifest 代入後仍含 '$' 記號。可代入的記號只有 $IdentityName$、$Publisher$、$PublisherDisplayName$、$Version$、$Executable$、$DisplayName$，且代入值不可含 '$'。" />
+
+    <!-- 配置目錄每次先清空，避免上一次的檔案混入套件。 -->
+    <RemoveDir Directories="$(_MsixLayoutDirectory)" />
+    <MakeDir Directories="$(_MsixLayoutDirectory);$(_MsixLayoutDirectory)Assets;$(MsixOutputDirectory)" />
+
+    <ItemGroup>
+      <_MsixPublishedFile Include="$(PublishDir)**\*" />
+      <_MsixAssetFile Include="$(MsixAssetsDirectory)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_MsixPublishedFile)" DestinationFiles="@(_MsixPublishedFile->'$(_MsixLayoutDirectory)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(_MsixAssetFile)" DestinationFiles="@(_MsixAssetFile->'$(_MsixLayoutDirectory)Assets\%(RecursiveDir)%(Filename)%(Extension)')" />
+
+    <!-- WriteLinesToFile 會把 ; 當成分隔，把 % 當成跳脫字元，先轉成跳脫形式才會原樣寫入。 -->
+    <PropertyGroup>
+      <_MsixManifestEscaped>$(_MsixManifestText.Replace('%', '%25').Replace(';', '%3B'))</_MsixManifestEscaped>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_MsixLayoutDirectory)AppxManifest.xml" Lines="$(_MsixManifestEscaped)" Overwrite="true" Encoding="UTF-8" />
+
+    <Exec Command="&quot;$(MakeAppxPath)&quot; pack /o /d &quot;$(_MsixLayoutDirectory.TrimEnd('\'))&quot; /p &quot;$(_MsixPackagePath)&quot;" />
+    <!-- EchoOff 讓命令列不寫入日誌；密碼只存在於子處理序的環境變數。 -->
+    <Exec Condition="'$(MsixCertificatePath)' != ''"
+          EchoOff="true"
+          EnvironmentVariables="$(_MsixSignPasswordEnvironment)"
+          Command="&quot;$(SignToolPath)&quot; sign /fd SHA256 /f &quot;$(MsixCertificatePath)&quot; $(_MsixSignPasswordArgument) &quot;$(_MsixPackagePath)&quot;" />
+
+    <Message Importance="high" Text="MSIX 已產生：$(_MsixPackagePath)" />
+    <Message Condition="'$(MsixCertificatePath)' == ''" Importance="high"
+             Text="未指定 MsixCertificatePath，套件未簽章，無法直接安裝；上架 Microsoft Store 前由 Store 簽章。" />
+  </Target>
+</Project>

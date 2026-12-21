@@ -1,0 +1,73 @@
+#nullable enable
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.AriaLabelFormat.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.AriaLabelFormat.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.Dispose() -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.Href.get -> string!
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.Href.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.LabelFormat.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.LabelFormat.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.UpdateReadyIndicator() -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ApplyButtonText.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ApplyButtonText.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ApplyCancelledPrefix.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ApplyCancelledPrefix.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.AutoCheckLabel.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.AutoCheckLabel.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.AutomaticModeText.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.AutomaticModeText.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.AvailableTitleFormat.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.AvailableTitleFormat.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.CancelDownloadButtonText.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.CancelDownloadButtonText.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.CheckButtonText.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.CheckButtonText.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ChildContent.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.CurrentVersionFormat.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.CurrentVersionFormat.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.Description.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.Description.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DismissButtonText.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DismissButtonText.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DismissedMessage.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DismissedMessage.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.Dispose() -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DownloadButtonText.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DownloadButtonText.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DownloadCancelledHint.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DownloadCancelledHint.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DownloadCancelledMessage.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DownloadCancelledMessage.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DownloadProgressFormat.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.DownloadProgressFormat.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ManualModeHint.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ManualModeHint.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ManualModeText.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ManualModeText.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ModeLegend.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ModeLegend.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ReadyDescription.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ReadyDescription.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ReadyTitleFormat.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ReadyTitleFormat.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ReleaseNotesTitle.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ReleaseNotesTitle.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.RestartingText.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.RestartingText.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.StatusTextSelector.get -> System.Func<CloudyWing.DesktopKit.Updates.UpdateState!, string?>?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.StatusTextSelector.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.Title.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.Title.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.UpToDateTextFormat.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.UpToDateTextFormat.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.UpdateSettingsPanel() -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateStartup
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateStartup.UpdateStartup() -> void
+override CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.OnInitialized() -> void
+override CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.OnInitialized() -> void
+override CloudyWing.DesktopKit.Updates.MudBlazor.UpdateStartup.OnAfterRender(bool firstRender) -> void
+~override CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override CloudyWing.DesktopKit.Updates.MudBlazor.UpdateStartup.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

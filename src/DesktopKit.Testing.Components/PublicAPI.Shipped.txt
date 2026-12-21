@@ -1,0 +1,34 @@
+#nullable enable
+CloudyWing.DesktopKit.Testing.Components.ComponentTestBase
+CloudyWing.DesktopKit.Testing.Components.ComponentTestBase.ComponentTestBase() -> void
+CloudyWing.DesktopKit.Testing.Components.ComponentTestBase.Context.get -> Bunit.BunitContext!
+CloudyWing.DesktopKit.Testing.Components.ComponentTestBase.RenderDialogProvider() -> Bunit.IRenderedComponent<MudBlazor.MudDialogProvider!>!
+CloudyWing.DesktopKit.Testing.Components.ComponentTestBase.RenderPopoverProvider() -> Bunit.IRenderedComponent<MudBlazor.MudPopoverProvider!>!
+CloudyWing.DesktopKit.Testing.Components.ComponentTestBase.RenderSnackbarProvider() -> Bunit.IRenderedComponent<MudBlazor.MudSnackbarProvider!>!
+CloudyWing.DesktopKit.Testing.Components.ComponentTestBase.SetUpContext() -> void
+CloudyWing.DesktopKit.Testing.Components.ComponentTestBase.TearDownContextAsync() -> System.Threading.Tasks.ValueTask
+CloudyWing.DesktopKit.Testing.Components.ElementQueries
+CloudyWing.DesktopKit.Testing.Components.TemporaryDirectory
+CloudyWing.DesktopKit.Testing.Components.TemporaryDirectory.Dispose() -> void
+CloudyWing.DesktopKit.Testing.Components.TemporaryDirectory.Path.get -> string!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.FindButton<TComponent>(this Bunit.IRenderedComponent<TComponent>! component, string! text) -> AngleSharp.Dom.IElement!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.FindByLabel<TComponent>(this Bunit.IRenderedComponent<TComponent>! component, string! label) -> AngleSharp.Dom.IElement!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.FindCheckbox<TComponent>(this Bunit.IRenderedComponent<TComponent>! component, string! label) -> AngleSharp.Dom.IElement!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.FindMenuItem(this Bunit.IRenderedComponent<MudBlazor.MudPopoverProvider!>! provider, string! text) -> AngleSharp.Dom.IElement!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.FindRadio<TComponent>(this Bunit.IRenderedComponent<TComponent>! component, string! label) -> AngleSharp.Dom.IElement!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.FindToggleItem<TComponent>(this Bunit.IRenderedComponent<TComponent>! component, string! text) -> AngleSharp.Dom.IElement!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.GetInput(this AngleSharp.Dom.IElement! element) -> AngleSharp.Dom.IElement!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.GetMenuItemTexts(this Bunit.IRenderedComponent<MudBlazor.MudPopoverProvider!>! provider) -> System.Collections.Generic.IReadOnlyList<string!>!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.GetOptionTexts(this Bunit.IRenderedComponent<MudBlazor.MudPopoverProvider!>! provider) -> System.Collections.Generic.IReadOnlyList<string!>!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.GetSelect<TComponent>(this Bunit.IRenderedComponent<TComponent>! component, string! label) -> AngleSharp.Dom.IElement!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.GetSelectedText<TComponent>(this Bunit.IRenderedComponent<TComponent>! component, string! label) -> string!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.GetVisibleText<TComponent>(this Bunit.IRenderedComponent<TComponent>! component) -> string!
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.HasButton<TComponent>(this Bunit.IRenderedComponent<TComponent>! component, string! text) -> bool
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.IsChecked(this AngleSharp.Dom.IElement! element) -> bool
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.IsDisabled(this AngleSharp.Dom.IElement! element) -> bool
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.IsPressed(this AngleSharp.Dom.IElement! element) -> bool
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.OpenMenu<TComponent>(this Bunit.IRenderedComponent<TComponent>! component, string! label) -> void
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.OpenSelect<TComponent>(this Bunit.IRenderedComponent<TComponent>! component, string! label) -> void
+static CloudyWing.DesktopKit.Testing.Components.ElementQueries.PickOption(this Bunit.IRenderedComponent<MudBlazor.MudPopoverProvider!>! provider, string! optionText) -> void
+static CloudyWing.DesktopKit.Testing.Components.TemporaryDirectory.Create(string? prefix = null) -> CloudyWing.DesktopKit.Testing.Components.TemporaryDirectory!
+virtual CloudyWing.DesktopKit.Testing.Components.ComponentTestBase.ConfigureContext(Bunit.BunitContext! context) -> void

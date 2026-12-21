@@ -1,0 +1,46 @@
+@using global::MudBlazor
+@inject NavigationManager Navigation
+<MudLayout Class="app-layout">
+    <MudAppBar Elevation="0">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                       OnClick="ToggleDrawer" aria-label="@ShellTexts.NavToggleLabel" title="@ShellTexts.NavToggleLabel" />
+        <MudText Typo="Typo.h6" Class="app-title">@Title</MudText>
+        <MudSpacer />
+        <div class="dk-appbar-actions">
+            @AppBarContent
+            @if (ShowBusyIndicator) {
+                <BusyIndicator />
+            }
+            @UpdateIndicator
+            @if (ShowThemeMenu) {
+                <ThemeModeMenu />
+            }
+        </div>
+    </MudAppBar>
+    <MudDrawer @bind-Open="isDrawerOpen" ClipMode="DrawerClipMode.Always" Elevation="1" Variant="DrawerVariant.Responsive">
+        <MudNavMenu Class="navigation-menu">
+            @foreach (AppNavItem item in Items) {
+                <MudNavLink Href="@item.Href" Match="@item.Match" Icon="@item.Icon" Disabled="@item.Disabled">@item.Text</MudNavLink>
+            }
+        </MudNavMenu>
+        @if (HasVersion) {
+            <div class="dk-drawer-footer">
+                @if (AboutHref is not null) {
+                    <MudButton Variant="Variant.Text" Class="dk-drawer-version" OnClick="NavigateToAbout"
+                               aria-label="@VersionLabel">@VersionText</MudButton>
+                } else {
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary dk-drawer-version">@VersionText</MudText>
+                }
+            </div>
+        }
+    </MudDrawer>
+    <MudMainContent Class="main-content">
+        <MudContainer MaxWidth="MaxWidth" Class="page-container">
+            @if (WrapInErrorBoundary) {
+                <PageErrorBoundary>@ChildContent</PageErrorBoundary>
+            } else {
+                @ChildContent
+            }
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>

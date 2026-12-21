@@ -1,0 +1,10 @@
+@using global::MudBlazor
+<header class="page-heading">
+    <div class="dk-card-header-row">
+        <MudText Typo="Typo.h4">@Title</MudText>
+        @ChildContent
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Description)) {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">@Description</MudText>
+    }
+</header>

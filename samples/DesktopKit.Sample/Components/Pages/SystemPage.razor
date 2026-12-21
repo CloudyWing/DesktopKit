@@ -1,0 +1,214 @@
+@page "/system"
+@using CloudyWing.DesktopKit.Core
+@using CloudyWing.DesktopKit.Wpf
+@implements IDisposable
+@inject SampleSystemServices Services
+@inject SampleDistributionSimulation Distribution
+@inject IStoreLicenseService StoreLicense
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="系統服務" Description="示範檔案對話框、剪貼簿、通知、外部啟動與作業期間不睡眠。" />
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">檔案與剪貼簿</MudText>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFileAsync())">開啟檔案</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFolderAsync())">選資料夾</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickSaveFileAsync())">另存新檔</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFileFromBackgroundAsync())">5 秒後從背景執行緒開啟檔案</MudButton>
+            </MudStack>
+            <MudText Typo="Typo.body2">@Services.FileResult</MudText>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.CopyTextAsync())">複製文字</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.CopyEmptyAsync())">複製空字串</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.ReadTextAsync())">讀取文字</MudButton>
+            </MudStack>
+            <MudText Typo="Typo.body2">@Services.ClipboardResult</MudText>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">通知與外部啟動</MudText>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => Services.ShowNotification())">顯示通知</MudButton>
+            </MudStack>
+            <MudText Typo="Typo.body2">@Services.NotificationResult</MudText>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.OpenProjectUrlAsync())">開啟專案網址</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.OpenProgramFolderAsync())">開啟程式所在資料夾</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.OpenCredentialUrlAsync())">開啟含帳號密碼的網址</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.OpenMissingFolderAsync())">開啟不存在的資料夾</MudButton>
+            </MudStack>
+            <MudText Typo="Typo.body2">@Services.LaunchResult</MudText>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">作業期間不睡眠</MudText>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" Disabled="@Services.IsSleepOperationRunning"
+                           OnClick="@(() => _ = Services.StartSleepOperationAsync())">
+                    @(Services.IsSleepOperationRunning ? "進行中" : "開始 15 秒作業")
+                </MudButton>
+                <MudText Typo="Typo.body2">@(Services.IsPreventingSleep ? "目前阻止睡眠" : "目前不阻止睡眠")</MudText>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">發行版本</MudText>
+            <dl class="dk-detail-list">
+                <div>
+                    <dt>發行方式</dt>
+                    <dd>@DistributionText</dd>
+                </div>
+                <div>
+                    <dt>App 授權</dt>
+                    <dd>@AppLicenseText</dd>
+                </div>
+                <div>
+                    <dt>試用</dt>
+                    <dd>@TrialText</dd>
+                </div>
+                <div>
+                    <dt>Add-on 授權</dt>
+                    <dd>@AddOnLicenseText</dd>
+                </div>
+            </dl>
+            @if (isLicenseLoading || isPurchasing) {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+            }
+            @if (LicenseFailed) {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true">無法取得授權狀態，請稍後再試。</MudAlert>
+            }
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" Disabled="@(!IsStoreAvailable || isPurchasing)"
+                           OnClick="@PurchaseAddOnAsync">購買示範 Add-on</MudButton>
+                @if (!IsStoreAvailable) {
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">僅 MSIX 版可購買。</MudText>
+                }
+            </MudStack>
+            @if (!string.IsNullOrEmpty(purchaseText)) {
+                <MudText Typo="Typo.body2">@purchaseText</MudText>
+            }
+            <MudSwitch T="bool" Color="Color.Primary" Label="模擬 MSIX 版" Value="@Distribution.SimulatePackaged"
+                       ValueChanged="@(value => Distribution.SimulatePackaged = value)" />
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">開啟後到「更新」頁按檢查，可看到 MSIX 版的更新狀態。</MudText>
+            <MudSwitch T="bool" Color="Color.Primary" Label="模擬開機自動啟動已被使用者停用" Value="@Distribution.SimulateStartupDisabledByUser"
+                       ValueChanged="@(value => Distribution.SimulateStartupDisabledByUser = value)" />
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">開啟後到「設定」頁，可看到使用者在 Windows 設定停用開機自動啟動時的提示。</MudText>
+        </MudStack>
+    </MudPaper>
+
+    <MudExpansionPanels>
+        <MudExpansionPanel Text="啟動與視窗">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.body2">目前的工作目錄：@Services.WorkingDirectory</MudText>
+                <MudText Typo="Typo.body2">視窗位置檔：@Services.PlacementFilePath</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                    啟動參數：--start-minimized 啟動時隱藏到系統匣；加上 --without-tray 則最小化到工作列；--fix-working-directory 啟用工作目錄修正；--ui-culture=en-US 指定 App 的預設語言。
+                </MudText>
+            </MudStack>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+</MudStack>
+
+@code {
+    private StoreAppLicenseResult? license;
+    private bool isLicenseLoading;
+    private bool isPurchasing;
+    private string? purchaseText;
+
+    private bool IsStoreAvailable => license?.Status == StoreServiceStatus.Available;
+
+    private bool LicenseFailed => license?.Status == StoreServiceStatus.Failed;
+
+    private string AppLicenseText => license?.Status switch {
+        StoreServiceStatus.Available => license.IsActive ? "有效" : "無效",
+        StoreServiceStatus.Failed => "無法取得",
+        _ => "不可用（非 MSIX 版）"
+    };
+
+    private string TrialText => license?.Status switch {
+        StoreServiceStatus.Available => license.IsTrial ? "試用中" : "非試用",
+        StoreServiceStatus.Failed => "無法取得",
+        _ => "不可用（非 MSIX 版）"
+    };
+
+    private string AddOnLicenseText {
+        get {
+            if (license?.Status == StoreServiceStatus.Failed) {
+                return "無法取得";
+            }
+
+            if (license?.Status != StoreServiceStatus.Available) {
+                return "不可用（非 MSIX 版）";
+            }
+
+            if (license.AddOnLicenses.Count == 0) {
+                return "沒有 Add-on 授權";
+            }
+
+            return string.Join(
+                "、",
+                license.AddOnLicenses.Select(item => $"{item.SkuStoreId}：{(item.IsActive ? "有效" : "無效")}{(item.ExpirationDate is null ? "" : $"（到期 {item.ExpirationDate:yyyy-MM-dd}）")}")
+            );
+        }
+    }
+
+    private string DistributionText {
+        get {
+            if (WindowsPackageIdentity.Current.HasIdentity) {
+                return "MSIX 版";
+            }
+
+            return Distribution.SimulatePackaged ? "MSIX 版（模擬）" : "Velopack 版";
+        }
+    }
+
+    protected override async Task OnInitializedAsync() {
+        Services.Changed += OnServicesChanged;
+        Distribution.Changed += OnServicesChanged;
+
+        isLicenseLoading = true;
+        try {
+            license = await StoreLicense.GetAppLicenseAsync();
+        } finally {
+            isLicenseLoading = false;
+        }
+    }
+
+    private async Task PurchaseAddOnAsync() {
+        isPurchasing = true;
+        purchaseText = null;
+        try {
+            StorePurchaseResult result = await StoreLicense.RequestPurchaseAsync(SampleStoreIds.DemoAddOn);
+            purchaseText = result.Status switch {
+                StorePurchaseStatus.Succeeded => "購買成功。",
+                StorePurchaseStatus.AlreadyPurchased => "已擁有此 Add-on。",
+                StorePurchaseStatus.NotPurchased => "未完成購買。",
+                StorePurchaseStatus.NetworkError => "網路錯誤，請稍後再試。",
+                StorePurchaseStatus.ServerError => "Store 伺服器錯誤，請稍後再試。",
+                StorePurchaseStatus.Unavailable => "僅 MSIX 版可購買。",
+                _ => "購買失敗，請稍後再試。"
+            };
+
+            license = await StoreLicense.GetAppLicenseAsync();
+        } finally {
+            isPurchasing = false;
+        }
+    }
+
+    public void Dispose() {
+        Services.Changed -= OnServicesChanged;
+        Distribution.Changed -= OnServicesChanged;
+    }
+
+    private void OnServicesChanged(object? sender, EventArgs e) {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

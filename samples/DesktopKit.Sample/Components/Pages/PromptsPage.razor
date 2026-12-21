@@ -1,0 +1,67 @@
+@page "/prompts"
+@using CloudyWing.DesktopKit.Core
+@inject IPromptService Prompts
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="對話框與錯誤" Description="示範通知、對話框與頁面發生錯誤時的畫面。" />
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">通知</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">依狀態類別顯示不同嚴重度的通知。</MudText>
+            <MudStack Row="true" Spacing="2">
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => Prompts.Notify(StatusKind.Info, "這是一則資訊通知。"))">資訊</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => Prompts.Notify(StatusKind.Success, "操作已完成。"))">成功</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => Prompts.Notify(StatusKind.Warning, "請留意這項設定。"))">警告</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => Prompts.Notify(StatusKind.Error, "操作失敗，請稍後再試。"))">錯誤</MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">對話框</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">按鈕文字可由程式指定，未指定時使用預設文字。</MudText>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" OnClick="ShowMessageAsync">訊息對話框</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="ConfirmDeleteAsync">確認對話框</MudButton>
+            </MudStack>
+            @if (!string.IsNullOrWhiteSpace(confirmResult)) {
+                <MudText Typo="Typo.body2">@confirmResult</MudText>
+            }
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">錯誤畫面</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                按下按鈕後，這個畫面會發生錯誤並改顯示錯誤畫面。按「重試」會重新載入這個畫面。
+            </MudText>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="@(() => throwOnRender = true)">讓畫面發生錯誤</MudButton>
+        </MudStack>
+    </MudPaper>
+
+    @ThrowWhenRequested
+</MudStack>
+
+@code {
+    private string? confirmResult;
+    private bool throwOnRender;
+
+    // 繪製時才擲出例外，示範 PageErrorBoundary 攔截後顯示錯誤畫面；例外細節只寫入記錄，不顯示在畫面上。
+    private RenderFragment ThrowWhenRequested => builder => {
+        if (throwOnRender) {
+            throw new InvalidOperationException("示範用的繪製錯誤。");
+        }
+    };
+
+    private async Task ShowMessageAsync() {
+        await Prompts.ShowMessageAsync("提示", "已完成。");
+    }
+
+    private async Task ConfirmDeleteAsync() {
+        bool confirmed = await Prompts.ConfirmAsync("刪除項目", "確定要刪除這個項目嗎？", new ConfirmOptions { ConfirmText = "刪除", CancelText = "保留" });
+        confirmResult = confirmed ? "你選擇了刪除。" : "你選擇了保留。";
+    }
+}

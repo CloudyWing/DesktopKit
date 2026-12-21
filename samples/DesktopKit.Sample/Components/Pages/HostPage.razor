@@ -1,0 +1,89 @@
+@page "/host"
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject SampleHostControl Host
+@inject IJSRuntime JS
+
+<MudStack Spacing="4" Class="page-stack">
+    <PageHeading Title="宿主功能" Description="示範視窗關閉行為、畫面重建、單一執行個體與啟動參數等宿主能力。" />
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">畫面重建與通知</MudText>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => Host.RebuildWebView?.Invoke())">重建 WebView</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => Host.RebuildWebViewNow?.Invoke())">立即重建 WebView</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="NavigateToPromptsAsync">導覽到對話框與錯誤頁</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => Host.ShowTrayBalloon?.Invoke())">顯示系統匣通知</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Host.ConfirmThenRebuildAsync())">顯示確認對話框並在 3 秒後重建</MudButton>
+            </MudStack>
+            @if (!string.IsNullOrWhiteSpace(Host.LastConfirmResult)) {
+                <MudText Typo="Typo.body2">@Host.LastConfirmResult</MudText>
+            }
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Host.StartLongOperationAsync())">開始 10 秒的作業</MudButton>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">作業進行中，重建會等作業結束；關閉視窗會先取消作業再關閉。</MudText>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudExpansionPanels>
+        <MudExpansionPanel Text="更多示範">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">再開一次程式會喚醒這個視窗，縮到系統匣時也會被還原。</MudText>
+                <MudSelect T="SampleShutdownMode" Label="關閉前的背景作業（逾時為 3 秒）" Value="@Host.ShutdownMode"
+                           ValueChanged="@(value => Host.ShutdownMode = value)">
+                    <MudSelectItem Value="@SampleShutdownMode.Normal">正常完成</MudSelectItem>
+                    <MudSelectItem Value="@SampleShutdownMode.Fail">失敗</MudSelectItem>
+                    <MudSelectItem Value="@SampleShutdownMode.Hang">卡住</MudSelectItem>
+                </MudSelect>
+                <MudText Typo="Typo.body2">最近收到的啟動參數：@(Host.LastActivationArguments.Count == 0 ? "尚未收到" : string.Join("、", Host.LastActivationArguments))@(Host.LastActivationTruncated ? "（已截斷）" : "")</MudText>
+                <MudText Typo="Typo.body2">頁面載入時間：@loadedAt.ToString("HH:mm:ss")</MudText>
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudButton Variant="Variant.Outlined" OnClick="ProbePermissionAsync">測試地理位置權限</MudButton>
+                    <MudText Typo="Typo.body2">@(probeResult ?? "尚未測試")</MudText>
+                </MudStack>
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="@(() => Host.ThrowUnhandled?.Invoke())">擲出未處理例外</MudButton>
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">會出現錯誤提示，確定後程式結束。</MudText>
+                </MudStack>
+            </MudStack>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+</MudStack>
+
+@code {
+    private readonly DateTime loadedAt = DateTime.Now;
+    private string? probeResult;
+
+    protected override void OnInitialized() {
+        Host.Changed += OnHostChanged;
+    }
+
+    public void Dispose() {
+        Host.Changed -= OnHostChanged;
+    }
+
+    private async Task NavigateToPromptsAsync() {
+        if (Host.NavigateTo is not null) {
+            await Host.NavigateTo("/prompts");
+        }
+    }
+
+    private async Task ProbePermissionAsync() {
+        try {
+            string result = await JS.InvokeAsync<string>("desktopKitSample.probeGeolocation");
+            probeResult = result switch {
+                "denied" => "已被拒絕",
+                "granted" => "已允許",
+                _ => "無法判定"
+            };
+        } catch (JSException) {
+            probeResult = "無法判定";
+        }
+    }
+
+    private void OnHostChanged(object? sender, EventArgs e) {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}
