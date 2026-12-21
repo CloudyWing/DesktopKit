@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <IsPackable>false</IsPackable>
-    <Description>DesktopKit 的 WPF + BlazorWebView 示範宿主，使用模擬更新引擎走完更新流程與主題切換。</Description>
+    <Description>DesktopKit 的 WPF Blazor Hybrid 示範宿主，使用模擬更新引擎走完更新流程與主題切換。</Description>
     <MsixIdentityName>CloudyWing.DesktopKit.Sample</MsixIdentityName>
     <MsixPublisher>CN=CloudyWing</MsixPublisher>
     <MsixPublisherDisplayName>CloudyWing</MsixPublisherDisplayName>

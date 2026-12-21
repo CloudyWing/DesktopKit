@@ -2,7 +2,7 @@
   <PropertyGroup>
     <PackageId>CloudyWing.DesktopKit.Templates</PackageId>
     <PackageType>Template</PackageType>
-    <Description>DesktopKit 的 dotnet new 專案範本：產生以 DesktopKit.Hosting 啟動的 WPF + BlazorWebView + MudBlazor App，含版面骨架、主題切換、設定頁、關於頁、單一執行個體、錯誤畫面與 DPI 資訊清單。</Description>
+    <Description>DesktopKit 的 dotnet new 專案範本：產生以 DesktopKit.Hosting 啟動、介面採用 MudBlazor 的 WPF Blazor Hybrid App，含版面骨架、主題切換、設定頁、關於頁、單一執行個體、錯誤畫面與 DPI 資訊清單。</Description>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IncludeContentInPack>true</IncludeContentInPack>
     <ContentTargetFolders>content</ContentTargetFolders>

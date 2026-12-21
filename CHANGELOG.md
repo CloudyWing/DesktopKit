@@ -35,7 +35,7 @@
   - 繪圖執行緒失效後以新程序重新啟動：偵測 WPF 繪圖失效例外與 UI 執行緒停止回應，等待進行中的作業後啟動新程序並結束舊程序，次數上限與選項見 `DesktopAppOptions.RenderFailureRecovery`，`DesktopApp.RenderFailureRestartTrigger` 提供重啟來源；Wpf 套件新增 `GlobalExceptionOptions.RenderFailureHandler` 與 `WindowCloseController.IsExitInProgress`。
 - 新增 `CloudyWing.DesktopKit.Testing.Components` 套件，提供 bUnit 元件測試支援 `ComponentTestBase`、`ElementQueries` 與 `TemporaryDirectory`，不依賴特定測試框架。
 - 新增 `CloudyWing.DesktopKit.Testing.Desktop` 套件，提供 FlaUI 桌面 UI 測試支援：以暫存資料目錄啟動 App、等待啟動完成標記、依名稱與型別等待元素、讀取 WebView 內對話框文字、關閉並等待處理序結束、截圖與可重試的暫存目錄清理。不依賴特定測試框架，只支援 Windows。
-- 新增 `CloudyWing.DesktopKit.Templates` 專案範本套件（`desktopkit-wpf`），產生以 `DesktopApp` 啟動的 WPF + BlazorWebView + MudBlazor App，含版面骨架、主題切換、設定頁、關於頁與 DPI 資訊清單。
+- 新增 `CloudyWing.DesktopKit.Templates` 專案範本套件（`desktopkit-wpf`），產生以 `DesktopApp` 啟動、介面採用 MudBlazor 的 WPF Blazor Hybrid App，含版面骨架、主題切換、設定頁、關於頁與 DPI 資訊清單。
 - 新增 MSIX 版支援：
   - `IPackageIdentity` 偵測套件身分，`DesktopApp` 在有套件身分時把使用者資料目錄放在套件的 `LocalCache`（`UserDataDirectoryOptions.LocalApplicationDataRoot`）。
   - 更新階段新增 `UpdatePhase.ManagedByStore`，MSIX 版由 Microsoft Store 更新，不檢查也不下載 Velopack 更新，設定面板只顯示目前版本與狀態。

@@ -4,7 +4,7 @@
 
 此專案整理自我幾個桌面 App 共用的程式碼，較不熟悉的部分借助 AI 討論後補上，依自身需求維護，可能一加功能就是破壞性變更的大改版，不特別建議其他人直接相依。
 
-DesktopKit 是 WPF + BlazorWebView + MudBlazor 桌面 App 的共用套件，涵蓋軟體更新、設定儲存、對話框與錯誤畫面、App 外殼、WPF 宿主、Windows 系統服務、啟動流程組裝、專案範本與測試支援，讓多個 App 不必各自維護相同的程式碼。
+DesktopKit 是 WPF Blazor Hybrid 桌面 App 的共用套件，適用以 BlazorWebView 承載、介面採用 MudBlazor 的 App，涵蓋軟體更新、設定儲存、對話框與錯誤畫面、App 外殼、WPF 宿主、Windows 系統服務、啟動流程組裝、專案範本與測試支援，讓多個 App 不必各自維護相同的程式碼。
 
 ## 套件內容
 

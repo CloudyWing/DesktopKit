@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
     <UseWPF>true</UseWPF>
-    <Description>DesktopKit 的 WPF + BlazorWebView 啟動流程組裝：以 Generic Host 建立服務容器，依固定順序執行 Velopack、WebView2 Runtime 檢查、工作目錄修正、單一執行個體、啟動失敗處理、全域未處理例外攔截與主視窗建立，關閉時依序釋放並在最後套用更新。各步驟可關閉或替換。只支援 Windows。</Description>
+    <Description>DesktopKit 的 WPF Blazor Hybrid 啟動流程組裝：以 Generic Host 建立服務容器，依固定順序執行 Velopack、WebView2 Runtime 檢查、工作目錄修正、單一執行個體、啟動失敗處理、全域未處理例外攔截與主視窗建立，關閉時依序釋放並在最後套用更新。各步驟可關閉或替換。只支援 Windows。</Description>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CloudyWing.DesktopKit.Hosting.Tests" />

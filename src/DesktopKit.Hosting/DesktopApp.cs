@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace CloudyWing.DesktopKit.Hosting;
 
 /// <summary>
-/// WPF + BlazorWebView 桌面 App 的組裝入口：在 <see cref="Application" /> 的建構函式呼叫 <see cref="Attach" />，
+/// WPF Blazor Hybrid 桌面 App 的組裝入口：在 <see cref="Application" /> 的建構函式呼叫 <see cref="Attach" />，
 /// 之後的啟動與關閉由入口依固定順序執行。
 /// </summary>
 /// <remarks>
