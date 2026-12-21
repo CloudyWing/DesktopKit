@@ -61,6 +61,29 @@ public sealed class WindowRestoreRebuildTriggerTests {
     }
 
     [Test]
+    public void OnVisibilityChanged_WithTriggerRestoredFromHidden_TriggersOnceWithSkipDelay() {
+        WindowRestoreRebuildTrigger sut = new(true);
+        List<(string Reason, bool SkipDelay)> calls = [];
+
+        sut.OnVisibilityChanged(false, (reason, skipDelay) => calls.Add((reason, skipDelay)));
+        sut.OnVisibilityChanged(true, (reason, skipDelay) => calls.Add((reason, skipDelay)));
+
+        Assert.That(calls, Is.EqualTo(new[] { (nameof(RecoveryTriggers.WindowRestoredFromHidden), true) }));
+    }
+
+    [Test]
+    public void OnVisibilityChanged_WithTriggerNotRestored_DoesNotTrigger() {
+        WindowRestoreRebuildTrigger sut = new(false);
+        int calls = 0;
+
+        sut.OnVisibilityChanged(true, (_, _) => calls++);
+        sut.OnVisibilityChanged(false, (_, _) => calls++);
+        sut.OnVisibilityChanged(false, (_, _) => calls++);
+
+        Assert.That(calls, Is.EqualTo(0));
+    }
+
+    [Test]
     public void OnVisibilityChanged_StartedHiddenShownHiddenShown_ReturnsFalseThenTrue() {
         WindowRestoreRebuildTrigger sut = new(false);
 

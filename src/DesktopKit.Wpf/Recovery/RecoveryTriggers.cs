@@ -56,6 +56,7 @@ public enum RecoveryTriggers {
     /// <remarks>
     /// 涵蓋所有讓視窗再次顯示的來源，例如系統匣、單一執行個體喚醒與 App 直接呼叫 <c>Show</c>。
     /// 第一次顯示不重建，最小化後還原也不重建，因為最小化不改變 <c>IsVisible</c>。
+    /// 此來源略過 <c>DebounceDelay</c>，還原後立即排程重建，先前累積的其他原因併入同一次重建；視窗忙碌（例如仍為最小化）時仍延後。
     /// </remarks>
     WindowRestoredFromHidden = 256,
 

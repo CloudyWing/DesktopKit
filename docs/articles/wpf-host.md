@@ -233,7 +233,7 @@ options.Recovery.IsBusy = () => operations.HasRunning;   // 協調器以外的�
 
 - 連續觸發會合併為一次重建。每次觸發都重新計時，`DebounceDelay` 預設為 3 秒。`DebounceDelay`、`BusyRecheckDelay` 與 `ReleaseTimeout` 必須大於零且不超過約 49.7 天，不合法時建構 `BlazorWebViewHost` 會擲出 `ArgumentOutOfRangeException`。
 - `BusyCoordinator` 或 `IsBusy` 任一為忙碌時延後重建，每隔 `BusyRecheckDelay`（預設 3 秒）再檢查一次，因此協調器變為閒置後，重建最多再延遲一個 `BusyRecheckDelay`。兩者都在每次判斷時讀取，任一來源擲出例外時視為不忙碌，並寫入記錄。
-- `WindowRestoredFromHidden` 涵蓋所有讓視窗再次顯示的來源，例如系統匣、單一執行個體喚醒與直接呼叫 `Show()`，重建一樣經過 `DebounceDelay`。第一次顯示與最小化後還原都不重建。
+- `WindowRestoredFromHidden` 涵蓋所有讓視窗再次顯示的來源，例如系統匣、單一執行個體喚醒與直接呼叫 `Show()`。此來源略過 `DebounceDelay`，視窗還原後立即排程重建，先前累積的其他原因併入同一次重建，仍受忙碌延後約束。重建進行中收到的還原只合併原因，規則同下方 `RequestRebuild(reason, skipDelay: true)`。第一次顯示與最小化後還原都不重建。
 - `RequestRebuild(reason)` 由 App 自訂的來源觸發重建，不受 `Triggers` 過濾，仍會經過 `DebounceDelay` 的合併與忙碌延後。
 - `RequestRebuild(reason, skipDelay: true)` 略過防抖，到期時間為現在，仍受忙碌延後與關閉流程延後約束。重建進行中收到的要求只合併原因，重建之後仍以防抖排程。
 - `NavigateToAsync(route)` 導覽到 App 內的路由，可由任何執行緒呼叫，不會顯示視窗；視窗隱藏時先呼叫 `WindowActivation.Restore`。`route` 為相對路由，例如 `claude`、`/claude`、`claude?tab=1`，前後空白會先去除，反斜線視同斜線；空白、含 `://`、以 `//` 或反斜線開頭（含 `/` 與反斜線混用）、含控制字元或第一段含冒號的路由擲出 `ArgumentException`。`Start()` 之前呼叫擲出 `InvalidOperationException`。

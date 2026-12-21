@@ -30,6 +30,11 @@ internal static class RecoveryTriggerMap {
         };
     }
 
+    // 視窗還原是使用者可見的動作，舊畫面不該再停留一個防抖時間，因此略過防抖。其餘觸發為系統事件，維持防抖合併。
+    internal static bool SkipsDebounce(RecoveryTriggers flag) {
+        return flag == RecoveryTriggers.WindowRestoredFromHidden;
+    }
+
     internal static bool IsEnabled(RecoveryTriggers configured, RecoveryTriggers flag) {
         return flag != RecoveryTriggers.None && (configured & flag) == flag;
     }

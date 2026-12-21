@@ -23,4 +23,18 @@ internal sealed class WindowRestoreRebuildTrigger {
         hasBeenVisible |= newIsVisible;
         return isRestored;
     }
+
+    /// <summary>
+    /// 回報視窗可見性改變，並在視窗由隱藏狀態還原時依 <see cref="RecoveryTriggerMap.SkipsDebounce" /> 的結果觸發排程。
+    /// </summary>
+    /// <param name="newIsVisible">改變後是否可見。</param>
+    /// <param name="trigger">排程觸發委派，參數為觸發原因與是否略過防抖。</param>
+    internal void OnVisibilityChanged(bool newIsVisible, Action<string, bool> trigger) {
+        if (OnVisibilityChanged(newIsVisible)) {
+            trigger(
+                RecoveryTriggers.WindowRestoredFromHidden.ToString(),
+                RecoveryTriggerMap.SkipsDebounce(RecoveryTriggers.WindowRestoredFromHidden)
+            );
+        }
+    }
 }

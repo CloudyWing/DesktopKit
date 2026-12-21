@@ -385,9 +385,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
             return;
         }
 
-        if (restoreTrigger.OnVisibilityChanged(isVisible)) {
-            scheduler.Trigger(RecoveryTriggers.WindowRestoredFromHidden.ToString());
-        }
+        restoreTrigger.OnVisibilityChanged(isVisible, scheduler.Trigger);
     }
 
     // WebView2CompositionControl 在視窗最小化的狀態下 Loaded 時無法建立 Direct3D 裝置而擲出例外。

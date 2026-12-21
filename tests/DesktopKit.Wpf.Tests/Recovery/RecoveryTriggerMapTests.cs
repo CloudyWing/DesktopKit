@@ -49,6 +49,25 @@ public sealed class RecoveryTriggerMapTests {
     }
 
     [Test]
+    public void SkipsDebounce_WindowRestoredFromHidden_ReturnsTrue() {
+        Assert.That(RecoveryTriggerMap.SkipsDebounce(RecoveryTriggers.WindowRestoredFromHidden), Is.True);
+    }
+
+    [TestCase(RecoveryTriggers.None)]
+    [TestCase(RecoveryTriggers.SessionUnlock)]
+    [TestCase(RecoveryTriggers.PowerResume)]
+    [TestCase(RecoveryTriggers.DisplaySettingsChanged)]
+    [TestCase(RecoveryTriggers.RenderProcessFailed)]
+    [TestCase(RecoveryTriggers.BrowserProcessExited)]
+    [TestCase(RecoveryTriggers.GraphicsException)]
+    [TestCase(RecoveryTriggers.SessionRemoteConnect)]
+    [TestCase(RecoveryTriggers.SessionConsoleConnect)]
+    [TestCase(RecoveryTriggers.Default)]
+    public void SkipsDebounce_OtherFlags_ReturnsFalse(RecoveryTriggers flag) {
+        Assert.That(RecoveryTriggerMap.SkipsDebounce(flag), Is.False);
+    }
+
+    [Test]
     public void IsEnabled_FlagInConfigured_ReturnsTrue() {
         Assert.That(
             RecoveryTriggerMap.IsEnabled(RecoveryTriggers.PowerResume | RecoveryTriggers.SessionUnlock, RecoveryTriggers.PowerResume),
