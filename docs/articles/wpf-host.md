@@ -71,8 +71,10 @@ WebViewHostOptions options = new() {
 };
 ```
 
-- `WebViewPermissions` 是旗標列舉，涵蓋麥克風、攝影機、地理位置、通知、其他感測器、剪貼簿讀取、多檔自動下載、檔案讀寫、自動播放、本機字型、MIDI 系統專用訊息、視窗管理與持久儲存。未列入的權限種類（包含 WebView2 日後新增的種類）一律拒絕。
+- `WebViewPermissions` 是旗標列舉，涵蓋麥克風、攝影機、地理位置、通知、其他感測器、剪貼簿讀取、多檔自動下載、檔案讀寫、自動播放、本機字型、MIDI 系統專用訊息、視窗管理、持久儲存、區域網路與本機網路服務。未列入的權限種類（包含 WebView2 日後新增的種類）一律拒絕。
 - 允許清單不分來源網域，適用於 WebView 載入的所有頁面。`ExternalLinks` 設為 `OpenInWebView` 時，外部頁面也套用同一份清單；預設的 `OpenInDefaultBrowser` 與 `Cancel` 不會把外部頁面載入 WebView。
+- `LocalNetwork` 允許連線到區域網路的裝置與服務，`LoopbackNetwork` 允許連線到 `localhost`、`127.0.0.1` 與 `::1`，兩者互相獨立，也適用於 App 自己的頁面。WebView2 啟用區域網路存取檢查時才會要求這兩種權限，啟用後未允許的連線會失敗。檢查是否預設啟用由 WebView2 Runtime 決定，頁面會以 `fetch` 等方式連線到這些位址的 App 應事先加入對應的權限。Service Worker 與 Shared Worker 發出的連線不會觸發權限要求，`AllowedPermissions` 對它們不生效，App 須自行以 WebView2 的 `CoreWebView2Profile.SetPermissionStateAsync` 保存來源的權限。
+- 頁面設有內容安全政策（CSP）時，`connect-src` 也要包含連線的位址。專案範本的 `index.html` 只允許 `'self'`。
 - 決定不會寫入 WebView2 的使用者資料，修改 `AllowedPermissions` 後下次請求即生效。
 
 ### 啟動失敗處理

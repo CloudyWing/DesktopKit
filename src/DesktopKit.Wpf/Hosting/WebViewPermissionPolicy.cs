@@ -24,6 +24,8 @@ internal static class WebViewPermissionPolicy {
             CoreWebView2PermissionKind.MidiSystemExclusiveMessages => WebViewPermissions.MidiSystemExclusiveMessages,
             CoreWebView2PermissionKind.WindowManagement => WebViewPermissions.WindowManagement,
             CoreWebView2PermissionKind.PersistentStorage => WebViewPermissions.PersistentStorage,
+            CoreWebView2PermissionKind.LocalNetwork => WebViewPermissions.LocalNetwork,
+            CoreWebView2PermissionKind.LoopbackNetwork => WebViewPermissions.LoopbackNetwork,
             _ => WebViewPermissions.None
         };
     }
