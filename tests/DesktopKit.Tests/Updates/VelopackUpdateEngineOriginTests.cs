@@ -146,6 +146,7 @@ public sealed class VelopackUpdateEngineOriginTests {
     }
 
     [Test]
+    [Platform("Win", Reason = "只有 Windows 會因檔案被占用而無法刪除。")]
     public async Task CheckAsync_ForeignPendingPackageCannotBeDeleted_ThrowsAsync() {
         host.PlacePackage("2.0.0", "A");
         host.B.Publish("2.0.0");
@@ -161,6 +162,7 @@ public sealed class VelopackUpdateEngineOriginTests {
     }
 
     [Test]
+    [Platform("Win", Reason = "只有 Windows 會因檔案被占用而無法刪除。")]
     public async Task DownloadAsync_ForeignTargetCannotBeDeleted_ThrowsWithoutTransferAsync() {
         host.B.Publish("2.0.0");
         VelopackUpdateEngine engine = host.CreateEngine();
@@ -230,7 +232,7 @@ public sealed class VelopackUpdateEngineOriginTests {
         }
     }
 
-    [TestCase(@"..\outside-full.nupkg")]
+    [TestCase(@"..\outside-full.nupkg", IncludePlatform = "Win", Reason = "反斜線只有在 Windows 是路徑分隔字元。")]
     [TestCase("sub/outside-full.nupkg")]
     public async Task DownloadAsync_TargetNameWithPath_StaysInPackagesDirectoryAsync(string fileName) {
         host.B.Publish("2.0.0", fileName: fileName);
@@ -389,6 +391,7 @@ public sealed class VelopackUpdateEngineOriginTests {
     }
 
     [Test]
+    [Platform("Win", Reason = "更新鎖在 Linux 為 POSIX 鎖，同一處理序內無法由另一個檔案控制代碼偵測或占用。")]
     public async Task DownloadAsync_Completed_RecordsOriginWhileHoldingUpdateLockAsync() {
         host.B.Publish("2.0.0");
         VelopackUpdateEngine engine = host.CreateEngine();
@@ -404,6 +407,7 @@ public sealed class VelopackUpdateEngineOriginTests {
     }
 
     [Test]
+    [Platform("Win", Reason = "更新鎖在 Linux 為 POSIX 鎖，同一處理序內無法由另一個檔案控制代碼偵測或占用。")]
     public async Task DownloadAsync_UpdateLockHeld_KeepsFileAndRecordUntilReleasedAsync() {
         host.A.Publish("2.0.0");
         host.B.Publish("2.0.0");
