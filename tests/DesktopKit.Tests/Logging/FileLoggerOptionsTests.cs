@@ -24,6 +24,7 @@ public sealed class FileLoggerOptionsTests {
             Assert.That(options.RetainedFileCount, Is.EqualTo(1));
             Assert.That(options.Encoding.GetPreamble(), Is.Empty);
             Assert.That(options.MinimumLevel, Is.EqualTo(LogLevel.Trace));
+            Assert.That(options.ExceptionFormatter, Is.Null);
         }
     }
 

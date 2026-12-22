@@ -285,6 +285,7 @@ services.AddLogging(logging => logging.AddDesktopKitFileLogger(logPath, options 
 | `RetainedFileCount` | 1 | 保留的舊檔份數，0 代表輪替時直接刪除原檔 |
 | `Encoding` | UTF-8 無 BOM | 寫入編碼 |
 | `MinimumLevel` | `Trace` | provider 自帶的最低等級，`LogLevel.None` 代表全部不寫 |
+| `ExceptionFormatter` | `null` | 把例外轉成寫入檔案的文字，未設定時寫入 `exception.ToString()` |
 
 每筆記錄起於一行標頭，時間為 UTC，格式如下。
 
@@ -292,7 +293,13 @@ services.AddLogging(logging => logging.AddDesktopKitFileLogger(logPath, options 
 2026-01-02T03:04:05.678Z Information Some.Category[7] 訊息文字
 ```
 
-- 標頭依序為時間、記錄等級、分類與方括號內的 EventId，之後是訊息文字。訊息內的換行會取代為空格。有例外時，標頭之後逐行附加例外全文，每行以 4 個空格開頭。例外全文含訊息與堆疊，可能包含路徑，是否過濾由 App 決定。
+- 標頭依序為時間、記錄等級、分類與方括號內的 EventId，之後是訊息文字。訊息內的換行會取代為空格。有例外時，標頭之後逐行附加例外全文，每行以 4 個空格開頭。例外全文含訊息與堆疊，可能包含路徑或外部服務的回應，需要過濾時設定 `ExceptionFormatter`。
+- `ExceptionFormatter` 的回傳值取代例外全文，回傳空字串時不寫例外內容。委派擲出例外或回傳 `null` 時只寫例外的型別名稱，不會寫入原文。委派只處理例外，呼叫端自行寫進訊息文字的內容仍照常寫入；委派可能由多個執行緒同時呼叫。下例只保留型別與堆疊，不寫例外訊息：
+
+  ```csharp
+  options.ExceptionFormatter = exception => $"{exception.GetType().FullName}{Environment.NewLine}{exception.StackTrace}";
+  ```
+
 - 寫入下一筆記錄後會超過上限時，先輪替再寫入，剛好等於上限不輪替。舊檔命名為「原檔名.1」至「原檔名.N」，數字越小越新。單筆記錄大於上限時照常寫入，下一筆才輪替。
 - 選項在 `AddDesktopKitFileLogger` 呼叫時驗證，無效時立即擲出例外。註冊不做 I/O，檔案與目錄在第一筆記錄寫入時才建立。重複呼叫只註冊一個 provider，後呼叫的設定不生效。
 - 寫入在呼叫端的執行緒同步進行，磁碟緩慢時會短暫阻塞呼叫端。輪替或寫入失敗時不擲出例外，該筆記錄可能遺失。
