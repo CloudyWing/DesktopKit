@@ -93,6 +93,12 @@
   <data name="UpdateTexts.ReadyIndicatorAriaLabelFormat" xml:space="preserve">
     <value>{0}，前往設定</value>
   </data>
+  <data name="UpdateTexts.AvailableIndicatorLabelFormat" xml:space="preserve">
+    <value>v{0} 可更新</value>
+  </data>
+  <data name="UpdateTexts.AvailableIndicatorLabelFallback" xml:space="preserve">
+    <value>有新版本可更新</value>
+  </data>
   <data name="UpdateTexts.UpToDateFallback" xml:space="preserve">
     <value>目前已是最新版本。</value>
   </data>

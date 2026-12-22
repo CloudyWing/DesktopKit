@@ -93,6 +93,12 @@
   <data name="UpdateTexts.ReadyIndicatorAriaLabelFormat" xml:space="preserve">
     <value>{0}, go to settings</value>
   </data>
+  <data name="UpdateTexts.AvailableIndicatorLabelFormat" xml:space="preserve">
+    <value>v{0} available</value>
+  </data>
+  <data name="UpdateTexts.AvailableIndicatorLabelFallback" xml:space="preserve">
+    <value>Update available</value>
+  </data>
   <data name="UpdateTexts.UpToDateFallback" xml:space="preserve">
     <value>You're up to date.</value>
   </data>

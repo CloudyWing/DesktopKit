@@ -220,4 +220,88 @@ public sealed class UpdateReadyIndicatorTests : ComponentTestFixture {
             .Add(p => p.Href, "/settings")
         );
     }
+
+    [Test]
+    public void Render_ShowWhenAvailable_ShowsAvailableTextAndAccessibleName() {
+        GivenPhase(UpdatePhase.Available, "1.2.3");
+
+        IRenderedComponent<UpdateReadyIndicator> cut = RenderAvailableIndicator();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(cut.Find(".dk-update-indicator-label").TextContent, Is.EqualTo("v1.2.3 可更新"));
+            Assert.That(cut.Find("button").GetAttribute("aria-label"), Is.EqualTo("v1.2.3 可更新，前往設定"));
+        }
+    }
+
+    [Test]
+    public void Render_AvailableWithCustomFormats_UsesAvailableFormatAndAriaLabelFormat() {
+        GivenPhase(UpdatePhase.Available, "1.2.3");
+
+        IRenderedComponent<UpdateReadyIndicator> cut = RenderAvailableIndicator(parameters => parameters
+            .Add(p => p.LabelFormat, "更新 {0} 就緒")
+            .Add(p => p.AvailableLabelFormat, "發現 {0}")
+            .Add(p => p.AriaLabelFormat, "{0}，開啟設定頁")
+        );
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(cut.Find(".dk-update-indicator-label").TextContent, Is.EqualTo("發現 1.2.3"));
+            Assert.That(cut.Find("button").GetAttribute("title"), Is.EqualTo("發現 1.2.3，開啟設定頁"));
+        }
+    }
+
+    [TestCase(null)]
+    [TestCase("   ")]
+    public void Render_AvailableWithBlankVersion_ShowsFallbackLabel(string? version) {
+        GivenPhase(UpdatePhase.Available, version);
+
+        IRenderedComponent<UpdateReadyIndicator> cut = RenderAvailableIndicator(parameters => parameters
+            .Add(p => p.AvailableLabelFormat, "發現 {0}")
+        );
+
+        Assert.That(cut.Find(".dk-update-indicator-label").TextContent, Is.EqualTo("有新版本可更新"));
+    }
+
+    [Test]
+    public void Render_ShowWhenAvailableAndReady_ShowsReadyText() {
+        GivenReady("1.2.3");
+
+        IRenderedComponent<UpdateReadyIndicator> cut = RenderAvailableIndicator();
+
+        Assert.That(cut.Find(".dk-update-indicator-label").TextContent, Is.EqualTo("v1.2.3 可套用"));
+    }
+
+    [TestCase(UpdatePhase.NotInstalled)]
+    [TestCase(UpdatePhase.ManagedByStore)]
+    [TestCase(UpdatePhase.Idle)]
+    [TestCase(UpdatePhase.Checking)]
+    [TestCase(UpdatePhase.UpToDate)]
+    [TestCase(UpdatePhase.Downloading)]
+    [TestCase(UpdatePhase.Applying)]
+    [TestCase(UpdatePhase.Failed)]
+    public void Render_ShowWhenAvailableAndOtherPhase_HasNoOutput(UpdatePhase phase) {
+        GivenPhase(phase, "1.2.3");
+
+        IRenderedComponent<UpdateReadyIndicator> cut = RenderAvailableIndicator();
+
+        Assert.That(cut.FindAll("button"), Is.Empty);
+    }
+
+    private void GivenPhase(UpdatePhase phase, string? version) {
+        service.State.Returns(new UpdateState {
+            Phase = phase,
+            CurrentVersion = "1.0.0",
+            AvailableVersion = version
+        });
+    }
+
+    private IRenderedComponent<UpdateReadyIndicator> RenderAvailableIndicator(
+        Action<ComponentParameterCollectionBuilder<UpdateReadyIndicator>>? configure = null
+    ) {
+        return Context.Render<UpdateReadyIndicator>(parameters => {
+            parameters
+                .Add(p => p.Href, "/settings")
+                .Add(p => p.ShowWhenAvailable, true);
+            configure?.Invoke(parameters);
+        });
+    }
 }

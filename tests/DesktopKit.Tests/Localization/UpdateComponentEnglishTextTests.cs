@@ -138,6 +138,19 @@ public sealed class UpdateComponentEnglishTextTests : ComponentTestFixture {
         }
     }
 
+    [TestCase("1.2.3", "v1.2.3 available")]
+    [TestCase(null, "Update available")]
+    public void UpdateReadyIndicator_Available_ShowsEnglishLabel(string? version, string expected) {
+        GivenState(UpdatePhase.Available, version);
+
+        IRenderedComponent<UpdateReadyIndicator> cut = Context.Render<UpdateReadyIndicator>(parameters => parameters
+            .Add(indicator => indicator.Href, "/about")
+            .Add(indicator => indicator.ShowWhenAvailable, true)
+        );
+
+        Assert.That(cut.Find(".dk-update-indicator-label").TextContent, Is.EqualTo(expected));
+    }
+
     private void GivenState(
         UpdatePhase phase,
         string? availableVersion = null,
