@@ -220,14 +220,14 @@ public sealed class FileThemePreferenceStoreTests {
     }
 
     [Test]
-    public void SaveAsync_FileLocked_ThrowsIOException() {
+    public async Task SaveAsync_FileLocked_ThrowsIOExceptionAsync() {
         Assume.That(OperatingSystem.IsWindows());
         string path = Path.Combine(workDirectory, "theme.json");
         File.WriteAllText(path, "{\"Mode\":\"Dark\"}");
         using FileStream locked = new(path, FileMode.Open, FileAccess.Read, FileShare.None);
         FileThemePreferenceStore store = new(atomicStore);
 
-        Assert.ThrowsAsync<IOException>(async () => await store.SaveAsync(ThemeMode.Light, CancellationToken.None));
+        await Assert.ThrowsAsync<IOException>(async () => await store.SaveAsync(ThemeMode.Light, CancellationToken.None));
     }
 
     [Test]

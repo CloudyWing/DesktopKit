@@ -140,7 +140,7 @@ public sealed class AtomicFileStoreTests {
     }
 
     [Test]
-    public void WriteAsync_BeforeCommitThrows_KeepsTargetAndRemovesTemporaryFile() {
+    public async Task WriteAsync_BeforeCommitThrows_KeepsTargetAndRemovesTemporaryFileAsync() {
         byte[] original = Bytes("original");
         string targetPath = Path.Combine(rootDirectory, "a.json");
         File.WriteAllBytes(targetPath, original);
@@ -150,7 +150,7 @@ public sealed class AtomicFileStoreTests {
             throw new IOException("simulated interruption");
         });
 
-        IOException? exception = Assert.ThrowsAsync<IOException>(async () => await store.WriteAsync("a.json", Bytes("new")));
+        IOException? exception = await Assert.ThrowsAsync<IOException>(async () => await store.WriteAsync("a.json", Bytes("new")));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(exception!.Message, Is.EqualTo("simulated interruption"));
@@ -169,7 +169,7 @@ public sealed class AtomicFileStoreTests {
         using CancellationTokenSource cancellation = new();
         await cancellation.CancelAsync();
 
-        Assert.ThrowsAsync<OperationCanceledException>(
+        await Assert.ThrowsAsync<OperationCanceledException>(
             async () => await store.WriteAsync("a.json", Bytes("new"), null, cancellation.Token)
         );
 
@@ -289,23 +289,23 @@ public sealed class AtomicFileStoreTests {
         await store.WriteAsync("a.json", original);
         AtomicWriteOptions options = new() { Validate = _ => throw new InvalidOperationException("bad validator") };
 
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await store.WriteAsync("a.json", Bytes("new"), options));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await store.WriteAsync("a.json", Bytes("new"), options));
 
         Assert.That(File.ReadAllBytes(Path.Combine(rootDirectory, "a.json")), Is.EqualTo(original));
         AssertNoTemporaryFiles();
     }
 
     [Test]
-    public void WriteAsync_PathEscapesRoot_ThrowsArgumentExceptionAndCreatesNothingOutside() {
+    public async Task WriteAsync_PathEscapesRoot_ThrowsArgumentExceptionAndCreatesNothingOutsideAsync() {
         AtomicFileStore store = new(rootDirectory);
 
-        Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync(Path.Combine("..", "outside.json"), Bytes("x")));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync(Path.Combine("..", "outside.json"), Bytes("x")));
 
         Assert.That(File.Exists(Path.Combine(workDirectory, "outside.json")), Is.False);
     }
 
     [Test]
-    public void ReadAndWrite_InvalidRelativePath_ThrowArgumentException() {
+    public async Task ReadAndWrite_InvalidRelativePath_ThrowArgumentExceptionAsync() {
         AtomicFileStore store = new(rootDirectory);
         string absolutePath = Path.Combine(workDirectory, "absolute.json");
 
@@ -314,30 +314,30 @@ public sealed class AtomicFileStoreTests {
             Assert.Throws<ArgumentException>(() => store.Read(" "));
             Assert.Throws<ArgumentException>(() => store.Read(""));
             Assert.Throws<ArgumentException>(() => store.Read("."));
-            Assert.ThrowsAsync<ArgumentException>(async () => await store.ReadAsync(absolutePath));
-            Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync(absolutePath, Bytes("x")));
-            Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync(" ", Bytes("x")));
-            Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync("", Bytes("x")));
+            await Assert.ThrowsAsync<ArgumentException>(async () => await store.ReadAsync(absolutePath));
+            await Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync(absolutePath, Bytes("x")));
+            await Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync(" ", Bytes("x")));
+            await Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync("", Bytes("x")));
             Assert.That(File.Exists(absolutePath), Is.False);
         }
     }
 
     [Test]
-    public void WriteAsync_NullContent_ThrowsArgumentNullException() {
+    public async Task WriteAsync_NullContent_ThrowsArgumentNullExceptionAsync() {
         AtomicFileStore store = new(rootDirectory);
 
-        Assert.ThrowsAsync<ArgumentNullException>(async () => await store.WriteAsync("a.json", null!));
+        await Assert.ThrowsAsync<ArgumentNullException>(async () => await store.WriteAsync("a.json", null!));
     }
 
     [Test]
-    public void ReadAsync_FileLockedByAnotherHandle_ThrowsIOExceptionInsteadOfCorrupt() {
+    public async Task ReadAsync_FileLockedByAnotherHandle_ThrowsIOExceptionInsteadOfCorruptAsync() {
         Assume.That(OperatingSystem.IsWindows());
         AtomicFileStore store = new(rootDirectory);
         string targetPath = Path.Combine(rootDirectory, "a.json");
         File.WriteAllText(targetPath, "{}");
         using FileStream locked = new(targetPath, FileMode.Open, FileAccess.Read, FileShare.None);
 
-        Assert.ThrowsAsync<IOException>(async () => await store.ReadAsync("a.json"));
+        await Assert.ThrowsAsync<IOException>(async () => await store.ReadAsync("a.json"));
         Assert.Throws<IOException>(() => store.Read("a.json"));
     }
 
@@ -349,7 +349,7 @@ public sealed class AtomicFileStoreTests {
         File.WriteAllText(targetPath, "{}");
         FileStream locked = new(targetPath, FileMode.Open, FileAccess.Read, FileShare.None);
         try {
-            Assert.ThrowsAsync<IOException>(async () => await store.WriteAsync("a.json", Bytes("new")));
+            await Assert.ThrowsAsync<IOException>(async () => await store.WriteAsync("a.json", Bytes("new")));
         } finally {
             await locked.DisposeAsync();
         }
@@ -383,25 +383,25 @@ public sealed class AtomicFileStoreTests {
     [TestCase(".")]
     [TestCase("sub/..")]
     [TestCase("a/b/../..")]
-    public void ReadAndWrite_PathNormalizingToFileSystemRoot_ThrowsArgumentException(string relativePath) {
+    public async Task ReadAndWrite_PathNormalizingToFileSystemRoot_ThrowsArgumentExceptionAsync(string relativePath) {
         string fileSystemRoot = Path.GetPathRoot(Path.GetTempPath())!;
         AtomicFileStore store = new(fileSystemRoot);
 
         using (Assert.EnterMultipleScope()) {
             Assert.Throws<ArgumentException>(() => store.Read(relativePath));
-            Assert.ThrowsAsync<ArgumentException>(async () => await store.ReadAsync(relativePath));
-            Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync(relativePath, Bytes("x")));
+            await Assert.ThrowsAsync<ArgumentException>(async () => await store.ReadAsync(relativePath));
+            await Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync(relativePath, Bytes("x")));
         }
     }
 
     [TestCase(".")]
     [TestCase("sub/..")]
-    public void ReadAndWrite_PathNormalizingToRootDirectory_ThrowsArgumentException(string relativePath) {
+    public async Task ReadAndWrite_PathNormalizingToRootDirectory_ThrowsArgumentExceptionAsync(string relativePath) {
         AtomicFileStore store = new(rootDirectory + Path.DirectorySeparatorChar);
 
         using (Assert.EnterMultipleScope()) {
             Assert.Throws<ArgumentException>(() => store.Read(relativePath));
-            Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync(relativePath, Bytes("x")));
+            await Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync(relativePath, Bytes("x")));
         }
     }
 

@@ -147,7 +147,7 @@ public sealed partial class UpdateServiceTests {
             return Task.FromException<UpdateOffer?>(new OperationCanceledException());
         });
 
-        Assert.ThrowsAsync<OperationCanceledException>(
+        await Assert.ThrowsAsync<OperationCanceledException>(
             async () => await service.CheckAsync(cancellation.Token)
         );
 
@@ -181,7 +181,7 @@ public sealed partial class UpdateServiceTests {
                 return Task.FromException(new OperationCanceledException());
             });
 
-        Assert.ThrowsAsync<OperationCanceledException>(
+        await Assert.ThrowsAsync<OperationCanceledException>(
             async () => await service.CheckAsync(cancellation.Token)
         );
 

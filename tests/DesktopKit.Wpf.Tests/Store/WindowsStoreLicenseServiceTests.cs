@@ -130,15 +130,15 @@ public sealed class WindowsStoreLicenseServiceTests {
     [TestCase(null)]
     [TestCase("")]
     [TestCase("  ")]
-    public void RequestPurchaseAsync_BlankStoreId_ThrowsArgumentException(string? storeId) {
-        Assert.That(async () => await sut.RequestPurchaseAsync(storeId!), Throws.InstanceOf<ArgumentException>());
+    public async Task RequestPurchaseAsync_BlankStoreId_ThrowsArgumentExceptionAsync(string? storeId) {
+        await Assert.ThatAsync(async () => await sut.RequestPurchaseAsync(storeId!), Throws.InstanceOf<ArgumentException>());
     }
 
     [Test]
-    public void GetAppLicenseAsync_Canceled_PropagatesOperationCanceledException() {
+    public async Task GetAppLicenseAsync_Canceled_PropagatesOperationCanceledExceptionAsync() {
         gateway.Failure = new OperationCanceledException();
 
-        Assert.That(async () => await sut.GetAppLicenseAsync(), Throws.InstanceOf<OperationCanceledException>());
+        await Assert.ThatAsync(async () => await sut.GetAppLicenseAsync(), Throws.InstanceOf<OperationCanceledException>());
     }
 
     private sealed class FakeGateway : IStoreContextGateway {

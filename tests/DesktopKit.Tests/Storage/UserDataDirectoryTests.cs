@@ -216,7 +216,7 @@ public sealed class UserDataDirectoryTests {
         );
         AtomicFileStore store = new(directory);
 
-        UnauthorizedAccessException? thrown = Assert.ThrowsAsync<UnauthorizedAccessException>(
+        UnauthorizedAccessException? thrown = await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () => await store.WriteAsync("a.json", Encoding.UTF8.GetBytes("{}"))
         );
         bool createdAfterFailure = File.Exists(Path.Combine(path, "a.json"));
@@ -445,7 +445,7 @@ public sealed class UserDataDirectoryTests {
         );
         AtomicFileStore store = new(directory);
 
-        UnauthorizedAccessException? thrown = Assert.ThrowsAsync<UnauthorizedAccessException>(
+        UnauthorizedAccessException? thrown = await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () => await store.WriteAsync("a.json", Encoding.UTF8.GetBytes("{\"secret\":1}"))
         );
         string[] leftovers = Directory.GetFileSystemEntries(path);

@@ -25,7 +25,7 @@ public sealed class TrayIconOptionsSnapshotTests {
             Assert.That(snapshot.IconUri, Is.EqualTo(options.IconUri));
             Assert.That(snapshot.OpenText, Is.EqualTo("Show"));
             Assert.That(snapshot.ExitText, Is.EqualTo("Quit"));
-            Assert.That(snapshot.MenuOpening, Is.SameAs(opening));
+            Assert.That((object?)snapshot.MenuOpening, Is.SameAs(opening));
             Assert.That(snapshot.MenuItems, Is.EqualTo(new TrayMenuEntry[] { item }));
         }
     }

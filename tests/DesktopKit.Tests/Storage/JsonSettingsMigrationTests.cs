@@ -232,7 +232,7 @@ public sealed class JsonSettingsMigrationTests {
     }
 
     [Test]
-    public void SaveAsync_ValueSerializesToNonObject_ThrowsInvalidOperationException() {
+    public async Task SaveAsync_ValueSerializesToNonObject_ThrowsInvalidOperationExceptionAsync() {
         JsonSettingsStore<List<string>> store = new(
             fileStore,
             "list.json",
@@ -240,7 +240,7 @@ public sealed class JsonSettingsMigrationTests {
             new JsonSettingsStoreOptions<List<string>> { Versioning = new JsonSettingsVersioning(1) }
         );
 
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await store.SaveAsync(["a"], null));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await store.SaveAsync(["a"], null));
     }
 
     [Test]
@@ -433,13 +433,13 @@ public sealed class JsonSettingsMigrationTests {
     }
 
     [Test]
-    public void LoadAsync_StepThrowsOperationCanceled_PropagatesAndKeepsFile() {
+    public async Task LoadAsync_StepThrowsOperationCanceled_PropagatesAndKeepsFileAsync() {
         byte[] original = Bytes("{\"schemaVersion\":1,\"name\":\"Old\"}");
         File.WriteAllBytes(SettingsPath, original);
         JsonSettingsVersioning versioning = new JsonSettingsVersioning(2).AddStep(1, 2, _ => throw new OperationCanceledException());
         JsonSettingsStore<VersionedSettings> store = CreateStore(options => options.Versioning = versioning);
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await store.LoadAsync());
+        await Assert.CatchAsync<OperationCanceledException>(async () => await store.LoadAsync());
 
         AssertDirectoryUntouched(original);
     }

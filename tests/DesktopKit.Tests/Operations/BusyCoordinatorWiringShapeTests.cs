@@ -160,7 +160,7 @@ public sealed class BusyCoordinatorWiringShapeTests {
             }
         }))];
 
-        Assert.DoesNotThrowAsync(async () => await Task.WhenAll(readers).WaitAsync(Timeout));
+        await Assert.DoesNotThrowAsync(async () => await Task.WhenAll(readers).WaitAsync(Timeout));
         Assert.That(reads, Is.EqualTo(16000));
         await stop.CancelAsync();
         await churn.WaitAsync(Timeout);
@@ -192,7 +192,7 @@ public sealed class BusyCoordinatorWiringShapeTests {
         using CancellationTokenSource timeout = new();
         await timeout.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await shutdown(timeout.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await shutdown(timeout.Token));
         bool stoppedAfterFailure = !coordinator.IsAccepting;
         coordinator.ResumeAccepting();
         IOperationLease retry = await coordinator.BeginOperationAsync();

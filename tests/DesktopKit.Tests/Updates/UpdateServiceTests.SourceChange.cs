@@ -14,7 +14,7 @@ public sealed partial class UpdateServiceTests {
         feedProvider.GetCustomFeedUrl().Returns(OtherFeedUrl);
         GivenCheckCancelled(cancellation);
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Idle));
@@ -29,7 +29,7 @@ public sealed partial class UpdateServiceTests {
         feedProvider.GetCustomFeedUrl().Returns(OtherFeedUrl);
         GivenDownloadedOfferWithCancelledDownload("2.0.0", cancellation);
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Idle));
@@ -43,7 +43,7 @@ public sealed partial class UpdateServiceTests {
         using CancellationTokenSource cancellation = new();
         GivenCheckCancelled(cancellation);
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Available));
@@ -60,7 +60,7 @@ public sealed partial class UpdateServiceTests {
         using CancellationTokenSource cancellation = new();
         GivenDownloadedOfferWithCancelledDownload("1.2.3", cancellation);
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Available));
@@ -74,7 +74,7 @@ public sealed partial class UpdateServiceTests {
         using CancellationTokenSource cancellation = new();
         GivenDownloadedOfferWithCancelledDownload("1.2.4", cancellation);
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Available));
@@ -103,7 +103,7 @@ public sealed partial class UpdateServiceTests {
         feedProvider.GetCustomFeedUrl().Returns(OtherFeedUrl);
         GivenCheckCancelled(cancellation);
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Idle));

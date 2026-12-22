@@ -231,8 +231,8 @@ public sealed class WebViewRouteRestorerTests {
     }
 
     [Test]
-    public void RestoreAsync_EmptyRoute_ThrowsArgumentException() {
-        Assert.ThrowsAsync<ArgumentException>(() => sut.RestoreAsync("", _ => Task.FromResult(true), () => true));
+    public async Task RestoreAsync_EmptyRoute_ThrowsArgumentExceptionAsync() {
+        await Assert.ThrowsAsync<ArgumentException>(() => sut.RestoreAsync("", _ => Task.FromResult(true), () => true));
     }
 
     private sealed class EmptyServiceProvider : IServiceProvider {

@@ -194,12 +194,12 @@ public sealed class WindowPlacementPersistenceTests {
     }
 
     [Test]
-    public void LoadAsync_OperationCancelled_Throws() {
+    public async Task LoadAsync_OperationCancelled_ThrowsAsync() {
         WindowPlacementPersistence sut = CreateSut();
         using CancellationTokenSource cancellation = new();
         cancellation.Cancel();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await sut.LoadAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await sut.LoadAsync(cancellation.Token));
     }
 
     [Test]

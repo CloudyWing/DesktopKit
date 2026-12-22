@@ -232,10 +232,10 @@ public sealed class JsonSettingsStoreUpdateTests {
     }
 
     [Test]
-    public void UpdateAsync_ApplyThrows_PropagatesAndWritesNothing() {
+    public async Task UpdateAsync_ApplyThrows_PropagatesAndWritesNothingAsync() {
         JsonSettingsStore<SampleSettings> store = CreateStore();
 
-        Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<InvalidOperationException>(
             async () => await store.UpdateAsync(_ => throw new InvalidOperationException("bad apply"))
         );
 
@@ -266,10 +266,10 @@ public sealed class JsonSettingsStoreUpdateTests {
     }
 
     [Test]
-    public void UpdateAsync_NullApply_ThrowsArgumentNullException() {
+    public async Task UpdateAsync_NullApply_ThrowsArgumentNullExceptionAsync() {
         JsonSettingsStore<SampleSettings> store = CreateStore();
 
-        Assert.ThrowsAsync<ArgumentNullException>(async () => await store.UpdateAsync(null!));
+        await Assert.ThrowsAsync<ArgumentNullException>(async () => await store.UpdateAsync(null!));
     }
 
     [Test]
@@ -278,7 +278,7 @@ public sealed class JsonSettingsStoreUpdateTests {
         using CancellationTokenSource cancellation = new();
         await cancellation.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await store.UpdateAsync(settings => settings, cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await store.UpdateAsync(settings => settings, cancellation.Token));
         Assert.That(Directory.GetFileSystemEntries(rootDirectory), Is.Empty);
     }
 

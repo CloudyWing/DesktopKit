@@ -107,7 +107,7 @@ public sealed class ShellExternalLauncherTests {
         using CancellationTokenSource cancellation = new();
         await cancellation.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await sut.OpenUrlAsync("https://example.com", cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await sut.OpenUrlAsync("https://example.com", cancellation.Token));
         Assert.That(starter.Targets, Is.Empty);
     }
 
@@ -118,7 +118,7 @@ public sealed class ShellExternalLauncherTests {
 
         Task<ExternalLaunchStatus> task = sut.OpenUrlAsync("https://example.com", cancellation.Token);
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await task);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await task);
         Assert.That(starter.Targets, Is.Empty);
     }
 
@@ -129,7 +129,7 @@ public sealed class ShellExternalLauncherTests {
 
         Task<ExternalLaunchStatus> task = sut.OpenFolderAsync(@"C:\data", cancellation.Token);
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await task);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await task);
         Assert.That(starter.Targets, Is.Empty);
     }
 

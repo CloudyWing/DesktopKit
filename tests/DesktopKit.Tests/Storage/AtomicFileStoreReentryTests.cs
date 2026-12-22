@@ -54,7 +54,7 @@ public sealed class AtomicFileStoreReentryTests {
         AtomicFileStore store = new(rootDirectory);
         AtomicWriteOptions options = new() { Validate = _ => store.Read("a.json").Exists };
 
-        InvalidOperationException? thrown = Assert.ThrowsAsync<InvalidOperationException>(
+        InvalidOperationException? thrown = await Assert.ThrowsAsync<InvalidOperationException>(
             async () => await Task.Run(() => store.WriteAsync("a.json", Bytes("hello"), options)).WaitAsync(TestTimeout)
         );
         AtomicWriteResult next = await store.WriteAsync("a.json", Bytes("again")).WaitAsync(TestTimeout);

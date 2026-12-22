@@ -277,10 +277,10 @@ public sealed class JsonSettingsStoreTests {
     }
 
     [Test]
-    public void SaveAsync_NullValue_ThrowsArgumentNullException() {
+    public async Task SaveAsync_NullValue_ThrowsArgumentNullExceptionAsync() {
         JsonSettingsStore<SampleSettings> store = CreateStore();
 
-        Assert.ThrowsAsync<ArgumentNullException>(async () => await store.SaveAsync(null!, null));
+        await Assert.ThrowsAsync<ArgumentNullException>(async () => await store.SaveAsync(null!, null));
     }
 
     [Test]
@@ -348,13 +348,13 @@ public sealed class JsonSettingsStoreTests {
     }
 
     [Test]
-    public void LoadAsync_FileLockedByAnotherHandle_ThrowsIOExceptionInsteadOfCorrupt() {
+    public async Task LoadAsync_FileLockedByAnotherHandle_ThrowsIOExceptionInsteadOfCorruptAsync() {
         Assume.That(OperatingSystem.IsWindows());
         File.WriteAllBytes(SettingsPath, Bytes("{}"));
         JsonSettingsStore<SampleSettings> store = CreateStore();
         using FileStream locked = new(SettingsPath, FileMode.Open, FileAccess.Read, FileShare.None);
 
-        Assert.ThrowsAsync<IOException>(async () => await store.LoadAsync());
+        await Assert.ThrowsAsync<IOException>(async () => await store.LoadAsync());
     }
 
     [Test]
@@ -364,7 +364,7 @@ public sealed class JsonSettingsStoreTests {
         using CancellationTokenSource cancellation = new();
         await cancellation.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await store.LoadAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await store.LoadAsync(cancellation.Token));
     }
 
     [Test]
@@ -373,7 +373,7 @@ public sealed class JsonSettingsStoreTests {
         using CancellationTokenSource cancellation = new();
         await cancellation.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(
+        await Assert.CatchAsync<OperationCanceledException>(
             async () => await store.SaveAsync(new SampleSettings(), null, cancellation.Token)
         );
         Assert.That(Directory.GetFileSystemEntries(rootDirectory), Is.Empty);

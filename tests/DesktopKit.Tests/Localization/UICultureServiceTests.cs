@@ -117,12 +117,12 @@ public sealed class UICultureServiceTests {
     }
 
     [Test]
-    public void SetCultureAsync_InvariantCulture_ThrowsAndDoesNotSave() {
+    public async Task SetCultureAsync_InvariantCulture_ThrowsAndDoesNotSaveAsync() {
         UICultureService service = new(store, SystemCulture);
         int raised = 0;
         service.CultureChanged += (_, _) => raised++;
 
-        Assert.ThrowsAsync<ArgumentException>(async () => await service.SetCultureAsync(CultureInfo.InvariantCulture));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await service.SetCultureAsync(CultureInfo.InvariantCulture));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(File.Exists(Path.Combine(workDirectory, "ui-culture.json")), Is.False);

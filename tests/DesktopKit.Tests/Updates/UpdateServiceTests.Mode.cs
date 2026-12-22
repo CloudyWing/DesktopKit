@@ -214,7 +214,7 @@ public sealed partial class UpdateServiceTests {
 
         await caller.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await download);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await download);
         Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Available));
     }
 
@@ -304,10 +304,10 @@ public sealed partial class UpdateServiceTests {
     }
 
     [Test]
-    public void SetDownloadModeAsync_UndefinedMode_ThrowsArgumentOutOfRangeException() {
+    public async Task SetDownloadModeAsync_UndefinedMode_ThrowsArgumentOutOfRangeExceptionAsync() {
         UpdateService service = CreateService();
 
-        Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () => await service.SetDownloadModeAsync((UpdateDownloadMode)99));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () => await service.SetDownloadModeAsync((UpdateDownloadMode)99));
     }
 
     [Test]

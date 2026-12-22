@@ -161,20 +161,20 @@ public sealed class WpfFileDialogServiceTests {
     }
 
     [Test]
-    public void PickFileAsync_DispatcherAbortsWhileTokenCancelled_StillThrowsOperationCanceledException() {
+    public async Task PickFileAsync_DispatcherAbortsWhileTokenCancelled_StillThrowsOperationCanceledExceptionAsync() {
         using CancellationTokenSource cancellation = new();
         dispatcher.BeforeRun = cancellation.Cancel;
         dispatcher.AbortQueuedWork = true;
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await sut.PickFileAsync(new FilePickerOptions(), cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await sut.PickFileAsync(new FilePickerOptions(), cancellation.Token));
     }
 
     [Test]
-    public void PickFileAsync_TokenCancelledAfterDispatchBeforeShow_ThrowsOperationCanceledException() {
+    public async Task PickFileAsync_TokenCancelledAfterDispatchBeforeShow_ThrowsOperationCanceledExceptionAsync() {
         using CancellationTokenSource cancellation = new();
         dispatcher.BeforeRun = cancellation.Cancel;
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await sut.PickFileAsync(new FilePickerOptions(), cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await sut.PickFileAsync(new FilePickerOptions(), cancellation.Token));
 
         Assert.That(runner.OpenRequests, Is.Empty);
     }
@@ -212,10 +212,10 @@ public sealed class WpfFileDialogServiceTests {
     }
 
     [Test]
-    public void PickFileAsync_RunnerThrows_ExceptionPropagatesAsync() {
+    public async Task PickFileAsync_RunnerThrows_ExceptionPropagatesAsync() {
         runner.Failure = new InvalidOperationException("boom");
 
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await sut.PickFileAsync(new FilePickerOptions()));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await sut.PickFileAsync(new FilePickerOptions()));
     }
 
     private sealed class FakeRunner : IDialogRunner {

@@ -328,11 +328,11 @@ internal sealed class DesktopAppStartupFlowTests {
     }
 
     [Test]
-    public void RunStartup_StartupGuardDisabled_DoesNotCatchStartupException() {
+    public async Task RunStartup_StartupGuardDisabled_DoesNotCatchStartupExceptionAsync() {
         options.StartupGuard.IsEnabled = false;
         fake.ThrowAt(DesktopAppStep.BuildHost);
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => app.StartupFlow.RunStartupAsync([]));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => app.StartupFlow.RunStartupAsync([]));
 
         Assert.That(fake.Steps, Does.Not.Contain(DesktopAppStep.StartupGuard));
     }
@@ -554,10 +554,10 @@ internal sealed class DesktopAppStartupFlowTests {
     }
 
     [Test]
-    public void RunStartup_ConfigureSetsInvalidValue_ThrowsArgumentOutOfRangeException() {
+    public async Task RunStartup_ConfigureSetsInvalidValue_ThrowsArgumentOutOfRangeExceptionAsync() {
         options.RenderFailureRecovery.Configure = (stepOptions, _) => stepOptions.MaxRestarts = 0;
 
-        ArgumentOutOfRangeException? exception = Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+        ArgumentOutOfRangeException? exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
             () => app.StartupFlow.RunStartupAsync([])
         );
 

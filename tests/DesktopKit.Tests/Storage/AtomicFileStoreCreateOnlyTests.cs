@@ -157,21 +157,21 @@ public sealed class AtomicFileStoreCreateOnlyTests {
     }
 
     [Test]
-    public void WriteAsync_CreateOnlyWithExpectedSha256_ThrowsArgumentException() {
+    public async Task WriteAsync_CreateOnlyWithExpectedSha256_ThrowsArgumentExceptionAsync() {
         AtomicFileStore store = new(rootDirectory);
         AtomicWriteOptions options = new() { CreateOnly = true, ExpectedSha256 = AtomicFileStore.ComputeSha256(Bytes("x")) };
 
-        Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync("a.json", Bytes("new"), options));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync("a.json", Bytes("new"), options));
 
         Assert.That(File.Exists(Path.Combine(rootDirectory, "a.json")), Is.False);
     }
 
     [Test]
-    public void WriteAsync_CreateOnlyWithBackup_ThrowsArgumentException() {
+    public async Task WriteAsync_CreateOnlyWithBackup_ThrowsArgumentExceptionAsync() {
         AtomicFileStore store = new(rootDirectory);
         AtomicWriteOptions options = new() { CreateOnly = true, BackupRelativePath = "backup/a.bak" };
 
-        Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync("a.json", Bytes("new"), options));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync("a.json", Bytes("new"), options));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(File.Exists(Path.Combine(rootDirectory, "a.json")), Is.False);

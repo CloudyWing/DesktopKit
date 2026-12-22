@@ -173,7 +173,7 @@ public sealed class WpfClipboardServiceTests {
         await time.WaitForNextTimerAsync(CancellationToken.None);
         await cancellation.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await task.WaitAsync(TimeSpan.FromSeconds(5)));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await task.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 
     [Test]
@@ -215,13 +215,13 @@ public sealed class WpfClipboardServiceTests {
     }
 
     [Test]
-    public void TrySetTextAsync_DispatcherAbortsWhileTokenCancelled_StillThrowsOperationCanceledException() {
+    public async Task TrySetTextAsync_DispatcherAbortsWhileTokenCancelled_StillThrowsOperationCanceledExceptionAsync() {
         WpfClipboardService sut = CreateSut();
         using CancellationTokenSource cancellation = new();
         dispatcher.BeforeRun = cancellation.Cancel;
         dispatcher.AbortQueuedWork = true;
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await sut.TrySetTextAsync("文字", cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await sut.TrySetTextAsync("文字", cancellation.Token));
     }
 
     [TestCase(0, 100)]

@@ -201,7 +201,7 @@ public sealed class UpdateServiceOriginTests {
             cancellation.Token.ThrowIfCancellationRequested();
         };
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
 
         Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Idle));
     }
@@ -216,7 +216,7 @@ public sealed class UpdateServiceOriginTests {
             cancellation.Token.ThrowIfCancellationRequested();
         };
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
 
         Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Idle));
     }
@@ -231,7 +231,7 @@ public sealed class UpdateServiceOriginTests {
             cancellation.Token.ThrowIfCancellationRequested();
         };
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await service.CheckAsync(cancellation.Token));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(File.Exists(host.PackagePath("2.0.0")), Is.False);

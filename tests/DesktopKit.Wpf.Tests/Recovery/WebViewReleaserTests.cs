@@ -117,8 +117,8 @@ public sealed class WebViewReleaserTests {
     }
 
     [Test]
-    public void ReleaseAsync_NullDelegate_ThrowsArgumentNullException() {
-        Assert.ThrowsAsync<ArgumentNullException>(() => sut.ReleaseAsync(null!, ForceDispose, Remove));
+    public async Task ReleaseAsync_NullDelegate_ThrowsArgumentNullExceptionAsync() {
+        await Assert.ThrowsAsync<ArgumentNullException>(() => sut.ReleaseAsync(null!, ForceDispose, Remove));
     }
 
     private bool ForceDispose() {

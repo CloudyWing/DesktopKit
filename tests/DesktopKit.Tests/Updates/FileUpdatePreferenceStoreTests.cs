@@ -196,14 +196,14 @@ public sealed class FileUpdatePreferenceStoreTests {
     }
 
     [Test]
-    public void SaveAutoCheckEnabledAsync_FileLocked_ThrowsIOException() {
+    public async Task SaveAutoCheckEnabledAsync_FileLocked_ThrowsIOExceptionAsync() {
         Assume.That(OperatingSystem.IsWindows());
         string path = Path.Combine(workDirectory, "updates.json");
         File.WriteAllText(path, "{\"AutoCheckEnabled\":false}");
         using FileStream locked = new(path, FileMode.Open, FileAccess.Read, FileShare.None);
         FileUpdatePreferenceStore store = new(atomicStore);
 
-        Assert.ThrowsAsync<IOException>(async () => await store.SaveAutoCheckEnabledAsync(true, CancellationToken.None));
+        await Assert.ThrowsAsync<IOException>(async () => await store.SaveAutoCheckEnabledAsync(true, CancellationToken.None));
     }
 
     [TestCase(UpdateDownloadMode.Manual)]

@@ -94,7 +94,7 @@ public sealed class BusyCoordinatorExclusiveTests {
         bool blockedDuringReservation = !blockedTask.IsCompleted;
 
         await cancellation.CancelAsync();
-        Assert.CatchAsync<OperationCanceledException>(async () => await exclusiveTask);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await exclusiveTask);
         IOperationLease resumed = await blockedTask.AsTask().WaitAsync(Timeout);
 
         using (Assert.EnterMultipleScope()) {
@@ -118,7 +118,7 @@ public sealed class BusyCoordinatorExclusiveTests {
         ValueTask<IAsyncDisposable> second = coordinator.AcquireExclusiveAsync(cancellation.Token);
 
         await cancellation.CancelAsync();
-        Assert.CatchAsync<OperationCanceledException>(async () => await second);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await second);
 
         Assert.That(coordinator.IsBusy, Is.True);
         await first.DisposeAsync();
@@ -135,7 +135,7 @@ public sealed class BusyCoordinatorExclusiveTests {
             }
         };
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.AcquireExclusiveAsync());
+        await Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.AcquireExclusiveAsync());
 
         coordinator.ResumeAccepting();
         IOperationLease resumed = await coordinator.BeginOperationAsync().AsTask().WaitAsync(Timeout);
@@ -160,7 +160,7 @@ public sealed class BusyCoordinatorExclusiveTests {
             }
         };
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.AcquireExclusiveAsync(cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.AcquireExclusiveAsync(cancellation.Token));
 
         IAsyncDisposable next = await coordinator.AcquireExclusiveAsync().AsTask().WaitAsync(Timeout);
         await next.DisposeAsync();

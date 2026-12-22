@@ -706,7 +706,7 @@ public sealed class FileOperationServiceTests {
         recycleBin.AfterRecycle = cancellation.Cancel;
         string folder = Path.Combine(demoDirectory, "x");
 
-        OperationCanceledException? thrown = Assert.CatchAsync<OperationCanceledException>(async () => await service.ExecuteAsync(
+        OperationCanceledException? thrown = await Assert.CatchAsync<OperationCanceledException>(async () => await service.ExecuteAsync(
             Request("取消", FileOperation.Delete(Demo("a.txt", "a")), FileOperation.CreateFolder(folder)),
             cancellation.Token
         ));
@@ -733,7 +733,7 @@ public sealed class FileOperationServiceTests {
         List<int> historyCountsWhenRaised = [];
         service.HistoryChanged += (_, _) => historyCountsWhenRaised.Add(CreateService().GetHistory().Count);
 
-        Assert.ThrowsAsync<OperationCanceledException>(
+        await Assert.ThrowsAsync<OperationCanceledException>(
             async () => await service.ExecuteAsync(Request("刪除", FileOperation.Delete(first), FileOperation.Delete(second)))
         );
         FileOperationGroup persisted = CreateService().GetHistory().Single();
@@ -751,14 +751,14 @@ public sealed class FileOperationServiceTests {
     }
 
     [Test]
-    public void ExecuteAsync_UnexpectedExceptionBeforeAnyEntryExecuted_CreatesNoGroupAndRaisesNothing() {
+    public async Task ExecuteAsync_UnexpectedExceptionBeforeAnyEntryExecuted_CreatesNoGroupAndRaisesNothingAsync() {
         FileOperationService service = CreateService();
         string source = Demo("a.txt", "a");
         recycleBin.AfterRecycle = () => throw new InvalidOperationException("boom");
         int raised = 0;
         service.HistoryChanged += (_, _) => raised++;
 
-        Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<InvalidOperationException>(
             async () => await service.ExecuteAsync(Request("刪除", FileOperation.Delete(source)))
         );
 
@@ -770,7 +770,7 @@ public sealed class FileOperationServiceTests {
     }
 
     [Test]
-    public void ExecuteAsync_UnexpectedExceptionAndJournalWriteFails_ThrowsOriginalException() {
+    public async Task ExecuteAsync_UnexpectedExceptionAndJournalWriteFails_ThrowsOriginalExceptionAsync() {
         File.WriteAllText(Path.Combine(dataDirectory, "blocked"), "a file where a folder is needed");
         ListLogger<FileOperationService> logger = new();
         FileOperationService service = new(
@@ -784,7 +784,7 @@ public sealed class FileOperationServiceTests {
         string source = Demo("a.txt", "a");
         recycleBin.AfterRecycle = () => throw new InvalidOperationException("boom");
 
-        InvalidOperationException? thrown = Assert.CatchAsync<InvalidOperationException>(
+        InvalidOperationException? thrown = await Assert.CatchAsync<InvalidOperationException>(
             async () => await service.ExecuteAsync(Request("混合", FileOperation.CreateFolder(folder), FileOperation.Delete(source)))
         );
 
@@ -806,7 +806,7 @@ public sealed class FileOperationServiceTests {
         List<FileOperationEntryStatus> persistedStatusesWhenRaised = [];
         service.HistoryChanged += (_, _) => persistedStatusesWhenRaised.Add(CreateService().GetHistory()[0].Entries[1].Status);
 
-        Assert.ThrowsAsync<OperationCanceledException>(async () => await service.UndoGroupAsync(group.Id));
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => await service.UndoGroupAsync(group.Id));
         FileOperationGroup persisted = CreateService().GetHistory().Single();
 
         using (Assert.EnterMultipleScope()) {
@@ -828,7 +828,7 @@ public sealed class FileOperationServiceTests {
         int raised = 0;
         service.HistoryChanged += (_, _) => raised++;
 
-        Assert.ThrowsAsync<OperationCanceledException>(async () => await service.UndoGroupAsync(group.Id));
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => await service.UndoGroupAsync(group.Id));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(raised, Is.Zero);
@@ -837,7 +837,7 @@ public sealed class FileOperationServiceTests {
     }
 
     [Test]
-    public void ExecuteAsync_JournalWriteFails_ThrowsIOExceptionButKeepsOperation() {
+    public async Task ExecuteAsync_JournalWriteFails_ThrowsIOExceptionButKeepsOperationAsync() {
         string blocked = Path.Combine(dataDirectory, "blocked");
         FileOperationService service = new(
             store,
@@ -848,7 +848,7 @@ public sealed class FileOperationServiceTests {
         File.WriteAllText(blocked, "a file where a folder is needed");
         string folder = Path.Combine(demoDirectory, "x");
 
-        Assert.ThrowsAsync<IOException>(async () => await service.ExecuteAsync(Request("建立", FileOperation.CreateFolder(folder))));
+        await Assert.ThrowsAsync<IOException>(async () => await service.ExecuteAsync(Request("建立", FileOperation.CreateFolder(folder))));
 
         Assert.That(Directory.Exists(folder), Is.True);
     }
@@ -865,7 +865,7 @@ public sealed class FileOperationServiceTests {
         List<FileOperationEntryStatus> statusesWhenRaised = [];
         service.HistoryChanged += (_, _) => statusesWhenRaised.Add(service.GetHistory()[0].Entries[1].Status);
 
-        OperationCanceledException? thrown = Assert.CatchAsync<OperationCanceledException>(
+        OperationCanceledException? thrown = await Assert.CatchAsync<OperationCanceledException>(
             async () => await service.UndoGroupAsync(group.Id, cancellation.Token)
         );
         FileOperationGroup persisted = CreateService().GetHistory().Single();
@@ -894,7 +894,7 @@ public sealed class FileOperationServiceTests {
         using CancellationTokenSource cancellation = new();
         recycleBin.AfterRestore = cancellation.Cancel;
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await service.UndoGroupAsync(group.Id, cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await service.UndoGroupAsync(group.Id, cancellation.Token));
         File.Delete(source);
         recycleBin.AfterRestore = null;
         FileOperationService afterRestart = CreateService();

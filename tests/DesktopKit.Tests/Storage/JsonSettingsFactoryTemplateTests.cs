@@ -162,24 +162,24 @@ public sealed class JsonSettingsFactoryTemplateTests {
     [TestCase(CurrentTemplate, true)]
     [TestCase("{\"schemaVersion\":4,\"displayName\":\"Future\"}", false)]
     [TestCase("{\"displayName\":\"No version\"}", false)]
-    public void LoadAsync_InvalidTemplate_ThrowsInvalidDataExceptionAndCreatesNothing(string template, bool validateReturnsFalse) {
+    public async Task LoadAsync_InvalidTemplate_ThrowsInvalidDataExceptionAndCreatesNothingAsync(string template, bool validateReturnsFalse) {
         JsonSettingsStore<VersionedSettings> store = CreateStore(options => {
             options.FactoryTemplate = () => Count(Bytes(template));
             options.Validate = validateReturnsFalse ? _ => false : null;
         });
 
-        Assert.ThrowsAsync<InvalidDataException>(async () => await store.LoadAsync());
+        await Assert.ThrowsAsync<InvalidDataException>(async () => await store.LoadAsync());
 
         Assert.That(Directory.GetFileSystemEntries(rootDirectory), Is.Empty);
     }
 
     [Test]
-    public void LoadAsync_TemplateThrows_PropagatesAndCreatesNothing() {
+    public async Task LoadAsync_TemplateThrows_PropagatesAndCreatesNothingAsync() {
         JsonSettingsStore<VersionedSettings> store = CreateStore(
             options => options.FactoryTemplate = () => throw new InvalidOperationException("template source missing")
         );
 
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await store.LoadAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await store.LoadAsync());
 
         Assert.That(Directory.GetFileSystemEntries(rootDirectory), Is.Empty);
     }

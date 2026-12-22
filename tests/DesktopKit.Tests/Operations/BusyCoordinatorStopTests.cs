@@ -8,16 +8,16 @@ public sealed class BusyCoordinatorStopTests {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
     [Test]
-    public void StopAccepting_ThenBeginOrAcquire_ThrowsOperationCanceledException() {
+    public async Task StopAccepting_ThenBeginOrAcquire_ThrowsOperationCanceledExceptionAsync() {
         BusyCoordinator coordinator = new();
 
         coordinator.StopAccepting();
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(coordinator.IsAccepting, Is.False);
-            Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.BeginOperationAsync());
-            Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.BeginOperationAsync(new BusyOperationOptions { Key = "k" }));
-            Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.AcquireExclusiveAsync());
+            await Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.BeginOperationAsync());
+            await Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.BeginOperationAsync(new BusyOperationOptions { Key = "k" }));
+            await Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.AcquireExclusiveAsync());
             Assert.That(coordinator.ActiveOperationCount, Is.Zero);
             Assert.That(coordinator.IsBusy, Is.False);
         }
@@ -42,7 +42,7 @@ public sealed class BusyCoordinatorStopTests {
         Assert.That(await leaseHeld.WaitAsync(Timeout), Is.True);
         await stopping.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await loop.WaitAsync(Timeout));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await loop.WaitAsync(Timeout));
         Assert.That(loop.IsCanceled, Is.True);
 
         async Task RunLoopAsync() {
@@ -97,8 +97,8 @@ public sealed class BusyCoordinatorStopTests {
 
         coordinator.StopAccepting(new StopAcceptingOptions { CancelActiveOperations = false });
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await keyedWaiter);
-        Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.BeginOperationAsync());
+        await Assert.CatchAsync<OperationCanceledException>(async () => await keyedWaiter);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.BeginOperationAsync());
         await holder.DisposeAsync();
         Assert.That(coordinator.ActiveOperationCount, Is.Zero);
     }
@@ -115,10 +115,10 @@ public sealed class BusyCoordinatorStopTests {
         coordinator.StopAccepting();
 
         using (Assert.EnterMultipleScope()) {
-            Assert.CatchAsync<OperationCanceledException>(async () => await keyedWaiter);
-            Assert.CatchAsync<OperationCanceledException>(async () => await firstExclusive);
-            Assert.CatchAsync<OperationCanceledException>(async () => await blockedByExclusive);
-            Assert.CatchAsync<OperationCanceledException>(async () => await secondExclusive);
+            await Assert.CatchAsync<OperationCanceledException>(async () => await keyedWaiter);
+            await Assert.CatchAsync<OperationCanceledException>(async () => await firstExclusive);
+            await Assert.CatchAsync<OperationCanceledException>(async () => await blockedByExclusive);
+            await Assert.CatchAsync<OperationCanceledException>(async () => await secondExclusive);
         }
 
         await holder.DisposeAsync();

@@ -153,7 +153,7 @@ public sealed class VelopackUpdateEngineOriginTests {
         VelopackUpdateEngine engine = host.CreateEngine();
 
         using (LockAgainstDelete("2.0.0")) {
-            Assert.CatchAsync(async () => await engine.CheckAsync(SourceB, CancellationToken.None));
+            await Assert.CatchAsync(async () => await engine.CheckAsync(SourceB, CancellationToken.None));
             Assert.That(engine.FindPendingOffer(SourceB), Is.Null);
         }
 
@@ -170,8 +170,8 @@ public sealed class VelopackUpdateEngineOriginTests {
         host.PlacePackage("2.0.0", "A");
 
         using (LockAgainstDelete("2.0.0")) {
-            Assert.CatchAsync(async () => await engine.DownloadAsync(offer!, new ProgressRecorder(), CancellationToken.None));
-            Assert.CatchAsync(async () => await engine.CheckAsync(SourceB, CancellationToken.None));
+            await Assert.CatchAsync(async () => await engine.DownloadAsync(offer!, new ProgressRecorder(), CancellationToken.None));
+            await Assert.CatchAsync(async () => await engine.CheckAsync(SourceB, CancellationToken.None));
             Assert.That(engine.FindPendingOffer(SourceB), Is.Null);
         }
 
@@ -206,7 +206,7 @@ public sealed class VelopackUpdateEngineOriginTests {
         VelopackUpdateEngine engine = host.CreateEngine();
         UpdateOffer? offer = await engine.CheckAsync(SourceB, CancellationToken.None);
 
-        Assert.CatchAsync(async () => await engine.DownloadAsync(offer!, new ProgressRecorder(), CancellationToken.None));
+        await Assert.CatchAsync(async () => await engine.DownloadAsync(offer!, new ProgressRecorder(), CancellationToken.None));
 
         Assert.That(host.IsUpdateLockHeld(), Is.False);
         UpdateOffer? again = await engine.CheckAsync(SourceB, CancellationToken.None);
@@ -256,7 +256,7 @@ public sealed class VelopackUpdateEngineOriginTests {
         VelopackUpdateEngine engine = host.CreateEngine();
         UpdateOffer? offer = await engine.CheckAsync(SourceB, CancellationToken.None);
 
-        Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<InvalidOperationException>(
             async () => await engine.DownloadAsync(offer!, new ProgressRecorder(), CancellationToken.None)
         );
         Assert.That(host.B.Downloads, Is.Empty);
@@ -384,7 +384,7 @@ public sealed class VelopackUpdateEngineOriginTests {
         VelopackUpdateEngine engine = host.CreateEngine();
         UpdateOffer? offer = await engine.CheckAsync(SourceB, CancellationToken.None);
 
-        Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<InvalidOperationException>(
             async () => await engine.DownloadAsync(offer!, new ProgressRecorder(), CancellationToken.None)
         );
         Assert.That(host.B.Downloads, Has.Count.EqualTo(1));
@@ -417,7 +417,7 @@ public sealed class VelopackUpdateEngineOriginTests {
         string record = await File.ReadAllTextAsync(host.OriginPath);
 
         using (host.HoldUpdateLock()) {
-            Assert.CatchAsync(async () => await engine.DownloadAsync(offer!, new ProgressRecorder(), CancellationToken.None));
+            await Assert.CatchAsync(async () => await engine.DownloadAsync(offer!, new ProgressRecorder(), CancellationToken.None));
             using (Assert.EnterMultipleScope()) {
                 Assert.That(host.MarkerOf("2.0.0"), Is.EqualTo("A"));
                 Assert.That(File.ReadAllText(host.OriginPath), Is.EqualTo(record));
@@ -440,7 +440,7 @@ public sealed class VelopackUpdateEngineOriginTests {
             cancellation.Token.ThrowIfCancellationRequested();
         };
 
-        Assert.CatchAsync<OperationCanceledException>(
+        await Assert.CatchAsync<OperationCanceledException>(
             async () => await engine.DownloadAsync(offer!, new ProgressRecorder(), cancellation.Token)
         );
 
@@ -495,7 +495,7 @@ public sealed class VelopackUpdateEngineOriginTests {
         VelopackUpdateEngine engine = host.CreateEngine();
         UpdateOffer? offer = await engine.CheckAsync(SourceB, CancellationToken.None);
 
-        Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<InvalidOperationException>(
             async () => await engine.DownloadAsync(offer!, new ProgressRecorder(), CancellationToken.None)
         );
         Assert.That(host.MarkerOf("1.0.0"), Is.EqualTo("INSTALLED"));

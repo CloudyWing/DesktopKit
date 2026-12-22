@@ -316,12 +316,12 @@ public sealed class PromptServiceTests {
     }
 
     [Test]
-    public void ConfirmAndShowMessageAsync_NullTitleOrMessage_ThrowsArgumentNullException() {
+    public async Task ConfirmAndShowMessageAsync_NullTitleOrMessage_ThrowsArgumentNullExceptionAsync() {
         using (Assert.EnterMultipleScope()) {
-            Assert.ThrowsAsync<ArgumentNullException>(async () => await sut.ConfirmAsync(null!, "訊息"));
-            Assert.ThrowsAsync<ArgumentNullException>(async () => await sut.ConfirmAsync("標題", null!));
-            Assert.ThrowsAsync<ArgumentNullException>(async () => await sut.ShowMessageAsync(null!, "訊息"));
-            Assert.ThrowsAsync<ArgumentNullException>(async () => await sut.ShowMessageAsync("標題", null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(async () => await sut.ConfirmAsync(null!, "訊息"));
+            await Assert.ThrowsAsync<ArgumentNullException>(async () => await sut.ConfirmAsync("標題", null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(async () => await sut.ShowMessageAsync(null!, "訊息"));
+            await Assert.ThrowsAsync<ArgumentNullException>(async () => await sut.ShowMessageAsync("標題", null!));
             Assert.Throws<ArgumentNullException>(() => sut.Notify(StatusKind.Info, null!));
             Assert.Throws<ArgumentNullException>(() => sut.Attach(null!));
         }

@@ -28,10 +28,10 @@ public sealed class WindowPlacementTrackerTests {
     }
 
     [Test]
-    public void AttachAsync_NotOnUiThread_ThrowsInvalidOperationException() {
+    public async Task AttachAsync_NotOnUiThread_ThrowsInvalidOperationExceptionAsync() {
         Window window = new();
 
-        Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<InvalidOperationException>(
             async () => await Task.Run(() => WindowPlacementTracker.AttachAsync(window, store))
         );
     }

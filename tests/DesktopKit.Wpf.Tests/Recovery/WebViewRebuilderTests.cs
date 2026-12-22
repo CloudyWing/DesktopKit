@@ -106,7 +106,7 @@ public sealed class WebViewRebuilderTests {
 
         bool completedBeforeRestore = rebuild.IsCompleted;
         dispatch.SetResult();
-        InvalidOperationException? thrown = Assert.ThrowsAsync<InvalidOperationException>(() => rebuild);
+        InvalidOperationException? thrown = await Assert.ThrowsAsync<InvalidOperationException>(() => rebuild);
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(completedBeforeRestore, Is.False);
@@ -286,10 +286,10 @@ public sealed class WebViewRebuilderTests {
     }
 
     [Test]
-    public void RebuildAsync_NullReasons_ThrowsArgumentNullException() {
+    public async Task RebuildAsync_NullReasons_ThrowsArgumentNullExceptionAsync() {
         WebViewRebuilder<FakeView> sut = CreateSut();
 
-        Assert.ThrowsAsync<ArgumentNullException>(() => sut.RebuildAsync(null!));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => sut.RebuildAsync(null!));
     }
 
     private static (IPromptService Prompts, IPromptPresenterRegistry Registry) CreatePromptServices() {

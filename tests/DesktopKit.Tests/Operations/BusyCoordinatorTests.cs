@@ -98,7 +98,7 @@ public sealed class BusyCoordinatorTests {
         ValueTask<IOperationLease> second = coordinator.BeginOperationAsync(new BusyOperationOptions { Key = "k" }, cancellation.Token);
 
         await cancellation.CancelAsync();
-        Assert.CatchAsync<OperationCanceledException>(async () => await second);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await second);
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(coordinator.ActiveOperationCount, Is.EqualTo(1));
@@ -172,10 +172,10 @@ public sealed class BusyCoordinatorTests {
 
     [TestCase("")]
     [TestCase("  ")]
-    public void BeginOperationAsync_BlankKey_ThrowsArgumentExceptionAndKeepsCount(string key) {
+    public async Task BeginOperationAsync_BlankKey_ThrowsArgumentExceptionAndKeepsCountAsync(string key) {
         BusyCoordinator coordinator = new();
 
-        Assert.ThrowsAsync<ArgumentException>(async () => await coordinator.BeginOperationAsync(new BusyOperationOptions { Key = key }));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await coordinator.BeginOperationAsync(new BusyOperationOptions { Key = key }));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(coordinator.ActiveOperationCount, Is.Zero);
@@ -218,7 +218,7 @@ public sealed class BusyCoordinatorTests {
 
         await cancellation.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await wait);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await wait);
     }
 
     [Test]
@@ -258,7 +258,7 @@ public sealed class BusyCoordinatorTests {
         using CancellationTokenSource cancellation = new();
         await cancellation.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.BeginOperationAsync(new BusyOperationOptions { Key = key }, cancellation.Token));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await coordinator.BeginOperationAsync(new BusyOperationOptions { Key = key }, cancellation.Token));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(coordinator.ActiveOperationCount, Is.Zero);
@@ -298,7 +298,7 @@ public sealed class BusyCoordinatorTests {
         int canceledIndex = await canceledIndexSource.Task.WaitAsync(Timeout);
 
         // 取得許可的作業被取消，另一個作業必須在許可歸還之後取得租約。
-        Assert.CatchAsync<OperationCanceledException>(async () => await waiters[canceledIndex == 0 ? 0 : 1]);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await waiters[canceledIndex == 0 ? 0 : 1]);
         IOperationLease survivorLease = await waiters[canceledIndex == 0 ? 1 : 0].AsTask().WaitAsync(Timeout);
         Task idle = coordinator.WaitForIdleAsync();
         bool idleWhileHeld = idle.IsCompleted;
@@ -325,7 +325,7 @@ public sealed class BusyCoordinatorTests {
             }
         };
 
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await coordinator.BeginOperationAsync(new BusyOperationOptions { Key = "k" }));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await coordinator.BeginOperationAsync(new BusyOperationOptions { Key = "k" }));
         IOperationLease next = await coordinator.BeginOperationAsync(new BusyOperationOptions { Key = "k" }).AsTask().WaitAsync(Timeout);
         await next.DisposeAsync();
 

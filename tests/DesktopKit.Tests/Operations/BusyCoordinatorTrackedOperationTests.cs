@@ -165,20 +165,20 @@ public sealed class BusyCoordinatorTrackedOperationTests {
 
     [TestCase("")]
     [TestCase("   ")]
-    public void BeginTracked_BlankName_ThrowsArgumentException(string displayName) {
-        Assert.ThrowsAsync<ArgumentException>(async () => await coordinator.BeginTrackedOperationAsync(displayName));
+    public async Task BeginTracked_BlankName_ThrowsArgumentExceptionAsync(string displayName) {
+        await Assert.ThrowsAsync<ArgumentException>(async () => await coordinator.BeginTrackedOperationAsync(displayName));
     }
 
     [Test]
-    public void BeginTracked_BlankKey_ThrowsArgumentException() {
-        Assert.ThrowsAsync<ArgumentException>(
+    public async Task BeginTracked_BlankKey_ThrowsArgumentExceptionAsync() {
+        await Assert.ThrowsAsync<ArgumentException>(
             async () => await coordinator.BeginTrackedOperationAsync("匯出", new TrackedOperationOptions { Key = "  " })
         );
     }
 
     [Test]
-    public void BeginTracked_NullName_ThrowsArgumentNullException() {
-        Assert.ThrowsAsync<ArgumentNullException>(async () => await coordinator.BeginTrackedOperationAsync(null!));
+    public async Task BeginTracked_NullName_ThrowsArgumentNullExceptionAsync() {
+        await Assert.ThrowsAsync<ArgumentNullException>(async () => await coordinator.BeginTrackedOperationAsync(null!));
     }
 
     [Test]
@@ -190,7 +190,7 @@ public sealed class BusyCoordinatorTrackedOperationTests {
         bool cancelled = coordinator.TryCancel(waitingSnapshot.Id);
 
         Assert.That(cancelled, Is.True);
-        Assert.ThrowsAsync<OperationCanceledException>(async () => await waiting);
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => await waiting);
         OperationActivity activity = coordinator.GetActivity();
         using (Assert.EnterMultipleScope()) {
             Assert.That(activity.ActiveOperationCount, Is.EqualTo(1));
@@ -207,7 +207,7 @@ public sealed class BusyCoordinatorTrackedOperationTests {
         int listedWhileWaiting = coordinator.GetActivity().TrackedOperations.Count;
         await cancellation.CancelAsync();
 
-        Assert.ThrowsAsync<OperationCanceledException>(async () => await waiting);
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => await waiting);
         using (Assert.EnterMultipleScope()) {
             Assert.That(listedWhileWaiting, Is.EqualTo(2));
             Assert.That(coordinator.GetActivity().TrackedOperations, Has.Count.EqualTo(1));

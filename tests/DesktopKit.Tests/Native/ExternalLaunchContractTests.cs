@@ -39,9 +39,9 @@ public sealed class ExternalLaunchContractTests {
         await cancellation.CancelAsync();
 
         using (Assert.EnterMultipleScope()) {
-            Assert.ThrowsAsync<ArgumentNullException>(async () => await launcher.OpenUrlAsync(null!));
-            Assert.ThrowsAsync<ArgumentNullException>(async () => await launcher.OpenFolderAsync(null!));
-            Assert.CatchAsync<OperationCanceledException>(
+            await Assert.ThrowsAsync<ArgumentNullException>(async () => await launcher.OpenUrlAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(async () => await launcher.OpenFolderAsync(null!));
+            await Assert.CatchAsync<OperationCanceledException>(
                 async () => await launcher.OpenUrlAsync("https://example.com", cancellation.Token)
             );
         }

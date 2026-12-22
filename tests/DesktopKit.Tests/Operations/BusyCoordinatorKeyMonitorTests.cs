@@ -203,7 +203,7 @@ public sealed class BusyCoordinatorKeyMonitorTests {
 
         ValueTask<IOperationLease> waiting = coordinator.BeginOperationAsync(new BusyOperationOptions { Key = "a" }, cancellation.Token);
         await cancellation.CancelAsync();
-        Assert.CatchAsync<OperationCanceledException>(async () => await waiting);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await waiting);
         bool activeWhileFirstHeld = coordinator.IsKeyActive("a");
         await first.DisposeAsync();
 
@@ -215,13 +215,13 @@ public sealed class BusyCoordinatorKeyMonitorTests {
     }
 
     [Test]
-    public void KeyActivityChanged_CancelledAfterPermitAcquiredAsOnlyHolder_RaisesInactiveFromFailurePath() {
+    public async Task KeyActivityChanged_CancelledAfterPermitAcquiredAsOnlyHolder_RaisesInactiveFromFailurePathAsync() {
         BusyCoordinator coordinator = new();
         List<(string Key, bool IsActive)> events = Observe(coordinator);
         using CancellationTokenSource cancellation = new();
         coordinator.KeyPermitAcquiredHook = (_, _) => cancellation.Cancel();
 
-        Assert.CatchAsync<OperationCanceledException>(
+        await Assert.CatchAsync<OperationCanceledException>(
             async () => await coordinator.BeginOperationAsync(new BusyOperationOptions { Key = "a" }, cancellation.Token)
         );
 

@@ -221,13 +221,13 @@ public sealed class StartupRegistrationTests {
     }
 
     [Test]
-    public void EnableAsync_ExecutablePathInvalid_ReturnsFaultedTaskInsteadOfThrowingSynchronously() {
+    public async Task EnableAsync_ExecutablePathInvalid_ReturnsFaultedTaskInsteadOfThrowingSynchronouslyAsync() {
         IStartupRegistration sut = CreateSut(processPath: null);
         Task<StartupRegistrationState>? task = null;
 
         Assert.DoesNotThrow(() => task = sut.EnableAsync());
 
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await task!);
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await task!);
     }
 
     [Test]

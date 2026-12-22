@@ -213,12 +213,12 @@ public sealed class BusyCoordinatorUpdateApplyGateTests {
     }
 
     [Test]
-    public void EnterAsync_CallerTokenAlreadyCancelled_ThrowsOperationCanceledException() {
+    public async Task EnterAsync_CallerTokenAlreadyCancelled_ThrowsOperationCanceledExceptionAsync() {
         BusyCoordinatorUpdateApplyGate gate = new(new BusyCoordinator());
         using CancellationTokenSource cancellation = new();
         cancellation.Cancel();
 
-        Assert.ThrowsAsync<OperationCanceledException>(async () => await gate.EnterAsync(cancellation.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => await gate.EnterAsync(cancellation.Token));
     }
 
     [Test]
@@ -233,7 +233,7 @@ public sealed class BusyCoordinatorUpdateApplyGateTests {
         Task<UpdateApplyGateResult> task = enter.AsTask();
         await operation.DisposeAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(async () => await task.WaitAsync(Timeout));
+        await Assert.CatchAsync<OperationCanceledException>(async () => await task.WaitAsync(Timeout));
     }
 
     [Test]
@@ -268,15 +268,15 @@ public sealed class BusyCoordinatorUpdateApplyGateTests {
     }
 
     [Test]
-    public void EnterAsync_AcquireThrowsOtherException_Propagates() {
+    public async Task EnterAsync_AcquireThrowsOtherException_PropagatesAsync() {
         FakeBusyCoordinator coordinator = new() { OnAcquireExclusive = _ => throw new InvalidOperationException("boom") };
         BusyCoordinatorUpdateApplyGate gate = new(coordinator);
 
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await gate.EnterAsync(CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await gate.EnterAsync(CancellationToken.None));
     }
 
     [Test]
-    public void EnterAsync_StoppedAndTokenCancelledTogether_ThrowsOperationCanceledException() {
+    public async Task EnterAsync_StoppedAndTokenCancelledTogether_ThrowsOperationCanceledExceptionAsync() {
         using CancellationTokenSource cancellation = new();
         FakeBusyCoordinator coordinator = new() {
             OnAcquireExclusive = _ => {
@@ -286,7 +286,7 @@ public sealed class BusyCoordinatorUpdateApplyGateTests {
         };
         BusyCoordinatorUpdateApplyGate gate = new(coordinator);
 
-        Assert.ThrowsAsync<OperationCanceledException>(async () => await gate.EnterAsync(cancellation.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => await gate.EnterAsync(cancellation.Token));
     }
 
     [Test]

@@ -141,7 +141,7 @@ public sealed class AtomicFileStoreBackupTests {
     [TestCase("")]
     [TestCase("./a.json")]
     [TestCase("A.JSON")]
-    public void WriteAsync_InvalidBackupPath_ThrowsArgumentException(string backupPath) {
+    public async Task WriteAsync_InvalidBackupPath_ThrowsArgumentExceptionAsync(string backupPath) {
         Assume.That((backupPath != "A.JSON" && backupPath != "..\\outside.bak") || OperatingSystem.IsWindows());
         AtomicFileStore store = new(rootDirectory);
         string targetPath = Path.Combine(rootDirectory, "a.json");
@@ -149,7 +149,7 @@ public sealed class AtomicFileStoreBackupTests {
         string resolved = backupPath == "ABSOLUTE" ? Path.Combine(workDirectory, "absolute.bak") : backupPath;
         AtomicWriteOptions options = new() { BackupRelativePath = resolved };
 
-        Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync("a.json", Bytes("new"), options));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await store.WriteAsync("a.json", Bytes("new"), options));
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(File.ReadAllText(targetPath), Is.EqualTo("original"));

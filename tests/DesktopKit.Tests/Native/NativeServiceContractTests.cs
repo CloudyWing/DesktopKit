@@ -29,7 +29,7 @@ public sealed class NativeServiceContractTests {
         using CancellationTokenSource cancellation = new();
         await cancellation.CancelAsync();
 
-        Assert.CatchAsync<OperationCanceledException>(
+        await Assert.CatchAsync<OperationCanceledException>(
             async () => await service.PickFileAsync(new FilePickerOptions(), cancellation.Token)
         );
     }
@@ -61,10 +61,10 @@ public sealed class NativeServiceContractTests {
     }
 
     [Test]
-    public void FakeClipboardService_NullText_ThrowsArgumentNullException() {
+    public async Task FakeClipboardService_NullText_ThrowsArgumentNullExceptionAsync() {
         IClipboardService service = new FakeClipboardService();
 
-        Assert.ThrowsAsync<ArgumentNullException>(async () => await service.TrySetTextAsync(null!));
+        await Assert.ThrowsAsync<ArgumentNullException>(async () => await service.TrySetTextAsync(null!));
     }
 
     [Test]
