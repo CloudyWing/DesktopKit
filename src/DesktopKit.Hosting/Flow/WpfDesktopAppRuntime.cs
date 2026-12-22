@@ -153,7 +153,7 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
     }
 
     public SingleInstanceNegotiation NegotiateSingleInstance(DesktopApp app, SingleInstanceOptions options) {
-        singleInstance = SingleInstanceCoordinator.Create(options);
+        singleInstance = SingleInstanceCoordinator.Create(options, app.SingleInstanceLogger);
         app.SingleInstance = singleInstance;
         return new SingleInstanceNegotiation(singleInstance.Outcome, singleInstance.TimedOutMessage);
     }
@@ -183,6 +183,9 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
         logger.Target = loggerFactory?.CreateLogger(typeof(DesktopApp).FullName!) ?? NullLogger.Instance;
         app.UICultureLogger?.Connect(loggerFactory?.CreateLogger<UICultureService>() ?? NullLogger<UICultureService>.Instance);
         app.RenderFailureLogger.Connect(loggerFactory?.CreateLogger<DesktopApp>() ?? NullLogger<DesktopApp>.Instance);
+        app.SingleInstanceLogger.Connect(
+            loggerFactory?.CreateLogger<SingleInstanceCoordinator>() ?? NullLogger<SingleInstanceCoordinator>.Instance
+        );
         renderFailureRecovery?.SetBusyCoordinator(host.Services.GetService<IBusyCoordinator>());
         foreach (string variableName in environment.InvalidVariables) {
             LogInvalidTestSupportVariable(variableName);

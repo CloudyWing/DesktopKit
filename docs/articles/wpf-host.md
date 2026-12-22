@@ -193,7 +193,7 @@ singleInstance.ActivationRequested += (_, args) => Dispatcher.BeginInvoke(new Ac
 - 通知管道建立失敗時只寫入記錄，App 照常執行，但無法被第二個執行個體喚醒。
 - `Create` 與 `Dispose` 必須在同一個執行緒呼叫，例如 `OnStartup` 與 `OnExit` 所在的 UI 執行緒。
 - `NegotiationTimeout`（預設 5 秒）、`AttemptTimeout`（預設 1 秒）與 `RetryInterval`（預設 250 毫秒）可由 `SingleInstanceOptions` 調整。三者必須大於零，`NegotiationTimeout` 與 `AttemptTimeout` 上限約 49.7 天，`RetryInterval` 上限約 24.8 天，不合法時 `SingleInstanceCoordinator.Create` 會擲出 `ArgumentOutOfRangeException`。
-- 使用 `DesktopApp` 時，入口依 `AppId` 與 `DisplayName` 協商，結果為 `SignaledPrimary` 時結束程式（結束碼 0），`TimedOut` 時顯示 `TimedOutMessage` 並以結束碼 1 結束；為主要執行個體時，入口訂閱啟用要求，在 UI 執行緒還原視窗後觸發 `DesktopApp.ActivationRequested`。要求的參數依 `DesktopAppOptions.InitialPresentation.Configure` 設定的最小化參數名稱（預設 `--start-minimized`）以 `StartMinimized.IsRequested` 判定，為 `true` 的要求不還原視窗，仍觸發事件；`InitialPresentation` 停用或取代時同樣採用該設定的名稱。選項寫在 `DesktopAppOptions.SingleInstance`，`IsEnabled = false` 時略過協商與訂閱。
+- 使用 `DesktopApp` 時，入口依 `AppId` 與 `DisplayName` 協商，結果為 `SignaledPrimary` 時結束程式（結束碼 0），`TimedOut` 時顯示 `TimedOutMessage` 並以結束碼 1 結束；為主要執行個體時，入口訂閱啟用要求，在 UI 執行緒還原視窗後觸發 `DesktopApp.ActivationRequested`。要求的參數依 `DesktopAppOptions.InitialPresentation.Configure` 設定的最小化參數名稱（預設 `--start-minimized`）以 `StartMinimized.IsRequested` 判定，為 `true` 的要求不還原視窗，仍觸發事件；`InitialPresentation` 停用或取代時同樣採用該設定的名稱。選項寫在 `DesktopAppOptions.SingleInstance`，`IsEnabled = false` 時略過協商與訂閱。協商早於服務容器建立，主要執行個體在這段期間的記錄先暫存，容器建立後補送到 App 的記錄器；第二個執行個體不建立服務容器，它的記錄不會輸出。
 
 Mutex 與通知管道的名稱格式可由 `MutexNameFormat` 與 `PipeNameFormat` 覆寫，`null` 時使用預設格式。
 
