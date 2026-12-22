@@ -22,6 +22,7 @@ internal enum DesktopAppStep {
     RenderFailureMonitoring,
     Activation,
     Started,
+    StartUpdateService,
     StopRenderFailureMonitoring,
     CaptureUpdateService,
     StopHost,

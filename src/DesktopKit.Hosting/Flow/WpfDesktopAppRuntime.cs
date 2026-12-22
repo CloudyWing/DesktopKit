@@ -264,6 +264,15 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
         }
     }
 
+    public void StartUpdateService() {
+        // 解析服務會建立更新服務的執行個體，建構與啟動的失敗都不可中斷 App 啟動。
+        try {
+            host?.Services.GetService<IUpdateService>()?.Start();
+        } catch (Exception exception) {
+            LogUpdateServiceStartFailed(exception);
+        }
+    }
+
     public bool CaptureUpdateService() {
         updateService = host?.Services.GetService<IUpdateService>();
         return updateService is not null;
@@ -449,6 +458,9 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
 
     [LoggerMessage(Level = LogLevel.Error, Message = "關閉流程的步驟 {Step} 失敗，已略過並繼續後續步驟。")]
     private partial void LogStepFailed(DesktopAppStep step, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "啟動更新服務失敗，已略過並繼續啟動。")]
+    private partial void LogUpdateServiceStartFailed(Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "環境變數 {VariableName} 的值不是完整路徑，已忽略。")]
     private partial void LogInvalidTestSupportVariable(string variableName);

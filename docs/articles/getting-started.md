@@ -161,6 +161,7 @@ public partial class App : Application {
 | 12 | 初次顯示 | 依命令列參數 `--start-minimized` 或開機啟動的設定顯示視窗，見「[開機自動啟動、啟動時最小化與工作目錄](system-services.md#開機自動啟動啟動時最小化與工作目錄)」 | `InitialPresentation` |
 | 13 | 繪圖失效監看 | 監看 UI 執行緒是否停止回應，見「[繪圖執行緒失效後換新程序](wpf-host.md#繪圖執行緒失效後換新程序)」 | `RenderFailureRecovery` |
 | 14 | 啟用要求 | 第二個執行個體的要求還原視窗，並觸發 `DesktopApp.ActivationRequested` | `Activation` |
+| 15 | 更新服務啟動 | 預設關閉。開啟時在 `OnStarted` 完成後啟動更新服務，見「[隱藏啟動時檢查更新](updates.md#隱藏啟動時檢查更新)」 | `StartUpdateServiceOnStartup` |
 
 步驟 6 攔到失敗或逾時時，一律顯示錯誤對話框並以設定的結束碼（預設 `1`）結束，但記錄要等步驟 7 建立 Generic Host 之後才有 provider 可寫。因此 `OnBeforeServices` 與建立 Generic Host 本身發生的失敗只顯示對話框，不會寫入記錄；步驟 8 之後（全域未處理例外攔截、啟動 Generic Host、建立主視窗、視窗位置還原、`OnMainWindowCreated` 與初次顯示）發生的失敗才會寫入服務容器的記錄器，且服務容器沒有註冊任何記錄 provider 時同樣不會留下檔案。
 
@@ -172,7 +173,7 @@ public partial class App : Application {
 | --- | --- |
 | `OnBeforeServices` | 啟動失敗處理之內、建立 Generic Host 之前，可取得啟動逾時的取消權杖 |
 | `OnMainWindowCreated` | 主視窗與宿主建立之後、視窗位置還原之前，適合載入設定 |
-| `OnStarted` | 啟動全部完成之後 |
+| `OnStarted` | 啟用要求步驟完成之後、更新服務啟動之前 |
 | `OnExiting` | 關閉時，Generic Host 停止之後、釋放視窗資源之前，適合釋放 App 自建的視窗層資源 |
 
 關閉時依下列順序執行，每一步的例外只記錄，不中斷後續步驟，未建立的物件略過。

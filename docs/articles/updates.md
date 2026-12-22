@@ -155,6 +155,25 @@ services.AddSingleton<IUpdatePreferenceStore, FileUpdatePreferenceStore>();
 
 主題選擇可直接使用 `ThemeModeSelector`（見「[元件說明](shell-and-components.md#元件說明)」）；需要自製選單時，選擇後呼叫 `ThemeService.SetModeAsync(ThemeMode.Dark)`。儲存失敗時主題仍套用於目前執行階段，`ThemeService.SaveErrorMessage` 提供可顯示的訊息，文字依目前 UI 語系。
 
+## 隱藏啟動時檢查更新
+
+`UpdateStartup` 元件在首次繪製後才啟動更新服務。App 隱藏到系統匣啟動時不會繪製畫面，自動檢查要等視窗第一次顯示才開始。使用 `DesktopApp` 時，以 `StartUpdateServiceOnStartup` 讓入口直接啟動：
+
+```csharp
+DesktopAppOptions options = new() {
+    AppId = "MyApp",
+    RootComponentType = typeof(Routes),
+    StartUpdateServiceOnStartup = true
+};
+```
+
+- 預設為 `false`，由 App 或 `UpdateStartup` 決定啟動時機。
+- 設為 `true` 時，入口在 `OnStarted` 完成後呼叫 `IUpdateService.Start()`，不論主視窗是否顯示。容器中沒有更新服務時略過。
+- `Start()` 重複呼叫沒有作用，可以同時保留 `UpdateStartup`。是否檢查仍依「自動檢查更新」設定。
+- 需要接收 `UpdateReady` 的 App 在 `OnStarted` 完成之前訂閱，例如在 `OnMainWindowCreated` 或 `OnStarted` 內。
+
+不使用 `DesktopApp` 時，在啟動完成後自行呼叫 `IUpdateService.Start()`。
+
 ## 新版就緒通知
 
 `IUpdateService.UpdateReady` 事件在新版下載完成，或檢查到先前已下載、等待重新啟動套用的版本時觸發，同一處理序內同一版本只觸發一次。App 可訂閱它送出系統匣通知。

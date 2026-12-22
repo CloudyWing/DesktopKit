@@ -77,6 +77,11 @@ internal interface IDesktopAppRuntime {
 
     void RestoreWindow(DesktopApp app);
 
+    /// <summary>
+    /// 啟動容器中的更新服務；沒有更新服務時略過，失敗時只寫入記錄，不擲出例外。
+    /// </summary>
+    void StartUpdateService();
+
     bool CaptureUpdateService();
 
     void StopHost();
