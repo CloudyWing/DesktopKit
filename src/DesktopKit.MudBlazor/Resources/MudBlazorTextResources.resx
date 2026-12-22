@@ -69,6 +69,21 @@
   <data name="AboutTexts.OpenNotFoundMessage" xml:space="preserve">
     <value>Couldn't find the log folder. Make sure the location exists and is a folder.</value>
   </data>
+  <data name="AboutTexts.OpenDataDirectoryButtonText" xml:space="preserve">
+    <value>Open data folder</value>
+  </data>
+  <data name="AboutTexts.DataDirectoryOpenedMessageFormat" xml:space="preserve">
+    <value>Opened the data folder: {0}</value>
+  </data>
+  <data name="AboutTexts.DataDirectoryOpenFailedMessage" xml:space="preserve">
+    <value>Couldn't open the data folder. Try again.</value>
+  </data>
+  <data name="AboutTexts.DataDirectoryOpenRejectedMessage" xml:space="preserve">
+    <value>Couldn't open the data folder. The folder path isn't valid.</value>
+  </data>
+  <data name="AboutTexts.DataDirectoryOpenNotFoundMessage" xml:space="preserve">
+    <value>Couldn't find the data folder. Make sure the location exists and is a folder.</value>
+  </data>
   <data name="ErrorTexts.Title" xml:space="preserve">
     <value>Something went wrong on this screen</value>
   </data>

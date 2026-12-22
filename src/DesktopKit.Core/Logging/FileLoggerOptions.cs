@@ -41,6 +41,21 @@ public sealed class FileLoggerOptions {
     /// </remarks>
     public LogLevel MinimumLevel { get; set; } = LogLevel.Trace;
 
+    /// <summary>
+    /// 取得或設定把例外轉為記錄文字的委派。
+    /// </summary>
+    /// <value>預設為 <see langword="null" />，寫入 <see cref="Exception.ToString" /> 的全文。</value>
+    /// <remarks>
+    /// <para>
+    /// 回傳值取代例外全文，同樣逐行縮排寫入；回傳空字串時不寫任何例外行。
+    /// 委派擲出例外或回傳 <see langword="null" /> 時只寫例外型別全名，不寫原文，也不向呼叫端擲出。
+    /// </para>
+    /// <para>
+    /// 只處理例外，不處理記錄訊息本身。委派可能由多個執行緒同時呼叫。
+    /// </para>
+    /// </remarks>
+    public Func<Exception, string?>? ExceptionFormatter { get; set; }
+
     internal FileLoggerOptions ValidateAndCopy() {
         ArgumentException.ThrowIfNullOrWhiteSpace(FilePath);
         if (!Path.IsPathFullyQualified(FilePath)) {
@@ -56,7 +71,8 @@ public sealed class FileLoggerOptions {
             MaxFileBytes = MaxFileBytes,
             RetainedFileCount = RetainedFileCount,
             Encoding = Encoding,
-            MinimumLevel = MinimumLevel
+            MinimumLevel = MinimumLevel,
+            ExceptionFormatter = ExceptionFormatter
         };
     }
 }

@@ -24,8 +24,8 @@ public sealed class DesktopAppOptions {
     public required string AppId { get; init; }
 
     /// <summary>
-    /// 取得或設定顯示名稱，為 <see langword="null" /> 時使用 <see cref="AppId" />。
-    /// 是單一執行個體的顯示名稱、主視窗標題與系統匣提示的預設值。
+    /// 取得或設定顯示名稱，為 <see langword="null" /> 或空白時使用 <see cref="AppId" />。
+    /// 是單一執行個體的顯示名稱、主視窗標題、系統匣提示與關閉流程提示框標題的預設值。
     /// </summary>
     public string? DisplayName { get; set; }
 
@@ -140,6 +140,17 @@ public sealed class DesktopAppOptions {
     public bool ApplyUpdateOnExit { get; set; } = true;
 
     /// <summary>
+    /// 取得或設定一個值，用以指出啟動流程是否在 <see cref="OnStarted" /> 完成後啟動更新服務。
+    /// </summary>
+    /// <value>預設為 <see langword="false" />；容器中沒有更新服務時略過。</value>
+    /// <remarks>
+    /// 啟用時不論主視窗是否顯示都會啟動，隱藏到系統匣啟動時也會自動檢查更新；是否檢查仍依使用者的「自動檢查更新」設定。
+    /// <see cref="CloudyWing.DesktopKit.Updates.IUpdateService.Start" /> 重複呼叫不會再次檢查，因此可與 <c>UpdateStartup</c> 元件並存。
+    /// 需要接收 <see cref="CloudyWing.DesktopKit.Updates.IUpdateService.UpdateReady" /> 的 App 應在 <see cref="OnStarted" /> 完成前訂閱。
+    /// </remarks>
+    public bool StartUpdateServiceOnStartup { get; set; }
+
+    /// <summary>
     /// 取得 UI 測試支援的環境變數名稱。
     /// </summary>
     public DesktopAppTestSupportOptions TestSupport { get; } = new();
@@ -155,7 +166,7 @@ public sealed class DesktopAppOptions {
     public Func<DesktopApp, CancellationToken, Task>? OnMainWindowCreated { get; set; }
 
     /// <summary>
-    /// 取得或設定在啟動流程全部完成之後呼叫的掛鉤；擲出的例外不由入口攔截，交給全域未處理例外攔截處理。
+    /// 取得或設定在初次顯示與啟用要求步驟完成之後呼叫的掛鉤，<see cref="StartUpdateServiceOnStartup" /> 啟用時更新服務在其完成後才啟動；擲出的例外不由入口攔截，交給全域未處理例外攔截處理。
     /// </summary>
     public Func<DesktopApp, Task>? OnStarted { get; set; }
 

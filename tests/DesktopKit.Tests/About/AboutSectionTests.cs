@@ -18,6 +18,7 @@ public sealed class AboutSectionTests : ComponentTestFixture {
     private IExternalLauncher launcher = null!;
     private ISnackbar snackbar = null!;
     private string logDirectory = null!;
+    private string dataDirectory = null!;
     private string? copiedText;
     private bool registerClipboard;
     private bool registerLauncher;
@@ -25,6 +26,7 @@ public sealed class AboutSectionTests : ComponentTestFixture {
     [SetUp]
     public void SetUpServices() {
         logDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        dataDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         copiedText = null;
         registerClipboard = true;
         registerLauncher = true;
@@ -464,6 +466,98 @@ public sealed class AboutSectionTests : ComponentTestFixture {
         await InvokeHandler(cut, "CopyAsync");
 
         await clipboard.Received(2).TrySetTextAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
+
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("   ")]
+    public void Render_DataDirectoryBlank_HasNoDataButtonOrText(string? dataDirectory) {
+        IRenderedComponent<AboutSection> cut = RenderSection(parameters => parameters
+            .Add(section => section.DataDirectory, dataDirectory)
+        );
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(cut.HasButton("開啟資料資料夾"), Is.False);
+            Assert.That(cut.GetVisibleText(), Does.Not.Contain("資料資料夾"));
+        }
+    }
+
+    [Test]
+    public void Render_DataDirectorySet_ShowsButtonWithoutAddingDiagnostics() {
+        IRenderedComponent<AboutSection> cut = RenderSection(parameters => parameters
+            .Add(section => section.LogDirectory, logDirectory)
+            .Add(section => section.DataDirectory, dataDirectory)
+        );
+
+        cut.FindButton("複製診斷資訊").Click();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(cut.FindButton("開啟資料資料夾").IsDisabled(), Is.False);
+            Assert.That(GetRows(cut, 1), Has.Count.EqualTo(4));
+            Assert.That(copiedText, Does.Not.Contain(dataDirectory));
+        }
+    }
+
+    [Test]
+    public void Render_DataDirectorySetAndLauncherNotRegistered_HidesDataButton() {
+        registerLauncher = false;
+
+        IRenderedComponent<AboutSection> cut = RenderSection(parameters => parameters
+            .Add(section => section.DataDirectory, dataDirectory)
+        );
+
+        Assert.That(cut.HasButton("開啟資料資料夾"), Is.False);
+    }
+
+    [Test]
+    public void Render_OpenDataDirectoryButtonTextOverride_ShowsCustomText() {
+        IRenderedComponent<AboutSection> cut = RenderSection(parameters => parameters
+            .Add(section => section.DataDirectory, dataDirectory)
+            .Add(section => section.OpenDataDirectoryButtonText, "自訂資料按鈕")
+        );
+
+        Assert.That(cut.HasButton("自訂資料按鈕"), Is.True);
+    }
+
+    [TestCase(ExternalLaunchStatus.Started, "已開啟資料資料夾：{0}", Severity.Info)]
+    [TestCase(ExternalLaunchStatus.Rejected, "無法開啟資料資料夾，資料夾路徑無效。", Severity.Error)]
+    [TestCase(ExternalLaunchStatus.NotFound, "找不到資料資料夾，請確認該位置存在且是資料夾。", Severity.Error)]
+    [TestCase(ExternalLaunchStatus.Failed, "無法開啟資料資料夾，請再試一次。", Severity.Error)]
+    public void ClickOpenDataDirectory_MissingDirectory_DoesNotCreateAndShowsMessageForStatus(
+        ExternalLaunchStatus status,
+        string format,
+        Severity severity
+    ) {
+        launcher.OpenFolderAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult(status));
+        IRenderedComponent<AboutSection> cut = RenderSection(parameters => parameters
+            .Add(section => section.DataDirectory, dataDirectory)
+        );
+
+        cut.FindButton("開啟資料資料夾").Click();
+
+        using (Assert.EnterMultipleScope()) {
+            launcher.Received(1).OpenFolderAsync(dataDirectory, Arg.Any<CancellationToken>());
+            Assert.That(Directory.Exists(dataDirectory), Is.False);
+            Assert.That(AddedMessages(), Is.EqualTo(new[] { (string.Format(format, dataDirectory), severity) }));
+        }
+    }
+
+    [Test]
+    public async Task OpenDataDirectoryAsync_InvokedAgainBeforeFirstCompletes_OpensOnceAsync() {
+        TaskCompletionSource<ExternalLaunchStatus> pending = new();
+        launcher.OpenFolderAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(pending.Task);
+        IRenderedComponent<AboutSection> cut = RenderSection(parameters => parameters
+            .Add(section => section.LogDirectory, logDirectory)
+            .Add(section => section.DataDirectory, dataDirectory)
+        );
+
+        Task first = InvokeHandler(cut, "OpenDataDirectoryAsync");
+        Task second = InvokeHandler(cut, "OpenDataDirectoryAsync");
+        Task logs = InvokeHandler(cut, "OpenLogsAsync");
+        pending.SetResult(ExternalLaunchStatus.Started);
+        await Task.WhenAll(first, second, logs);
+
+        await launcher.Received(1).OpenFolderAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 
     public static IEnumerable<TestCaseData> TextOverrideCases() {

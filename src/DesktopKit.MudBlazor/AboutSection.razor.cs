@@ -7,7 +7,7 @@ namespace CloudyWing.DesktopKit.MudBlazor;
 
 /// <summary>
 /// 關於與診斷區塊，由三張卡片組成：應用程式版本與建置資訊、診斷資訊明細、授權與第三方聲明。
-/// 複製診斷資訊需要 <see cref="IClipboardService" />，開啟記錄資料夾需要 <see cref="IExternalLauncher" />，未註冊時對應按鈕不輸出。
+/// 複製診斷資訊需要 <see cref="IClipboardService" />，開啟記錄資料夾與資料資料夾需要 <see cref="IExternalLauncher" />，未註冊時對應按鈕不輸出。
 /// </summary>
 public partial class AboutSection : ComponentBase {
     private IClipboardService? clipboard;
@@ -43,6 +43,16 @@ public partial class AboutSection : ComponentBase {
     public string? LogDirectory { get; set; }
 
     /// <summary>
+    /// 取得或設定應用程式資料資料夾的完整路徑，有值時顯示開啟該資料夾的按鈕。不列入診斷資訊與複製內容。
+    /// </summary>
+    /// <value>為 <see langword="null" /> 或空白時不顯示按鈕。</value>
+    /// <remarks>
+    /// 資料夾不存在時不會建立，按下按鈕後顯示找不到資料夾的訊息。
+    /// </remarks>
+    [Parameter]
+    public string? DataDirectory { get; set; }
+
+    /// <summary>
     /// 取得或設定附加的診斷欄位，接在預設的版本、作業系統、.NET 版本與記錄資料夾之後，並一併複製。
     /// </summary>
     [Parameter]
@@ -74,6 +84,13 @@ public partial class AboutSection : ComponentBase {
     /// <value>為 <see langword="null" /> 時使用語系資源的預設文字。</value>
     [Parameter]
     public string? OpenLogsButtonText { get; set; }
+
+    /// <summary>
+    /// 取得或設定開啟資料資料夾按鈕的文字。
+    /// </summary>
+    /// <value>為 <see langword="null" /> 時使用語系資源的預設文字。</value>
+    [Parameter]
+    public string? OpenDataDirectoryButtonText { get; set; }
 
     /// <summary>
     /// 取得或設定診斷資訊卡片的標題。
@@ -123,6 +140,8 @@ public partial class AboutSection : ComponentBase {
 
     private string ResolvedOpenLogsButtonText => OpenLogsButtonText ?? AboutTexts.OpenLogsButtonText;
 
+    private string ResolvedOpenDataDirectoryButtonText => OpenDataDirectoryButtonText ?? AboutTexts.OpenDataDirectoryButtonText;
+
     private string DiagnosticsTitleText => DiagnosticsTitle ?? AboutTexts.DiagnosticsTitle;
 
     private string DiagnosticsDescriptionText => DiagnosticsDescription ?? AboutTexts.DiagnosticsDescription;
@@ -143,6 +162,8 @@ public partial class AboutSection : ComponentBase {
     private IReadOnlyList<ThirdPartyNotice> NoticesOrEmpty => Notices ?? [];
 
     private bool HasLogDirectory => !string.IsNullOrWhiteSpace(LogDirectory);
+
+    private bool HasDataDirectory => !string.IsNullOrWhiteSpace(DataDirectory);
 
     private bool AllExpanded => expanded.Length > 0 && expanded.All(value => value);
 
@@ -222,6 +243,33 @@ public partial class AboutSection : ComponentBase {
         } finally {
             isBusy = false;
         }
+    }
+
+    private async Task OpenDataDirectoryAsync() {
+        string? path = DataDirectory;
+        if (isBusy || string.IsNullOrWhiteSpace(path)) {
+            return;
+        }
+
+        isBusy = true;
+        try {
+            ExternalLaunchStatus status = await launcher!.OpenFolderAsync(path);
+            if (status == ExternalLaunchStatus.Started) {
+                Snackbar.Add(string.Format(CultureInfo.CurrentCulture, AboutTexts.DataDirectoryOpenedMessageFormat, path), Severity.Info);
+            } else {
+                Snackbar.Add(GetDataDirectoryOpenFailedMessage(status), Severity.Error);
+            }
+        } finally {
+            isBusy = false;
+        }
+    }
+
+    private static string GetDataDirectoryOpenFailedMessage(ExternalLaunchStatus status) {
+        return status switch {
+            ExternalLaunchStatus.Rejected => AboutTexts.DataDirectoryOpenRejectedMessage,
+            ExternalLaunchStatus.NotFound => AboutTexts.DataDirectoryOpenNotFoundMessage,
+            _ => AboutTexts.DataDirectoryOpenFailedMessage
+        };
     }
 
     // 只有 Failed 是暫時性的，重試可能成功；Rejected 與 NotFound 重試不會改變結果，改以各自的原因提示。

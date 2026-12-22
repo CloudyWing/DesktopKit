@@ -114,6 +114,16 @@ public sealed class UpdateComponentEnglishTextTests : ComponentTestFixture {
         }
     }
 
+    [TestCase(true, "Choose how the app checks for and downloads updates, or check now.")]
+    [TestCase(false, "Choose whether the app checks for updates automatically, or check now.")]
+    public void UpdateSettingsPanel_DefaultDescription_DependsOnModeVisibility(bool showDownloadMode, string expected) {
+        IRenderedComponent<UpdateSettingsPanel> cut = Context.Render<UpdateSettingsPanel>(parameters => parameters
+            .Add(panel => panel.ShowDownloadMode, showDownloadMode)
+        );
+
+        Assert.That(cut.GetVisibleText(), Does.Contain(expected));
+    }
+
     [Test]
     public void UpdateReadyIndicator_Ready_ShowsEnglishLabelAndAccessibleName() {
         GivenState(UpdatePhase.Ready, "1.2.3");
@@ -126,6 +136,19 @@ public sealed class UpdateComponentEnglishTextTests : ComponentTestFixture {
             Assert.That(cut.Find(".dk-update-indicator-label").TextContent, Is.EqualTo("v1.2.3 ready to apply"));
             Assert.That(cut.HasButton("v1.2.3 ready to apply, go to settings"), Is.True);
         }
+    }
+
+    [TestCase("1.2.3", "v1.2.3 available")]
+    [TestCase(null, "Update available")]
+    public void UpdateReadyIndicator_Available_ShowsEnglishLabel(string? version, string expected) {
+        GivenState(UpdatePhase.Available, version);
+
+        IRenderedComponent<UpdateReadyIndicator> cut = Context.Render<UpdateReadyIndicator>(parameters => parameters
+            .Add(indicator => indicator.Href, "/about")
+            .Add(indicator => indicator.ShowWhenAvailable, true)
+        );
+
+        Assert.That(cut.Find(".dk-update-indicator-label").TextContent, Is.EqualTo(expected));
     }
 
     private void GivenState(

@@ -45,4 +45,14 @@ internal static class AboutTexts {
     public static string OpenRejectedMessage => Localizer["AboutTexts.OpenRejectedMessage"];
 
     public static string OpenNotFoundMessage => Localizer["AboutTexts.OpenNotFoundMessage"];
+
+    public static string OpenDataDirectoryButtonText => Localizer["AboutTexts.OpenDataDirectoryButtonText"];
+
+    public static string DataDirectoryOpenedMessageFormat => Localizer["AboutTexts.DataDirectoryOpenedMessageFormat"];
+
+    public static string DataDirectoryOpenFailedMessage => Localizer["AboutTexts.DataDirectoryOpenFailedMessage"];
+
+    public static string DataDirectoryOpenRejectedMessage => Localizer["AboutTexts.DataDirectoryOpenRejectedMessage"];
+
+    public static string DataDirectoryOpenNotFoundMessage => Localizer["AboutTexts.DataDirectoryOpenNotFoundMessage"];
 }

@@ -1,1 +1,5 @@
 #nullable enable
+CloudyWing.DesktopKit.MudBlazor.AboutSection.DataDirectory.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.DataDirectory.set -> void
+CloudyWing.DesktopKit.MudBlazor.AboutSection.OpenDataDirectoryButtonText.get -> string?
+CloudyWing.DesktopKit.MudBlazor.AboutSection.OpenDataDirectoryButtonText.set -> void

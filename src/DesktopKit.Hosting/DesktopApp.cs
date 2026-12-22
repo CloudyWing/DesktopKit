@@ -208,6 +208,9 @@ public sealed class DesktopApp {
     // 服務容器建立之前就會記錄（等待前一程序），BuildHost 之後補送到容器的記錄器。
     internal DeferredLogger<DesktopApp> RenderFailureLogger { get; } = new();
 
+    // 單一執行個體協商早於服務容器建立，協商期間的記錄同樣在 BuildHost 之後補送。
+    internal DeferredLogger<SingleInstanceCoordinator> SingleInstanceLogger { get; } = new();
+
     // Attach 當下的工作目錄，在工作目錄修正步驟之前取得；重啟新程序時沿用，使命令列中的相對路徑解析到相同位置。
     internal string InitialWorkingDirectory { get; } = Environment.CurrentDirectory;
 

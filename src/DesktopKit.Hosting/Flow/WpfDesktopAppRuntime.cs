@@ -153,7 +153,7 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
     }
 
     public SingleInstanceNegotiation NegotiateSingleInstance(DesktopApp app, SingleInstanceOptions options) {
-        singleInstance = SingleInstanceCoordinator.Create(options);
+        singleInstance = SingleInstanceCoordinator.Create(options, app.SingleInstanceLogger);
         app.SingleInstance = singleInstance;
         return new SingleInstanceNegotiation(singleInstance.Outcome, singleInstance.TimedOutMessage);
     }
@@ -183,6 +183,9 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
         logger.Target = loggerFactory?.CreateLogger(typeof(DesktopApp).FullName!) ?? NullLogger.Instance;
         app.UICultureLogger?.Connect(loggerFactory?.CreateLogger<UICultureService>() ?? NullLogger<UICultureService>.Instance);
         app.RenderFailureLogger.Connect(loggerFactory?.CreateLogger<DesktopApp>() ?? NullLogger<DesktopApp>.Instance);
+        app.SingleInstanceLogger.Connect(
+            loggerFactory?.CreateLogger<SingleInstanceCoordinator>() ?? NullLogger<SingleInstanceCoordinator>.Instance
+        );
         renderFailureRecovery?.SetBusyCoordinator(host.Services.GetService<IBusyCoordinator>());
         foreach (string variableName in environment.InvalidVariables) {
             LogInvalidTestSupportVariable(variableName);
@@ -258,6 +261,15 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
     public void RestoreWindow(DesktopApp app) {
         if (app.MainWindow is not null) {
             WindowActivation.Restore(app.MainWindow);
+        }
+    }
+
+    public void StartUpdateService() {
+        // 解析服務會建立更新服務的執行個體，建構與啟動的失敗都不可中斷 App 啟動。
+        try {
+            host?.Services.GetService<IUpdateService>()?.Start();
+        } catch (Exception exception) {
+            LogUpdateServiceStartFailed(exception);
         }
     }
 
@@ -403,9 +415,17 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
             return;
         }
 
-        WindowCloseOptions closeOptions = new() { BusyCoordinator = app.Services.GetService<IBusyCoordinator>() };
-        options.CloseController.Configure?.Invoke(closeOptions, app);
+        WindowCloseOptions closeOptions = CreateCloseOptions(app, app.Services.GetService<IBusyCoordinator>());
         app.CloseController = new WindowCloseController(window, closeOptions, app.Tray, loggers.CreateLogger<WindowCloseController>());
+    }
+
+    internal static WindowCloseOptions CreateCloseOptions(DesktopApp app, IBusyCoordinator? busyCoordinator) {
+        WindowCloseOptions closeOptions = new() {
+            BusyCoordinator = busyCoordinator,
+            NoticeTitle = app.Options.EffectiveDisplayName
+        };
+        app.Options.MainWindow.CloseController.Configure?.Invoke(closeOptions, app);
+        return closeOptions;
     }
 
     private void CreateTitleBar(Window window, MainWindowStepOptions options, IServiceProvider services, ILoggerFactory loggers) {
@@ -446,6 +466,9 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
 
     [LoggerMessage(Level = LogLevel.Error, Message = "關閉流程的步驟 {Step} 失敗，已略過並繼續後續步驟。")]
     private partial void LogStepFailed(DesktopAppStep step, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "啟動更新服務失敗，已略過並繼續啟動。")]
+    private partial void LogUpdateServiceStartFailed(Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "環境變數 {VariableName} 的值不是完整路徑，已忽略。")]
     private partial void LogInvalidTestSupportVariable(string variableName);

@@ -18,6 +18,9 @@
   <data name="UpdateTexts.DefaultDescription" xml:space="preserve">
     <value>Choose how the app checks for and downloads updates, or check now.</value>
   </data>
+  <data name="UpdateTexts.DefaultDescriptionWithoutDownloadMode" xml:space="preserve">
+    <value>Choose whether the app checks for updates automatically, or check now.</value>
+  </data>
   <data name="UpdateTexts.AutoCheckLabel" xml:space="preserve">
     <value>Check for updates automatically</value>
   </data>
@@ -89,6 +92,12 @@
   </data>
   <data name="UpdateTexts.ReadyIndicatorAriaLabelFormat" xml:space="preserve">
     <value>{0}, go to settings</value>
+  </data>
+  <data name="UpdateTexts.AvailableIndicatorLabelFormat" xml:space="preserve">
+    <value>v{0} available</value>
+  </data>
+  <data name="UpdateTexts.AvailableIndicatorLabelFallback" xml:space="preserve">
+    <value>Update available</value>
   </data>
   <data name="UpdateTexts.UpToDateFallback" xml:space="preserve">
     <value>You're up to date.</value>

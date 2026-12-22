@@ -152,7 +152,7 @@ public sealed class WindowCloseControllerExitStateTests {
             action();
         }
 
-        public void ShowNotice(string message) {
+        public void ShowNotice(string message, string? title) {
             NoticeShown.TrySetResult();
         }
     }

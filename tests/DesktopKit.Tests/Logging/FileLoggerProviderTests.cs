@@ -266,4 +266,114 @@ public sealed partial class FileLoggerProviderTests {
             Assert.That(File.Exists(logPath), Is.False);
         }
     }
+
+    [Test]
+    public void Log_DefaultExceptionFormatter_WritesExceptionToStringIndented() {
+        using FileLoggerProvider provider = CreateProvider();
+        Exception exception = Throw();
+
+        LogError(provider, exception);
+
+        Assert.That(File.ReadAllText(logPath), Is.EqualTo(ExpectedRecord(exception.ToString())));
+    }
+
+    [Test]
+    public void Log_ExceptionFormatter_ReplacesExceptionTextWithIndentedLines() {
+        Exception exception = Throw();
+        Exception? received = null;
+        using FileLoggerProvider provider = CreateProvider(options => options.ExceptionFormatter = value => {
+            received = value;
+            return "first\r\nsecond\nthird";
+        });
+
+        LogError(provider, exception);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(received, Is.SameAs(exception));
+            Assert.That(File.ReadAllText(logPath), Is.EqualTo(ExpectedRecord("first\nsecond\nthird")));
+        }
+    }
+
+    [Test]
+    public void Log_ExceptionFormatterReturnsEmpty_WritesHeaderOnly() {
+        using FileLoggerProvider provider = CreateProvider(options => options.ExceptionFormatter = _ => "");
+
+        LogError(provider, Throw());
+
+        Assert.That(File.ReadAllText(logPath), Is.EqualTo($"{Timestamp} Error Cat[3] failed{Environment.NewLine}"));
+    }
+
+    [Test]
+    public void Log_ExceptionFormatterThrows_WritesOnlyTypeNameAndDoesNotThrow() {
+        using FileLoggerProvider provider = CreateProvider(options => options.ExceptionFormatter =
+            _ => throw new FormatException("formatter failed"));
+
+        Assert.DoesNotThrow(() => LogError(provider, Throw()));
+
+        Assert.That(File.ReadAllText(logPath), Is.EqualTo(ExpectedRecord("System.InvalidOperationException")));
+    }
+
+    [Test]
+    public void Log_ExceptionFormatterReturnsNull_WritesOnlyTypeName() {
+        using FileLoggerProvider provider = CreateProvider(options => options.ExceptionFormatter = _ => null);
+
+        LogError(provider, Throw());
+
+        Assert.That(File.ReadAllText(logPath), Is.EqualTo(ExpectedRecord("System.InvalidOperationException")));
+    }
+
+    [Test]
+    public void Log_WithoutException_DoesNotCallExceptionFormatter() {
+        int calls = 0;
+        using FileLoggerProvider provider = CreateProvider(options => options.ExceptionFormatter = _ => {
+            calls++;
+            return "x";
+        });
+
+        provider.CreateLogger("Cat").Log(LogLevel.Information, default, "m", null, (state, _) => state);
+
+        Assert.That(calls, Is.Zero);
+    }
+
+    [Test]
+    public void Log_ExceptionFormatter_RunsOutsideProviderLock() {
+        FileLoggerProvider? current = null;
+        bool otherWriteCompleted = false;
+        using FileLoggerProvider provider = CreateProvider(options => options.ExceptionFormatter = _ => {
+            // 鎖可由同一執行緒重入，必須由另一條執行緒寫入才能分辨委派是否在鎖內。
+            Thread writer = new(() => current!.CreateLogger("Other")
+                .Log(LogLevel.Information, default, "from other thread", null, (state, _) => state));
+            writer.IsBackground = true;
+            writer.Start();
+            otherWriteCompleted = writer.Join(TimeSpan.FromSeconds(5));
+            return "formatted";
+        });
+        current = provider;
+
+        LogError(provider, Throw());
+
+        Assert.That(otherWriteCompleted, Is.True);
+    }
+
+    [Test]
+    public void Log_ExceptionFormatterChangedAfterConstruction_UsesCopiedDelegate() {
+        FileLoggerOptions options = new() { FilePath = logPath, ExceptionFormatter = _ => "original" };
+        using FileLoggerProvider provider = new(options, timeProvider);
+        options.ExceptionFormatter = _ => "changed";
+
+        LogError(provider, Throw());
+
+        Assert.That(File.ReadAllText(logPath), Is.EqualTo(ExpectedRecord("original")));
+    }
+
+    private static void LogError(FileLoggerProvider provider, Exception exception) {
+        provider.CreateLogger("Cat").Log(LogLevel.Error, new EventId(3), "failed", exception, (state, _) => state);
+    }
+
+    private static string ExpectedRecord(string exceptionText) {
+        IEnumerable<string> lines = exceptionText.ReplaceLineEndings("\n").Split('\n').Select(line => "    " + line);
+        return string.Concat(
+            lines.Prepend($"{Timestamp} Error Cat[3] failed").Select(line => line + Environment.NewLine)
+        );
+    }
 }

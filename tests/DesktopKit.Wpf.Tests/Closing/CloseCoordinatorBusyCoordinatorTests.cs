@@ -355,7 +355,7 @@ public sealed class CloseCoordinatorBusyCoordinatorTests {
             CloseRequestedSource.TrySetResult();
         }
 
-        public void ShowNotice(string message) {
+        public void ShowNotice(string message, string? title) {
             Notices.Add(message);
             NoticeShown.TrySetResult();
         }

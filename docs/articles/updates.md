@@ -89,6 +89,7 @@ services.AddDesktopKitUpdates("https://github.com/owner/repo");
 ```
 
 - `AddDesktopKitBusyUpdateApplyGate` 與 `AddDesktopKitUpdates` 的呼叫順序不拘。App 已註冊自己的 `IUpdateApplyGate` 時不覆蓋。解析閘門需要已註冊 `IBusyCoordinator`，因此要先呼叫 `AddDesktopKitBusyCoordinator`。
+- 需要讓使用者在作業進行中也能按下套用時，設定 `options.WaitForBusyOperations = true`，按下後等待作業結束再套用。使用自訂的 `IBusyCoordinator` 時，另實作 `IAcceptingMonitor`，按鈕才會在停止或恢復接受作業時立即更新。
 - 封裝閘門的判定、套用與關閉時的行為見「[忙碌狀態協調](busy-and-operations.md#忙碌狀態協調)」。
 
 ## 套用前的準備作業
@@ -131,6 +132,18 @@ services.AddDesktopKitUpdates("https://github.com/your-name/your-app", options =
 });
 ```
 
+### 固定下載模式
+
+App 只提供一種下載方式時，以 `DefaultDownloadMode` 指定模式，並隱藏面板的更新模式選項：
+
+```razor
+<UpdateSettingsPanel ShowDownloadMode="false" />
+```
+
+隱藏時，面板的預設說明文字也不提下載方式，以 `Description` 指定的文字照常顯示。`ShowDownloadMode` 只影響顯示。使用者先前儲存過下載模式時，生效的仍是儲存的值；這類 App 需要固定模式時，在啟動時呼叫 `SetDownloadModeAsync`，或讓 `LoadDownloadMode()` 回傳固定的值。
+
+### 檔案型偏好儲存
+
 套件也提供檔案型的實作，需要先呼叫 `AddDesktopKitStorage`（見「[註冊服務](getting-started.md#註冊服務)」）。`FileThemePreferenceStore` 把主題模式存成資料目錄內的 `theme.json`，內容形如 `{ "Mode": "Dark" }`。`FileUpdatePreferenceStore` 把「自動檢查更新」與下載模式存成 `updates.json`，內容形如 `{ "AutoCheckEnabled": true, "DownloadMode": "Manual" }`，尚未儲存下載模式時沒有 `DownloadMode` 欄位。兩者的第二個建構函式參數可改檔案的相對路徑。
 
 ```csharp
@@ -142,6 +155,25 @@ services.AddSingleton<IUpdatePreferenceStore, FileUpdatePreferenceStore>();
 檔案不存在時使用預設值（主題為「跟隨系統」，自動檢查為開啟，下載模式為 `DefaultDownloadMode`），寫入一筆 Information 記錄。檔案內容損毀或主題模式不是已定義的值時同樣使用預設值，寫入一筆 Warning 記錄。`FileThemePreferenceStore` 每次讀取都重新讀檔並記錄；`FileUpdatePreferenceStore` 讀取時只讀檔一次，自動檢查與下載模式共用這次結果，只記錄一次；儲存時會重新讀檔，內容有問題時再記錄一次。檔案不會被改名、刪除或重寫，下一次儲存才會覆寫。`updates.json` 的下載模式無法辨識（未知的名稱、型別不符或未定義的數值）時，只有下載模式改用 `DefaultDownloadMode`，自動檢查更新的設定保留，同樣寫入一筆 Warning 記錄。已有自己的偏好格式的 App 可繼續註冊自己的實作。
 
 主題選擇可直接使用 `ThemeModeSelector`（見「[元件說明](shell-and-components.md#元件說明)」）；需要自製選單時，選擇後呼叫 `ThemeService.SetModeAsync(ThemeMode.Dark)`。儲存失敗時主題仍套用於目前執行階段，`ThemeService.SaveErrorMessage` 提供可顯示的訊息，文字依目前 UI 語系。
+
+## 隱藏啟動時檢查更新
+
+`UpdateStartup` 元件在首次繪製後才啟動更新服務。App 隱藏到系統匣啟動時不會繪製畫面，自動檢查要等視窗第一次顯示才開始。使用 `DesktopApp` 時，以 `StartUpdateServiceOnStartup` 讓入口直接啟動：
+
+```csharp
+DesktopAppOptions options = new() {
+    AppId = "MyApp",
+    RootComponentType = typeof(Routes),
+    StartUpdateServiceOnStartup = true
+};
+```
+
+- 預設為 `false`，由 App 或 `UpdateStartup` 決定啟動時機。
+- 設為 `true` 時，入口在 `OnStarted` 完成後呼叫 `IUpdateService.Start()`，不論主視窗是否顯示。容器中沒有更新服務時略過。
+- `Start()` 重複呼叫沒有作用，可以同時保留 `UpdateStartup`。是否檢查仍依「自動檢查更新」設定。
+- 需要接收 `UpdateReady` 的 App 在 `OnStarted` 完成之前訂閱，例如在 `OnMainWindowCreated` 或 `OnStarted` 內。
+
+不使用 `DesktopApp` 時，在啟動完成後自行呼叫 `IUpdateService.Start()`。
 
 ## 新版就緒通知
 
@@ -163,12 +195,37 @@ protected override void OnExit(ExitEventArgs e) {
 }
 ```
 
-`ApplyOnExitAsync` 在釋放服務容器之後呼叫，閘門與 Hook 的實作不可依賴已釋放的服務。方法在執行緒集區上執行閘門判斷與 Hook，因此可以像上面的範例一樣在 `OnExit` 同步等待。關閉時套用只以閘門的立即判斷決定可否套用，不等待進行中的作業結束；判斷為不可套用或任一 Hook 失敗時不套用，更新留待下次。
+`ApplyOnExitAsync` 在釋放服務容器之後呼叫，閘門、Hook 與 `IUpdateFeedProvider` 的實作不可依賴已釋放的服務。方法在執行緒集區上執行閘門判斷與 Hook，因此可以像上面的範例一樣在 `OnExit` 同步等待。關閉時套用只以閘門的立即判斷決定可否套用，不等待進行中的作業結束；判斷為不可套用或任一 Hook 失敗時不套用，更新留待下次。
+
+套用前會重新讀取更新來源，Hook 執行完再核對一次。下列情況不套用：
+
+| 情況 | `ApplyOnExitAsync` 的結果 |
+| --- | --- |
+| `GetCustomFeedUrl()` 擲出例外 | `Failed` |
+| 本次執行中已就緒的版本，其來源與目前來源不同，或目前來源不合規 | `SourceChanged` |
+| 電腦上留有先前下載的版本，而內建引擎無法確認它來自目前來源，或目前來源不合規 | `Skipped` |
+| Hook 執行期間更換來源 | `SourceChanged` |
 
 使用 `DesktopApp` 時，入口以關閉流程的最後一步呼叫 `ApplyOnExitAsync`，順序在釋放服務容器與單一執行個體之後，App 不必自行覆寫 `OnExit`。`DesktopAppOptions.ApplyUpdateOnExit` 預設為 `true`，設為 `false` 時入口不呼叫。是否真的套用仍由 `AddDesktopKitUpdates` 的 `ApplyUpdateOnExit` 選項決定，服務未註冊時略過。
 
 ## 自訂更新來源
 
-預設使用 `GithubSource`。需要自訂 feed 時註冊 `IUpdateFeedProvider`，回傳網址。網址必須是不含帳號密碼的絕對 HTTPS 網址，不合規時更新狀態顯示失敗原因，不會退回 GitHub。
+預設使用 `GithubSource`。需要自訂 feed 時註冊 `IUpdateFeedProvider`，回傳網址。網址必須是不含帳號密碼的絕對 HTTPS 網址，不合規時更新狀態顯示失敗原因，不會退回 GitHub。feed 列出的套件檔名必須以 `.nupkg` 結尾；以網址列出時不可附加查詢字串，否則下載失敗。
+
+呼叫 `DownloadAsync()` 與「套用並重新啟動」時都會重新讀取來源。檢查到新版之後更換了來源時，`DownloadAsync()` 不下載，狀態改為 `Failed`（`FailureKind` 為 `Download`）並提示重新檢查更新；已下載完成才更換來源時，套用結果為 `SourceChanged`；等待閘門放行或執行 `IUpdateApplyHook` 期間更換來源也一樣。自動下載模式在檢查後直接下載，沿用該次檢查的來源，下載期間更換的來源在套用時才會核對出來。`GetCustomFeedUrl()` 擲出例外時同樣不下載，狀態顯示無法取得自訂更新來源。
+
+服務不會自動得知來源改變。App 儲存新來源後呼叫 `CheckAsync()`，來源與已下載的更新不同時，舊的「可套用」狀態隨即失效，改以新來源的檢查結果為準。套用進行中呼叫 `CheckAsync()` 不會執行檢查，套用未完成時須再呼叫一次。
+
+內建引擎只沿用、套用由目前來源下載的版本。改用其他來源後檢查更新，先前下載、尚未套用的版本會被刪除，新來源的版本號相同時也重新下載。無法確認下載來源的版本（例如由 0.1.0 升級時留在電腦上的版本）同樣刪除後重新下載。刪除失敗時（例如檔案正被其他程式占用），該次檢查或下載失敗。
+
+差異更新以電腦上最新的完整套件為基底，可能是目前安裝版本，也可能是同一來源、尚未套用的版本。基底來自其他來源時，改下載完整套件。目前安裝版本的套件沒有下載來源可查時（例如由安裝程式放入），仍用作基底；保存下載來源的資料損毀或無法讀取時，改下載完整套件。
+
+來源核對以同一份安裝只有一個 App 執行個體為前提。多個處理序同時執行並使用不同來源時，不保證套用的版本來自預期的來源。Velopack 下載更新時會一併換掉它的更新程式（`Update.exe`），改用其他來源後，先前來源提供的更新程式會保留到下一次下載完成為止。
+
+App 開啟 Velopack 的啟動時自動套用（見「[初始化 Velopack](#初始化-velopack)」）時，套用發生在 DesktopKit 核對來源之前，可能套用其他來源下載的版本。
+
+自行實作 `IUpdateEngine` 時，下載檔案與來源的核對由實作負責。服務仍會在套用前確認就緒版本的來源與目前來源相同。
+
+「關閉時套用」同樣核對來源，見「[關閉時套用](#關閉時套用)」。
 
 套用更新時若無法取得自訂更新來源，設定面板會顯示「已取消套用：無法取得自訂更新來源，請稍後再試。」，已下載的更新仍可在稍後再次套用。

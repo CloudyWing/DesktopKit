@@ -598,6 +598,98 @@ internal sealed class DesktopAppStartupFlowTests {
         Assert.That(logger.Entries, Is.Empty);
     }
 
+    [Test]
+    public async Task RunStartup_StartUpdateServiceNotEnabled_DoesNotStartUpdateServiceAsync() {
+        await app.StartupFlow.RunStartupAsync([]);
+
+        Assert.That(fake.Steps, Does.Not.Contain(DesktopAppStep.StartUpdateService));
+    }
+
+    [Test]
+    public async Task RunStartup_StartUpdateServiceEnabled_StartsAfterOnStartedAsync() {
+        options.StartUpdateServiceOnStartup = true;
+
+        await app.StartupFlow.RunStartupAsync([]);
+
+        Assert.That(fake.Steps, Is.EqualTo(InsertAfter(FullSequence, DesktopAppStep.Started, DesktopAppStep.StartUpdateService)));
+    }
+
+    [Test]
+    public async Task RunStartup_StartUpdateServiceWithoutOnStartedHook_StartsUpdateServiceAsync() {
+        options.StartUpdateServiceOnStartup = true;
+        options.OnStarted = null;
+
+        await app.StartupFlow.RunStartupAsync([]);
+
+        Assert.That(fake.Steps.Last(), Is.EqualTo(DesktopAppStep.StartUpdateService));
+    }
+
+    [Test]
+    public async Task RunStartup_HiddenStart_StartsUpdateServiceAsync() {
+        options.StartUpdateServiceOnStartup = true;
+
+        await app.StartupFlow.RunStartupAsync(["--start-minimized"]);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(fake.PresentedStartMinimized, Is.True);
+            Assert.That(fake.Steps, Does.Contain(DesktopAppStep.StartUpdateService));
+        }
+    }
+
+    [Test]
+    public async Task RunStartup_InitialPresentationReplaced_StartsUpdateServiceAsync() {
+        options.StartUpdateServiceOnStartup = true;
+        Replace(DesktopAppStep.InitialPresentation);
+
+        await app.StartupFlow.RunStartupAsync(["--start-minimized"]);
+
+        Assert.That(fake.Steps, Does.Contain(DesktopAppStep.StartUpdateService));
+    }
+
+    [Test]
+    public async Task RunStartup_InitialPresentationDisabledWithUpdateService_StartsUpdateServiceAsync() {
+        options.StartUpdateServiceOnStartup = true;
+        options.InitialPresentation.IsEnabled = false;
+
+        await app.StartupFlow.RunStartupAsync(["--start-minimized"]);
+
+        Assert.That(fake.Steps, Does.Contain(DesktopAppStep.StartUpdateService));
+    }
+
+    [TestCase(SingleInstanceOutcome.SignaledPrimary)]
+    [TestCase(SingleInstanceOutcome.TimedOut)]
+    public async Task RunStartup_NotPrimaryInstance_DoesNotStartUpdateServiceAsync(SingleInstanceOutcome outcome) {
+        options.StartUpdateServiceOnStartup = true;
+        fake.Outcome = outcome;
+
+        await app.StartupFlow.RunStartupAsync([]);
+
+        Assert.That(fake.Steps, Does.Not.Contain(DesktopAppStep.StartUpdateService));
+    }
+
+    [Test]
+    public async Task RunStartup_GuardReturnsFalse_DoesNotStartUpdateServiceAsync() {
+        options.StartUpdateServiceOnStartup = true;
+        fake.GuardResult = false;
+
+        await app.StartupFlow.RunStartupAsync([]);
+
+        Assert.That(fake.Steps, Does.Not.Contain(DesktopAppStep.StartUpdateService));
+    }
+
+    [Test]
+    public async Task RunStartup_ExitStartedDuringOnStarted_DoesNotStartUpdateServiceAsync() {
+        options.StartUpdateServiceOnStartup = true;
+        options.OnStarted = _ => {
+            app.ShutdownFlow.Run();
+            return Task.CompletedTask;
+        };
+
+        await app.StartupFlow.RunStartupAsync([]);
+
+        Assert.That(fake.Steps, Does.Not.Contain(DesktopAppStep.StartUpdateService));
+    }
+
     private static DesktopAppStep[] InsertAfter(DesktopAppStep[] sequence, DesktopAppStep anchor, DesktopAppStep inserted) {
         List<DesktopAppStep> result = [.. sequence];
         result.Insert(result.IndexOf(anchor) + 1, inserted);

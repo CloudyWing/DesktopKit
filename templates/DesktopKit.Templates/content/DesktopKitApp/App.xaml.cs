@@ -20,7 +20,9 @@ public partial class App : Application {
             DisplayName = "DESKTOPKIT_DISPLAY_NAME",
             RootComponentType = typeof(Components.Routes.App),
             ConfigureHost = ConfigureServices,
-            OnMainWindowCreated = LoadPreferencesAsync
+            OnMainWindowCreated = LoadPreferencesAsync,
+            // 隱藏到系統匣啟動時介面不繪製，由入口啟動更新服務才會自動檢查。
+            StartUpdateServiceOnStartup = true
         };
 
         // 關閉視窗時依設定頁的選擇結束程式，或縮到系統匣繼續執行。

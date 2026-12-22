@@ -106,6 +106,23 @@ public sealed class UpdateSettingsPanelTests : ComponentTestFixture {
         }
     }
 
+    [TestCase(true, null, "設定自動檢查更新與新版下載方式，或立即手動檢查更新。")]
+    [TestCase(false, null, "設定自動檢查更新，或立即手動檢查更新。")]
+    [TestCase(true, "自訂說明", "自訂說明")]
+    [TestCase(false, "自訂說明", "自訂說明")]
+    public void Render_Description_DependsOnModeVisibilityUnlessSpecified(
+        bool showDownloadMode,
+        string? description,
+        string expected
+    ) {
+        IRenderedComponent<UpdateSettingsPanel> cut = Context.Render<UpdateSettingsPanel>(parameters => parameters
+            .Add(p => p.ShowDownloadMode, showDownloadMode)
+            .Add(p => p.Description, description)
+        );
+
+        Assert.That(cut.GetVisibleText(), Does.Contain(expected));
+    }
+
     [Test]
     public void Render_CustomTexts_OverridesLabels() {
         IRenderedComponent<UpdateSettingsPanel> cut = Context.Render<UpdateSettingsPanel>(parameters => parameters
@@ -259,6 +276,48 @@ public sealed class UpdateSettingsPanelTests : ComponentTestFixture {
         IRenderedComponent<UpdateSettingsPanel> cut = Context.Render<UpdateSettingsPanel>();
 
         Assert.That(cut.Find("input[type=checkbox]").HasAttribute("disabled"), Is.False);
+    }
+
+    [Test]
+    public void Render_ShowDownloadModeNotSet_ShowsModeOptions() {
+        IRenderedComponent<UpdateSettingsPanel> cut = Context.Render<UpdateSettingsPanel>();
+
+        Assert.That(cut.FindAll("fieldset"), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void Render_ShowDownloadModeFalse_HidesModeOptionsButKeepsAutoCheckSwitch() {
+        IRenderedComponent<UpdateSettingsPanel> cut = Context.Render<UpdateSettingsPanel>(parameters => parameters
+            .Add(p => p.ShowDownloadMode, false)
+        );
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(cut.FindAll("fieldset"), Is.Empty);
+            Assert.That(cut.FindAll("input[type=radio]"), Is.Empty);
+            Assert.That(cut.FindAll("input[type=checkbox]"), Has.Count.EqualTo(1));
+        }
+
+        service.DidNotReceive().SetDownloadModeAsync(Arg.Any<UpdateDownloadMode>(), Arg.Any<CancellationToken>());
+    }
+
+    [TestCase(true, null, "目前為手動下載模式", true)]
+    [TestCase(false, null, "目前為手動下載模式", false)]
+    [TestCase(false, "按下「下載」取得新版本。", "按下「下載」取得新版本。", true)]
+    public void Render_AvailableInManualMode_ShowsHintAccordingToModeVisibility(
+        bool showDownloadMode,
+        string? manualModeHint,
+        string expectedText,
+        bool expected
+    ) {
+        GivenState(UpdatePhase.Available, "2.5.0");
+        service.DownloadMode.Returns(UpdateDownloadMode.Manual);
+
+        IRenderedComponent<UpdateSettingsPanel> cut = Context.Render<UpdateSettingsPanel>(parameters => parameters
+            .Add(p => p.ShowDownloadMode, showDownloadMode)
+            .Add(p => p.ManualModeHint, manualModeHint)
+        );
+
+        Assert.That(cut.GetVisibleText().Contains(expectedText, StringComparison.Ordinal), Is.EqualTo(expected));
     }
 
     [TestCase(UpdateDownloadMode.Automatic, true, false)]

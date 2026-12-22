@@ -21,7 +21,7 @@ internal interface ICloseSurface {
     void Post(Action action);
 
     /// <summary>
-    /// 通知使用者，不應阻塞呼叫端。
+    /// 通知使用者，不應阻塞呼叫端。<paramref name="title" /> 為 <see langword="null" /> 時沒有標題。
     /// </summary>
-    void ShowNotice(string message);
+    void ShowNotice(string message, string? title);
 }

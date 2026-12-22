@@ -81,6 +81,12 @@ internal sealed class DesktopAppStartupFlow {
         if (options.OnStarted is not null) {
             await options.OnStarted(app);
         }
+
+        // 放在流程層而非初次顯示步驟，App 取代或停用初次顯示時仍會啟動。
+        // OnStarted 等待期間可能已進入結束流程、容器已釋放，此時不啟動。
+        if (options.StartUpdateServiceOnStartup && !app.ShutdownFlow.IsExiting) {
+            runtime.StartUpdateService();
+        }
     }
 
     private bool RunWebView2Runtime() {

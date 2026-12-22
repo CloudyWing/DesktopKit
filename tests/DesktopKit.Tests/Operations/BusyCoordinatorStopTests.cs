@@ -24,6 +24,42 @@ public sealed class BusyCoordinatorStopTests {
     }
 
     [Test]
+    public async Task BackgroundLoop_StopThenResume_ContinuesUntilStoppingTokenIsCanceledAsync() {
+        BusyCoordinator coordinator = new();
+        using CancellationTokenSource stopping = new();
+        using SemaphoreSlim leaseHeld = new(0);
+        using SemaphoreSlim interrupted = new(0);
+        Task loop = RunLoopAsync();
+
+        Assert.That(await leaseHeld.WaitAsync(Timeout), Is.True);
+        coordinator.StopAccepting();
+
+        // 第一次中斷來自進行中的租約被取消，第二次來自停止期間登記被拒絕。
+        Assert.That(await interrupted.WaitAsync(Timeout), Is.True);
+        Assert.That(await interrupted.WaitAsync(Timeout), Is.True);
+        coordinator.ResumeAccepting();
+
+        Assert.That(await leaseHeld.WaitAsync(Timeout), Is.True);
+        await stopping.CancelAsync();
+
+        Assert.CatchAsync<OperationCanceledException>(async () => await loop.WaitAsync(Timeout));
+        Assert.That(loop.IsCanceled, Is.True);
+
+        async Task RunLoopAsync() {
+            while (true) {
+                try {
+                    await using IOperationLease lease = await coordinator.BeginOperationAsync(cancellationToken: stopping.Token);
+                    leaseHeld.Release();
+                    await Task.Delay(System.Threading.Timeout.Infinite, lease.CancellationToken);
+                } catch (OperationCanceledException) when (!stopping.IsCancellationRequested) {
+                    interrupted.Release();
+                    await Task.Delay(TimeSpan.FromMilliseconds(10), stopping.Token);
+                }
+            }
+        }
+    }
+
+    [Test]
     public async Task StopAccepting_Default_CancelsActiveLeaseTokensAsync() {
         BusyCoordinator coordinator = new();
         IOperationLease lease = await coordinator.BeginOperationAsync();

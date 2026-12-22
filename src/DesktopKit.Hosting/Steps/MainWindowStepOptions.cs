@@ -53,7 +53,8 @@ public sealed class MainWindowStepOptions {
     public TrayStepOptions Tray { get; } = new();
 
     /// <summary>
-    /// 取得關閉流程的選項。<see cref="WindowCloseOptions.BusyCoordinator" /> 預設為服務容器中的忙碌協調器。
+    /// 取得關閉流程的選項。<see cref="WindowCloseOptions.BusyCoordinator" /> 預設為服務容器中的忙碌協調器，
+    /// <see cref="WindowCloseOptions.NoticeTitle" /> 預設為 <see cref="DesktopAppOptions.DisplayName" />（空白時為 <see cref="DesktopAppOptions.AppId" />）。
     /// </summary>
     public CloseControllerStepOptions CloseController { get; } = new();
 

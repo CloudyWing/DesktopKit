@@ -69,6 +69,21 @@
   <data name="AboutTexts.OpenNotFoundMessage" xml:space="preserve">
     <value>找不到記錄資料夾，請確認該位置存在且是資料夾。</value>
   </data>
+  <data name="AboutTexts.OpenDataDirectoryButtonText" xml:space="preserve">
+    <value>開啟資料資料夾</value>
+  </data>
+  <data name="AboutTexts.DataDirectoryOpenedMessageFormat" xml:space="preserve">
+    <value>已開啟資料資料夾：{0}</value>
+  </data>
+  <data name="AboutTexts.DataDirectoryOpenFailedMessage" xml:space="preserve">
+    <value>無法開啟資料資料夾，請再試一次。</value>
+  </data>
+  <data name="AboutTexts.DataDirectoryOpenRejectedMessage" xml:space="preserve">
+    <value>無法開啟資料資料夾，資料夾路徑無效。</value>
+  </data>
+  <data name="AboutTexts.DataDirectoryOpenNotFoundMessage" xml:space="preserve">
+    <value>找不到資料資料夾，請確認該位置存在且是資料夾。</value>
+  </data>
   <data name="ErrorTexts.Title" xml:space="preserve">
     <value>這個畫面發生錯誤</value>
   </data>

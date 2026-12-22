@@ -186,14 +186,14 @@ singleInstance.ActivationRequested += (_, args) => Dispatcher.BeginInvoke(new Ac
   ```
 
 - 不需要參數的 App 可以繼續使用 `SetActivationHandler(Action)`，重複呼叫時取代前一次設定，與 `ActivationRequested` 可以同時使用。
-- 啟動參數的上限為 32 個、UTF-8 位元組總和 8192 個。超過時只在參數邊界截斷，不會切斷單一參數；遇到第一個會使個數或位元組總和超過上限的參數時，該參數與其後的參數都不傳遞；截斷時第二個執行個體寫入記錄，`ActivationRequestedEventArgs.IsTruncated` 為 `true`。記錄只含參數個數，不含內容。
+- 啟動參數的上限為 32 個、UTF-8 位元組總和 8192 個。超過時只在參數邊界截斷，不會切斷單一參數；遇到第一個會使個數或位元組總和超過上限的參數時，該參數與其後的參數都不傳遞；截斷時第二個執行個體寫入記錄，`ActivationRequestedEventArgs.IsTruncated` 為 `true`。使用 `DesktopApp` 時第二個執行個體的記錄不會輸出，截斷由主要執行個體記錄，只含保留的參數個數，原始個數只有第二個執行個體知道。記錄只含參數個數，不含內容。
 - `Arguments` 不含執行檔路徑，也不傳遞第二個執行個體的工作目錄，相對路徑會在既有執行個體以它的工作目錄解析。建議傳遞前先轉成絕對路徑。
 - 參數是同一使用者的其他處理序也可以送出的輸入，套件不會執行或解讀參數，App 使用前必須驗證，例如只接受已知的旗標與路由。
 - 因繪圖執行緒失效而換新程序時，新程序先等失效程序結束才協商，不會被當成第二個執行個體而結束，見「[繪圖執行緒失效後換新程序](#繪圖執行緒失效後換新程序)」。
 - 通知管道建立失敗時只寫入記錄，App 照常執行，但無法被第二個執行個體喚醒。
 - `Create` 與 `Dispose` 必須在同一個執行緒呼叫，例如 `OnStartup` 與 `OnExit` 所在的 UI 執行緒。
 - `NegotiationTimeout`（預設 5 秒）、`AttemptTimeout`（預設 1 秒）與 `RetryInterval`（預設 250 毫秒）可由 `SingleInstanceOptions` 調整。三者必須大於零，`NegotiationTimeout` 與 `AttemptTimeout` 上限約 49.7 天，`RetryInterval` 上限約 24.8 天，不合法時 `SingleInstanceCoordinator.Create` 會擲出 `ArgumentOutOfRangeException`。
-- 使用 `DesktopApp` 時，入口依 `AppId` 與 `DisplayName` 協商，結果為 `SignaledPrimary` 時結束程式（結束碼 0），`TimedOut` 時顯示 `TimedOutMessage` 並以結束碼 1 結束；為主要執行個體時，入口訂閱啟用要求，在 UI 執行緒還原視窗後觸發 `DesktopApp.ActivationRequested`。要求的參數依 `DesktopAppOptions.InitialPresentation.Configure` 設定的最小化參數名稱（預設 `--start-minimized`）以 `StartMinimized.IsRequested` 判定，為 `true` 的要求不還原視窗，仍觸發事件；`InitialPresentation` 停用或取代時同樣採用該設定的名稱。選項寫在 `DesktopAppOptions.SingleInstance`，`IsEnabled = false` 時略過協商與訂閱。
+- 使用 `DesktopApp` 時，入口依 `AppId` 與 `DisplayName` 協商，結果為 `SignaledPrimary` 時結束程式（結束碼 0），`TimedOut` 時顯示 `TimedOutMessage` 並以結束碼 1 結束；為主要執行個體時，入口訂閱啟用要求，在 UI 執行緒還原視窗後觸發 `DesktopApp.ActivationRequested`。要求的參數依 `DesktopAppOptions.InitialPresentation.Configure` 設定的最小化參數名稱（預設 `--start-minimized`）以 `StartMinimized.IsRequested` 判定，為 `true` 的要求不還原視窗，仍觸發事件；`InitialPresentation` 停用或取代時同樣採用該設定的名稱。選項寫在 `DesktopAppOptions.SingleInstance`，`IsEnabled = false` 時略過協商與訂閱。協商早於服務容器建立，主要執行個體在這段期間的記錄先暫存，容器建立後補送到 App 的記錄器；第二個執行個體不建立服務容器，它的記錄不會輸出。
 
 Mutex 與通知管道的名稱格式可由 `MutexNameFormat` 與 `PipeNameFormat` 覆寫，`null` 時使用預設格式。
 
@@ -314,6 +314,7 @@ options.MenuItems.Add(language);
 - 行為為 `MinimizeToTray`，但沒有傳入系統匣或圖示無法顯示時，視窗保持開啟並提示 `TrayUnavailableMessage`（預設為 `null`，顯示當下使用目前 UI 語系的內建文字，指定字串後不隨語言切換）。
 - 真正結束前會執行 `ShutdownAsync`，逾時（`ShutdownTimeout`，預設 30 秒）時取消傳入的 `CancellationToken`。作業完成後視窗才關閉。`ShutdownTimeout` 必須大於零，不合法時建構 `WindowCloseController` 會擲出 `ArgumentOutOfRangeException`；不檢查上限，超過約 49.7 天時，關閉時會以失敗提示（`ShutdownFailedMessage`）呈現並還原視窗。
 - 作業逾時或失敗時，視窗重新顯示並提示 `ShutdownTimedOutMessage` 或 `ShutdownFailedMessage`（預設為 `null`，顯示當下使用目前 UI 語系的內建文字，指定字串後不隨語言切換），使用者可以再試一次關閉。只有 `ShutdownTimeout` 到期才顯示逾時提示；`ShutdownAsync` 在到期前自行擲出的例外（含 `OperationCanceledException` 與 `TimeoutException`）顯示失敗提示。作業進行中收到的重複關閉要求會被忽略。
+- 逾時、失敗與系統匣圖示無法顯示三種提示框都帶警告圖示，標題共用 `NoticeTitle`。`NoticeTitle` 預設為 `null`，提示框沒有標題；指定空白字串時建構 `WindowCloseController` 會擲出 `ArgumentException`。
 - 作業不配合取消時，逾時後視窗仍會還原，但該次作業可能仍在背景執行。使用者再次關閉視窗時會再呼叫一次 `ShutdownAsync`，兩次作業可能同時進行，因此作業必須可重入，或自行以旗標略過重複進入。
 - 設定 `BusyCoordinator`（見「[忙碌狀態協調](busy-and-operations.md#忙碌狀態協調)」）後，關閉前先停止接受新作業並等待進行中的作業結束，再執行 `ShutdownAsync`（若有設定）。停止接受、等待與 `ShutdownAsync` 共用同一個 `ShutdownTimeout`。逾時或失敗時先恢復接受新作業，再還原視窗。
 - `CancelActiveOperationsOnClose` 預設為 `true`，停止接受時取消進行中作業租約的權杖；設為 `false` 時只等待作業自然結束。關閉失敗後，已被取消的租約不會還原，由 App 決定是否重新啟動作業。
@@ -321,7 +322,27 @@ options.MenuItems.Add(language);
 - `RequestExit()` 略過 `MinimizeToTray`，直接走結束流程，供系統匣的「結束」使用。
 - `IsExitInProgress` 在已呼叫 `RequestExit()`，或關閉流程進行中、視窗已放行關閉時為 `true`，可由任何執行緒讀取。關閉作業逾時或失敗而還原視窗後恢復為 `false`。繪圖執行緒失效時，套件以它判定使用者是否正在結束程式，見「[繪圖執行緒失效後換新程序](#繪圖執行緒失效後換新程序)」。
 - `ShutdownAsync` 在視窗關閉之前執行。更新的「關閉時套用」（見「[關閉時套用](updates.md#關閉時套用)」）在 `OnExit` 釋放服務容器之後呼叫，因此順序為 `ShutdownAsync`、視窗關閉、`OnExit` 釋放服務容器、`ApplyOnExitAsync`。
-- 使用 `DesktopApp` 時，入口依 `MainWindow.Tray` 與 `MainWindow.CloseController` 建立系統匣與關閉流程，`BehaviorProvider`、`ShutdownAsync` 等在 `CloseController.Configure` 設定，系統匣的選單項目與 `MenuOpening` 在 `Tray.Configure` 設定（`Configure` 執行時 `app.Tray` 尚為 `null`，`MenuOpening` 與 `Click` 的處理常式改用 `app` 或已解析的服務），`BusyCoordinator` 預設為服務容器的 `IBusyCoordinator`。`Tray` 與 `CloseController` 各自可用 `IsEnabled = false` 關閉。視窗關閉後，`OnExit` 先停止繪圖失效監看，再依序停止 Generic Host（`IHostedService` 與 `BackgroundService` 於此停止，等待至多 `HostOptions.ShutdownTimeout`，預設 5 秒）、釋放全域未處理例外攔截器、呼叫 `OnExiting`、釋放視窗資源與服務容器、釋放單一執行個體，最後套用更新，因此背景服務在容器釋放之前停止。每一步的例外只記錄，不中斷後續步驟。
+- 使用 `DesktopApp` 時，入口依 `MainWindow.Tray` 與 `MainWindow.CloseController` 建立系統匣與關閉流程，`BehaviorProvider`、`ShutdownAsync` 等在 `CloseController.Configure` 設定，系統匣的選單項目與 `MenuOpening` 在 `Tray.Configure` 設定（`Configure` 執行時 `app.Tray` 尚為 `null`，`MenuOpening` 與 `Click` 的處理常式改用 `app` 或已解析的服務），`BusyCoordinator` 預設為服務容器的 `IBusyCoordinator`，`NoticeTitle` 預設為 `DesktopAppOptions.DisplayName`（空白時為 `AppId`），可在 `Configure` 改成其他值或 `null`。`Tray` 與 `CloseController` 各自可用 `IsEnabled = false` 關閉。視窗關閉後，`OnExit` 先停止繪圖失效監看，再依序停止 Generic Host（`IHostedService` 與 `BackgroundService` 於此停止，等待至多 `HostOptions.ShutdownTimeout`，預設 5 秒）、釋放全域未處理例外攔截器、呼叫 `OnExiting`、釋放視窗資源與服務容器、釋放單一執行個體，最後套用更新，因此背景服務在容器釋放之前停止。每一步的例外只記錄，不中斷後續步驟。
+
+Windows 登出或關機：
+
+- 預設不等待。WPF 在 `Application.SessionEnding` 之後直接結束程式，取消 `Window.Closing` 沒有作用。行為為 `Exit` 時，停止接受新作業與 `ShutdownAsync` 可能啟動了卻來不及完成；行為為 `MinimizeToTray` 時不會啟動。
+- 需要等待時，設定 `SessionEndingShutdownTimeout`。預設為 `null`；有值時必須大於零，不合法時建構 `WindowCloseController` 會擲出 `ArgumentOutOfRangeException`，超過約 49.7 天時以該上限計。是否訂閱事件在建構 `WindowCloseController` 時決定。
+
+  ```csharp
+  new WindowCloseOptions {
+      BusyCoordinator = coordinator,
+      ShutdownAsync = token => backgroundWorker.StopAsync(token),
+      SessionEndingShutdownTimeout = TimeSpan.FromSeconds(4)
+  }
+  ```
+
+- 設定後，登出或關機時不論 `Behavior` 與 `BehaviorProvider` 為何，都在事件返回前依序停止接受新作業、等待進行中的作業、執行 `ShutdownAsync`，三者共用這個時限（`ShutdownTimeout` 不用於這段）。等待期間 UI 執行緒繼續處理訊息，作業可以回 UI 執行緒續行。`ShutdownAsync` 同步執行的部分會阻塞 UI 執行緒，時限無法中斷它；等待期間開啟的強制回應對話框（例如 `MessageBox`）也會讓等待延長到對話框關閉。多個視窗各自設定時限時，等待時間會相加。等待期間在 UI 執行緒同步呼叫其他程序的 COM 元件會失敗（`0x8001010D`），需要時改在背景執行緒呼叫。
+- 使用者已按下關閉、流程仍在進行中時，等待同一個流程，不重複執行 `ShutdownAsync`。
+- 逾時或失敗只寫入記錄，不顯示提示、不還原視窗、不恢復接受新作業，工作階段照常結束。
+- 在套件之前訂閱的 `SessionEnding` 處理常式已把 `Cancel` 設為 `true` 時，套件不做任何事。之後的處理常式取消工作階段結束時，套件恢復接受新作業，之後可以照常關閉；已執行過的 `ShutdownAsync` 不會復原，下次關閉會再執行一次。使用者在這之前已按下關閉，且流程仍在進行或已完成時，改為接續原本的關閉；等待期間才按下的關閉，會在恢復後重新執行。
+- Microsoft 的[關機行為說明](https://learn.microsoft.com/windows/win32/shutdown/shutdown-changes-for-windows-vista)指出，App 約有 5 秒回應關機要求，超過後系統顯示阻擋關機的畫面，沒有可見視窗的程式（例如縮到系統匣）會直接被終止。建議時限設在 5 秒以內。
+- 這段等待不含視窗關閉之後的 `OnExit` 步驟（停止 Generic Host 等），系統可能在這些步驟完成前終止程式。重要資料仍應隨時儲存。
 
 讓使用者在設定頁選擇關閉行為時，使用 `CloseBehaviorSettingsSection<TValue>`。區塊只顯示選項並回報選擇，儲存由 App 負責；App 把選擇存進自己的設定，`WindowCloseOptions.BehaviorProvider` 在每次關閉時讀取同一份設定，兩者即可連動。
 

@@ -23,4 +23,9 @@ public sealed record UpdateOffer {
     /// 取得 Velopack 回傳的更新資訊，只供 <c>VelopackUpdateEngine</c> 使用，不屬於公開面。
     /// </summary>
     internal Velopack.UpdateInfo? Source { get; init; }
+
+    /// <summary>
+    /// 取得檢查到此版本的更新來源，下載與套用依此核對，不屬於公開面。
+    /// </summary>
+    internal UpdateSourceSelection? Selection { get; init; }
 }

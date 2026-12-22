@@ -48,7 +48,9 @@ public partial class App : Application {
             OnBeforeServices = SimulateStartupProblemAsync,
             OnMainWindowCreated = AttachSampleServices,
             OnStarted = StartSampleAsync,
-            OnExiting = _ => ReleaseSampleServices()
+            OnExiting = _ => ReleaseSampleServices(),
+            // 隱藏到系統匣啟動時介面不繪製，由入口啟動更新服務才會自動檢查。
+            StartUpdateServiceOnStartup = true
         };
 
         // 工作目錄修正預設關閉，帶參數才啟用以示範；入口在建立單一執行個體協調者之前執行。

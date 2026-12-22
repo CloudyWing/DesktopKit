@@ -1,1 +1,3 @@
 #nullable enable
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.WaitForBusyOperations.get -> bool
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.WaitForBusyOperations.set -> void

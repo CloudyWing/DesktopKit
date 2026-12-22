@@ -13,6 +13,8 @@ internal static class UpdateTexts {
 
     public static string DefaultDescription => Localizer["UpdateTexts.DefaultDescription"];
 
+    public static string DefaultDescriptionWithoutDownloadMode => Localizer["UpdateTexts.DefaultDescriptionWithoutDownloadMode"];
+
     public static string AutoCheckLabel => Localizer["UpdateTexts.AutoCheckLabel"];
 
     public static string ModeLegend => Localizer["UpdateTexts.ModeLegend"];
@@ -64,6 +66,10 @@ internal static class UpdateTexts {
     public static string DownloadProgressLabel => Localizer["UpdateTexts.DownloadProgressLabel"];
 
     public static string ReadyIndicatorLabelFallback => Localizer["UpdateTexts.ReadyIndicatorLabelFallback"];
+
+    public static string AvailableIndicatorLabelFormat => Localizer["UpdateTexts.AvailableIndicatorLabelFormat"];
+
+    public static string AvailableIndicatorLabelFallback => Localizer["UpdateTexts.AvailableIndicatorLabelFallback"];
 
     // 版本為 null 或空白時使用的內部文字，不提供參數覆寫。
     private static string UpToDateFallback => Localizer["UpdateTexts.UpToDateFallback"];

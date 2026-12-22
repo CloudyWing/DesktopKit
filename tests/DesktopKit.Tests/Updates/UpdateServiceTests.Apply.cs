@@ -195,6 +195,106 @@ public sealed partial class UpdateServiceTests {
         Assert.That(count, Is.EqualTo(1));
     }
 
+    [TestCase("https://other.example.com/feed")]
+    [TestCase("http://x")]
+    public async Task ApplyAndRestartAsync_SourceChangesWhileWaitingForGate_ReturnsSourceChangedAndReleasesLeaseAsync(string newUrl) {
+        string? url = null;
+        feedProvider.GetCustomFeedUrl().Returns(_ => url);
+        IAsyncDisposable lease = Substitute.For<IAsyncDisposable>();
+        gate.EnterAsync(Arg.Any<CancellationToken>()).Returns(_ => {
+            url = newUrl;
+            return ValueTask.FromResult(UpdateApplyGateResult.Granted(lease));
+        });
+        IUpdateApplyHook hook = CreateHook(UpdateHookResult.Success);
+        UpdateService service = await CreateReadyServiceAsync();
+
+        UpdateApplyResult result = await service.ApplyAndRestartAsync();
+        UpdateApplyResult retry = await service.ApplyAndRestartAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Status, Is.EqualTo(UpdateApplyStatus.SourceChanged));
+            Assert.That(result.Reason, Is.EqualTo("更新來源已變更，請重新檢查更新。"));
+            Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Idle));
+            Assert.That(retry.Status, Is.EqualTo(UpdateApplyStatus.NotReady));
+        }
+        engine.DidNotReceiveWithAnyArgs().ApplyAndRestart(default!);
+        await hook.DidNotReceiveWithAnyArgs().BeforeApplyAsync(default);
+        await lease.Received(1).DisposeAsync();
+    }
+
+    [Test]
+    public async Task ApplyAndRestartAsync_FeedProviderThrowsAfterGate_ReturnsFailedRestoresReadyAndReleasesLeaseAsync() {
+        bool feedUnavailable = false;
+        feedProvider.GetCustomFeedUrl().Returns(_ => feedUnavailable
+            ? throw new IOException("settings file is locked")
+            : (string?)null
+        );
+        IAsyncDisposable lease = Substitute.For<IAsyncDisposable>();
+        gate.EnterAsync(Arg.Any<CancellationToken>()).Returns(_ => {
+            feedUnavailable = true;
+            return ValueTask.FromResult(UpdateApplyGateResult.Granted(lease));
+        });
+        IUpdateApplyHook hook = CreateHook(UpdateHookResult.Success);
+        UpdateService service = await CreateReadyServiceAsync();
+
+        UpdateApplyResult result = await service.ApplyAndRestartAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Status, Is.EqualTo(UpdateApplyStatus.Failed));
+            Assert.That(result.Reason, Is.EqualTo("無法取得自訂更新來源，請稍後再試。"));
+            Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Ready));
+        }
+        engine.DidNotReceiveWithAnyArgs().ApplyAndRestart(default!);
+        await hook.DidNotReceiveWithAnyArgs().BeforeApplyAsync(default);
+        await lease.Received(1).DisposeAsync();
+    }
+
+    [TestCase("https://other.example.com/feed")]
+    [TestCase("http://x")]
+    public async Task ApplyAndRestartAsync_SourceChangesDuringHook_ReturnsSourceChangedAndReleasesLeaseAsync(string newUrl) {
+        string? url = null;
+        feedProvider.GetCustomFeedUrl().Returns(_ => url);
+        IAsyncDisposable lease = Substitute.For<IAsyncDisposable>();
+        gate.EnterAsync(Arg.Any<CancellationToken>()).Returns(ValueTask.FromResult(UpdateApplyGateResult.Granted(lease)));
+        CreateHook(UpdateHookResult.Success, () => url = newUrl);
+        UpdateService service = await CreateReadyServiceAsync();
+
+        UpdateApplyResult result = await service.ApplyAndRestartAsync();
+        UpdateApplyResult retry = await service.ApplyAndRestartAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Status, Is.EqualTo(UpdateApplyStatus.SourceChanged));
+            Assert.That(result.Reason, Is.EqualTo("更新來源已變更，請重新檢查更新。"));
+            Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Idle));
+            Assert.That(retry.Status, Is.EqualTo(UpdateApplyStatus.NotReady));
+        }
+        engine.DidNotReceiveWithAnyArgs().ApplyAndRestart(default!);
+        await lease.Received(1).DisposeAsync();
+    }
+
+    [Test]
+    public async Task ApplyAndRestartAsync_FeedProviderThrowsAfterHook_ReturnsFailedRestoresReadyAndReleasesLeaseAsync() {
+        bool feedUnavailable = false;
+        feedProvider.GetCustomFeedUrl().Returns(_ => feedUnavailable
+            ? throw new IOException("settings file is locked")
+            : (string?)null
+        );
+        IAsyncDisposable lease = Substitute.For<IAsyncDisposable>();
+        gate.EnterAsync(Arg.Any<CancellationToken>()).Returns(ValueTask.FromResult(UpdateApplyGateResult.Granted(lease)));
+        CreateHook(UpdateHookResult.Success, () => feedUnavailable = true);
+        UpdateService service = await CreateReadyServiceAsync();
+
+        UpdateApplyResult result = await service.ApplyAndRestartAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Status, Is.EqualTo(UpdateApplyStatus.Failed));
+            Assert.That(result.Reason, Is.EqualTo("無法取得自訂更新來源，請稍後再試。"));
+            Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Ready));
+        }
+        engine.DidNotReceiveWithAnyArgs().ApplyAndRestart(default!);
+        await lease.Received(1).DisposeAsync();
+    }
+
     private IUpdateApplyHook CreateHook(UpdateHookResult result, Action? onCalled = null) {
         IUpdateApplyHook hook = Substitute.For<IUpdateApplyHook>();
         hook.BeforeApplyAsync(Arg.Any<CancellationToken>()).Returns(_ => {

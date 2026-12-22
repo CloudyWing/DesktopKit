@@ -197,6 +197,10 @@ internal sealed class FakeDesktopAppRuntime : IDesktopAppRuntime {
         RestoreCount++;
     }
 
+    public void StartUpdateService() {
+        Record(DesktopAppStep.StartUpdateService);
+    }
+
     public bool CaptureUpdateService() {
         Record(DesktopAppStep.CaptureUpdateService);
         return UpdateServiceRegistered;

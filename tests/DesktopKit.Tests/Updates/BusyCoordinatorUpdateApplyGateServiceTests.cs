@@ -15,6 +15,7 @@ public sealed class BusyCoordinatorUpdateApplyGateServiceTests {
     private FakeTimeProvider timeProvider = null!;
     private DesktopKitUpdateOptions options = null!;
     private UpdateService service = null!;
+    private Func<BusyCoordinatorUpdateApplyGateOptions?, UpdateService> createService = null!;
 
     [SetUp]
     public void SetUp() {
@@ -35,16 +36,17 @@ public sealed class BusyCoordinatorUpdateApplyGateServiceTests {
 
         timeProvider = new FakeTimeProvider();
         options = new DesktopKitUpdateOptions { ApplyGateTimeout = TimeSpan.FromSeconds(5) };
-        service = new UpdateService(
+        createService = gateOptions => new UpdateService(
             engine,
             feedProvider,
             preferenceStore,
-            new BusyCoordinatorUpdateApplyGate(coordinator),
+            new BusyCoordinatorUpdateApplyGate(coordinator, gateOptions),
             [],
             new UpdateConfiguration("https://github.com/example/app", options),
             timeProvider,
             null
         );
+        service = createService(null);
     }
 
     [TearDown]
@@ -159,5 +161,49 @@ public sealed class BusyCoordinatorUpdateApplyGateServiceTests {
             Assert.That(apply.IsCompleted, Is.False);
             Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Applying));
         }
+    }
+
+    [Test]
+    public async Task ApplyAndRestartAsync_WaitEnabledAndBusy_CallsEngineOnlyAfterOperationEndsAsync() {
+        await GivenWaitingServiceReadyAsync();
+        IOperationLease operation = await coordinator.BeginOperationAsync();
+        UpdateApplyAvailability availability = service.GetApplyAvailability();
+
+        Task<UpdateApplyResult> apply = service.ApplyAndRestartAsync();
+        AssertGateIsWaiting(apply);
+        engine.DidNotReceiveWithAnyArgs().ApplyAndRestart(default!);
+        ValueTask<IOperationLease> newOperation = coordinator.BeginOperationAsync();
+        bool newOperationStarted = newOperation.IsCompleted;
+        await operation.DisposeAsync();
+        UpdateApplyResult result = await apply.WaitAsync(Timeout);
+        await (await newOperation.AsTask().WaitAsync(Timeout)).DisposeAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(availability.CanApply, Is.True);
+            Assert.That(newOperationStarted, Is.False);
+            Assert.That(result.Status, Is.EqualTo(UpdateApplyStatus.Started));
+        }
+        engine.Received(1).ApplyAndRestart(Arg.Any<UpdateOffer>());
+    }
+
+    [Test]
+    public async Task ApplyAndRestartAsync_WaitEnabledAndBusyUntilTimeout_TimedOutAsync() {
+        await GivenWaitingServiceReadyAsync();
+        IOperationLease operation = await coordinator.BeginOperationAsync();
+
+        Task<UpdateApplyResult> apply = service.ApplyAndRestartAsync();
+        AssertGateIsWaiting(apply);
+        timeProvider.Advance(TimeSpan.FromSeconds(5));
+        UpdateApplyResult result = await apply.WaitAsync(Timeout);
+        await operation.DisposeAsync();
+
+        Assert.That(result.Status, Is.EqualTo(UpdateApplyStatus.TimedOut));
+        engine.DidNotReceiveWithAnyArgs().ApplyAndRestart(default!);
+    }
+
+    private async Task GivenWaitingServiceReadyAsync() {
+        service.Dispose();
+        service = createService(new BusyCoordinatorUpdateApplyGateOptions { WaitForBusyOperations = true });
+        await GivenReadyAsync();
     }
 }
