@@ -10,6 +10,8 @@ CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.BusyReason.g
 CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.BusyReason.set -> void
 CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.ClosingReason.get -> string?
 CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.ClosingReason.set -> void
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.WaitForBusyOperations.get -> bool
+CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions.WaitForBusyOperations.set -> void
 CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions
 CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.ApplyGateTimeout.get -> System.TimeSpan
 CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions.ApplyGateTimeout.set -> void
@@ -67,20 +69,28 @@ CloudyWing.DesktopKit.Updates.IUpdateService.State.get -> CloudyWing.DesktopKit.
 CloudyWing.DesktopKit.Updates.IUpdateService.StateChanged -> System.EventHandler?
 CloudyWing.DesktopKit.Updates.IUpdateService.UpdateReady -> System.EventHandler<CloudyWing.DesktopKit.Updates.UpdateReadyEventArgs!>?
 CloudyWing.DesktopKit.Updates.UpdateApplyAvailability
+CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.<Clone>$() -> CloudyWing.DesktopKit.Updates.UpdateApplyAvailability!
 CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.CanApply.get -> bool
 CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.CanApply.init -> void
+CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.Equals(CloudyWing.DesktopKit.Updates.UpdateApplyAvailability? other) -> bool
 CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.Reason.get -> string?
 CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.Reason.init -> void
+CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.UpdateApplyAvailability() -> void
 CloudyWing.DesktopKit.Updates.UpdateApplyGateResult
+CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.<Clone>$() -> CloudyWing.DesktopKit.Updates.UpdateApplyGateResult!
 CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.DeniedReason.get -> string?
+CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.Equals(CloudyWing.DesktopKit.Updates.UpdateApplyGateResult? other) -> bool
 CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.IsGranted.get -> bool
 CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.Lease.get -> System.IAsyncDisposable?
 CloudyWing.DesktopKit.Updates.UpdateApplyGateServiceCollectionExtensions
 CloudyWing.DesktopKit.Updates.UpdateApplyResult
+CloudyWing.DesktopKit.Updates.UpdateApplyResult.<Clone>$() -> CloudyWing.DesktopKit.Updates.UpdateApplyResult!
+CloudyWing.DesktopKit.Updates.UpdateApplyResult.Equals(CloudyWing.DesktopKit.Updates.UpdateApplyResult? other) -> bool
 CloudyWing.DesktopKit.Updates.UpdateApplyResult.Reason.get -> string?
 CloudyWing.DesktopKit.Updates.UpdateApplyResult.Reason.init -> void
 CloudyWing.DesktopKit.Updates.UpdateApplyResult.Status.get -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
 CloudyWing.DesktopKit.Updates.UpdateApplyResult.Status.init -> void
+CloudyWing.DesktopKit.Updates.UpdateApplyResult.UpdateApplyResult() -> void
 CloudyWing.DesktopKit.Updates.UpdateApplyStatus
 CloudyWing.DesktopKit.Updates.UpdateApplyStatus.Blocked = 4 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
 CloudyWing.DesktopKit.Updates.UpdateApplyStatus.Cancelled = 7 -> CloudyWing.DesktopKit.Updates.UpdateApplyStatus
@@ -99,13 +109,19 @@ CloudyWing.DesktopKit.Updates.UpdateFailureKind.Check = 1 -> CloudyWing.DesktopK
 CloudyWing.DesktopKit.Updates.UpdateFailureKind.Download = 2 -> CloudyWing.DesktopKit.Updates.UpdateFailureKind
 CloudyWing.DesktopKit.Updates.UpdateFailureKind.None = 0 -> CloudyWing.DesktopKit.Updates.UpdateFailureKind
 CloudyWing.DesktopKit.Updates.UpdateHookResult
+CloudyWing.DesktopKit.Updates.UpdateHookResult.<Clone>$() -> CloudyWing.DesktopKit.Updates.UpdateHookResult!
+CloudyWing.DesktopKit.Updates.UpdateHookResult.Equals(CloudyWing.DesktopKit.Updates.UpdateHookResult? other) -> bool
 CloudyWing.DesktopKit.Updates.UpdateHookResult.FailureReason.get -> string?
 CloudyWing.DesktopKit.Updates.UpdateHookResult.FailureReason.init -> void
 CloudyWing.DesktopKit.Updates.UpdateHookResult.IsSuccess.get -> bool
 CloudyWing.DesktopKit.Updates.UpdateHookResult.IsSuccess.init -> void
+CloudyWing.DesktopKit.Updates.UpdateHookResult.UpdateHookResult() -> void
 CloudyWing.DesktopKit.Updates.UpdateOffer
+CloudyWing.DesktopKit.Updates.UpdateOffer.<Clone>$() -> CloudyWing.DesktopKit.Updates.UpdateOffer!
+CloudyWing.DesktopKit.Updates.UpdateOffer.Equals(CloudyWing.DesktopKit.Updates.UpdateOffer? other) -> bool
 CloudyWing.DesktopKit.Updates.UpdateOffer.ReleaseNotes.get -> string?
 CloudyWing.DesktopKit.Updates.UpdateOffer.ReleaseNotes.init -> void
+CloudyWing.DesktopKit.Updates.UpdateOffer.UpdateOffer() -> void
 CloudyWing.DesktopKit.Updates.UpdateOffer.Version.get -> string!
 CloudyWing.DesktopKit.Updates.UpdateOffer.Version.init -> void
 CloudyWing.DesktopKit.Updates.UpdatePhase
@@ -127,22 +143,29 @@ CloudyWing.DesktopKit.Updates.UpdateSourceKind
 CloudyWing.DesktopKit.Updates.UpdateSourceKind.CustomFeed = 1 -> CloudyWing.DesktopKit.Updates.UpdateSourceKind
 CloudyWing.DesktopKit.Updates.UpdateSourceKind.GitHub = 0 -> CloudyWing.DesktopKit.Updates.UpdateSourceKind
 CloudyWing.DesktopKit.Updates.UpdateSourceResolution
+CloudyWing.DesktopKit.Updates.UpdateSourceResolution.<Clone>$() -> CloudyWing.DesktopKit.Updates.UpdateSourceResolution!
+CloudyWing.DesktopKit.Updates.UpdateSourceResolution.Equals(CloudyWing.DesktopKit.Updates.UpdateSourceResolution? other) -> bool
 CloudyWing.DesktopKit.Updates.UpdateSourceResolution.FailureReason.get -> string?
 CloudyWing.DesktopKit.Updates.UpdateSourceResolution.IsValid.get -> bool
 CloudyWing.DesktopKit.Updates.UpdateSourceResolution.Selection.get -> CloudyWing.DesktopKit.Updates.UpdateSourceSelection?
 CloudyWing.DesktopKit.Updates.UpdateSourceResolver
 CloudyWing.DesktopKit.Updates.UpdateSourceSelection
+CloudyWing.DesktopKit.Updates.UpdateSourceSelection.<Clone>$() -> CloudyWing.DesktopKit.Updates.UpdateSourceSelection!
+CloudyWing.DesktopKit.Updates.UpdateSourceSelection.Equals(CloudyWing.DesktopKit.Updates.UpdateSourceSelection? other) -> bool
 CloudyWing.DesktopKit.Updates.UpdateSourceSelection.Kind.get -> CloudyWing.DesktopKit.Updates.UpdateSourceKind
 CloudyWing.DesktopKit.Updates.UpdateSourceSelection.Kind.init -> void
 CloudyWing.DesktopKit.Updates.UpdateSourceSelection.Location.get -> System.Uri!
 CloudyWing.DesktopKit.Updates.UpdateSourceSelection.Location.init -> void
+CloudyWing.DesktopKit.Updates.UpdateSourceSelection.UpdateSourceSelection() -> void
 CloudyWing.DesktopKit.Updates.UpdateState
+CloudyWing.DesktopKit.Updates.UpdateState.<Clone>$() -> CloudyWing.DesktopKit.Updates.UpdateState!
 CloudyWing.DesktopKit.Updates.UpdateState.AvailableVersion.get -> string?
 CloudyWing.DesktopKit.Updates.UpdateState.AvailableVersion.init -> void
 CloudyWing.DesktopKit.Updates.UpdateState.CurrentVersion.get -> string!
 CloudyWing.DesktopKit.Updates.UpdateState.CurrentVersion.init -> void
 CloudyWing.DesktopKit.Updates.UpdateState.DownloadPercent.get -> int
 CloudyWing.DesktopKit.Updates.UpdateState.DownloadPercent.init -> void
+CloudyWing.DesktopKit.Updates.UpdateState.Equals(CloudyWing.DesktopKit.Updates.UpdateState? other) -> bool
 CloudyWing.DesktopKit.Updates.UpdateState.FailureKind.get -> CloudyWing.DesktopKit.Updates.UpdateFailureKind
 CloudyWing.DesktopKit.Updates.UpdateState.FailureKind.init -> void
 CloudyWing.DesktopKit.Updates.UpdateState.FailureReason.get -> string?
@@ -151,13 +174,54 @@ CloudyWing.DesktopKit.Updates.UpdateState.Phase.get -> CloudyWing.DesktopKit.Upd
 CloudyWing.DesktopKit.Updates.UpdateState.Phase.init -> void
 CloudyWing.DesktopKit.Updates.UpdateState.ReleaseNotes.get -> string?
 CloudyWing.DesktopKit.Updates.UpdateState.ReleaseNotes.init -> void
+CloudyWing.DesktopKit.Updates.UpdateState.UpdateState() -> void
 const CloudyWing.DesktopKit.Updates.FileUpdatePreferenceStore.DefaultRelativePath = "updates.json" -> string!
+override CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.GetHashCode() -> int
+override CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.ToString() -> string!
+override CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.ToString() -> string!
+override CloudyWing.DesktopKit.Updates.UpdateApplyResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Updates.UpdateApplyResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.Updates.UpdateApplyResult.ToString() -> string!
+override CloudyWing.DesktopKit.Updates.UpdateHookResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Updates.UpdateHookResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.Updates.UpdateHookResult.ToString() -> string!
+override CloudyWing.DesktopKit.Updates.UpdateOffer.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Updates.UpdateOffer.GetHashCode() -> int
+override CloudyWing.DesktopKit.Updates.UpdateOffer.ToString() -> string!
+override CloudyWing.DesktopKit.Updates.UpdateSourceResolution.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Updates.UpdateSourceResolution.GetHashCode() -> int
+override CloudyWing.DesktopKit.Updates.UpdateSourceResolution.ToString() -> string!
+override CloudyWing.DesktopKit.Updates.UpdateSourceSelection.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Updates.UpdateSourceSelection.GetHashCode() -> int
+override CloudyWing.DesktopKit.Updates.UpdateSourceSelection.ToString() -> string!
+override CloudyWing.DesktopKit.Updates.UpdateState.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Updates.UpdateState.GetHashCode() -> int
+override CloudyWing.DesktopKit.Updates.UpdateState.ToString() -> string!
+static CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.operator !=(CloudyWing.DesktopKit.Updates.UpdateApplyAvailability? left, CloudyWing.DesktopKit.Updates.UpdateApplyAvailability? right) -> bool
+static CloudyWing.DesktopKit.Updates.UpdateApplyAvailability.operator ==(CloudyWing.DesktopKit.Updates.UpdateApplyAvailability? left, CloudyWing.DesktopKit.Updates.UpdateApplyAvailability? right) -> bool
 static CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.Denied(string! reason) -> CloudyWing.DesktopKit.Updates.UpdateApplyGateResult!
 static CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.Granted(System.IAsyncDisposable? lease = null) -> CloudyWing.DesktopKit.Updates.UpdateApplyGateResult!
+static CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.operator !=(CloudyWing.DesktopKit.Updates.UpdateApplyGateResult? left, CloudyWing.DesktopKit.Updates.UpdateApplyGateResult? right) -> bool
+static CloudyWing.DesktopKit.Updates.UpdateApplyGateResult.operator ==(CloudyWing.DesktopKit.Updates.UpdateApplyGateResult? left, CloudyWing.DesktopKit.Updates.UpdateApplyGateResult? right) -> bool
 static CloudyWing.DesktopKit.Updates.UpdateApplyGateServiceCollectionExtensions.AddDesktopKitBusyUpdateApplyGate(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<CloudyWing.DesktopKit.Updates.BusyCoordinatorUpdateApplyGateOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static CloudyWing.DesktopKit.Updates.UpdateApplyResult.operator !=(CloudyWing.DesktopKit.Updates.UpdateApplyResult? left, CloudyWing.DesktopKit.Updates.UpdateApplyResult? right) -> bool
+static CloudyWing.DesktopKit.Updates.UpdateApplyResult.operator ==(CloudyWing.DesktopKit.Updates.UpdateApplyResult? left, CloudyWing.DesktopKit.Updates.UpdateApplyResult? right) -> bool
 static CloudyWing.DesktopKit.Updates.UpdateHookResult.Failure(string! reason) -> CloudyWing.DesktopKit.Updates.UpdateHookResult!
 static CloudyWing.DesktopKit.Updates.UpdateHookResult.Success.get -> CloudyWing.DesktopKit.Updates.UpdateHookResult!
+static CloudyWing.DesktopKit.Updates.UpdateHookResult.operator !=(CloudyWing.DesktopKit.Updates.UpdateHookResult? left, CloudyWing.DesktopKit.Updates.UpdateHookResult? right) -> bool
+static CloudyWing.DesktopKit.Updates.UpdateHookResult.operator ==(CloudyWing.DesktopKit.Updates.UpdateHookResult? left, CloudyWing.DesktopKit.Updates.UpdateHookResult? right) -> bool
+static CloudyWing.DesktopKit.Updates.UpdateOffer.operator !=(CloudyWing.DesktopKit.Updates.UpdateOffer? left, CloudyWing.DesktopKit.Updates.UpdateOffer? right) -> bool
+static CloudyWing.DesktopKit.Updates.UpdateOffer.operator ==(CloudyWing.DesktopKit.Updates.UpdateOffer? left, CloudyWing.DesktopKit.Updates.UpdateOffer? right) -> bool
 static CloudyWing.DesktopKit.Updates.UpdateServiceCollectionExtensions.AddDesktopKitUpdates(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! gitHubRepositoryUrl, System.Action<CloudyWing.DesktopKit.Updates.DesktopKitUpdateOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static CloudyWing.DesktopKit.Updates.UpdateSourceResolution.Failure(string! reason) -> CloudyWing.DesktopKit.Updates.UpdateSourceResolution!
 static CloudyWing.DesktopKit.Updates.UpdateSourceResolution.Success(CloudyWing.DesktopKit.Updates.UpdateSourceSelection! selection) -> CloudyWing.DesktopKit.Updates.UpdateSourceResolution!
+static CloudyWing.DesktopKit.Updates.UpdateSourceResolution.operator !=(CloudyWing.DesktopKit.Updates.UpdateSourceResolution? left, CloudyWing.DesktopKit.Updates.UpdateSourceResolution? right) -> bool
+static CloudyWing.DesktopKit.Updates.UpdateSourceResolution.operator ==(CloudyWing.DesktopKit.Updates.UpdateSourceResolution? left, CloudyWing.DesktopKit.Updates.UpdateSourceResolution? right) -> bool
 static CloudyWing.DesktopKit.Updates.UpdateSourceResolver.Resolve(string! gitHubRepositoryUrl, string? customFeedUrl) -> CloudyWing.DesktopKit.Updates.UpdateSourceResolution!
+static CloudyWing.DesktopKit.Updates.UpdateSourceSelection.operator !=(CloudyWing.DesktopKit.Updates.UpdateSourceSelection? left, CloudyWing.DesktopKit.Updates.UpdateSourceSelection? right) -> bool
+static CloudyWing.DesktopKit.Updates.UpdateSourceSelection.operator ==(CloudyWing.DesktopKit.Updates.UpdateSourceSelection? left, CloudyWing.DesktopKit.Updates.UpdateSourceSelection? right) -> bool
+static CloudyWing.DesktopKit.Updates.UpdateState.operator !=(CloudyWing.DesktopKit.Updates.UpdateState? left, CloudyWing.DesktopKit.Updates.UpdateState? right) -> bool
+static CloudyWing.DesktopKit.Updates.UpdateState.operator ==(CloudyWing.DesktopKit.Updates.UpdateState? left, CloudyWing.DesktopKit.Updates.UpdateState? right) -> bool

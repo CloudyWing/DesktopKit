@@ -1,7 +1,1 @@
 #nullable enable
-CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.AvailableLabelFormat.get -> string?
-CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.AvailableLabelFormat.set -> void
-CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.ShowWhenAvailable.get -> bool
-CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.ShowWhenAvailable.set -> void
-CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ShowDownloadMode.get -> bool
-CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ShowDownloadMode.set -> void

@@ -1,3 +1,1 @@
 #nullable enable
-CloudyWing.DesktopKit.Hosting.DesktopAppOptions.StartUpdateServiceOnStartup.get -> bool
-CloudyWing.DesktopKit.Hosting.DesktopAppOptions.StartUpdateServiceOnStartup.set -> void

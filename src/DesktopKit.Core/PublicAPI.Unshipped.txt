@@ -1,6 +1,1 @@
 #nullable enable
-CloudyWing.DesktopKit.Core.FileLoggerOptions.ExceptionFormatter.get -> System.Func<System.Exception!, string?>?
-CloudyWing.DesktopKit.Core.FileLoggerOptions.ExceptionFormatter.set -> void
-CloudyWing.DesktopKit.Core.BusyCoordinator.AcceptingChanged -> System.EventHandler?
-CloudyWing.DesktopKit.Core.IAcceptingMonitor
-CloudyWing.DesktopKit.Core.IAcceptingMonitor.AcceptingChanged -> System.EventHandler?

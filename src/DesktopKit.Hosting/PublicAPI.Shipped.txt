@@ -56,6 +56,8 @@ CloudyWing.DesktopKit.Hosting.DesktopAppOptions.RenderFailureRecovery.get -> Clo
 CloudyWing.DesktopKit.Hosting.DesktopAppOptions.RootComponentType.get -> System.Type!
 CloudyWing.DesktopKit.Hosting.DesktopAppOptions.RootComponentType.init -> void
 CloudyWing.DesktopKit.Hosting.DesktopAppOptions.SingleInstance.get -> CloudyWing.DesktopKit.Hosting.SingleInstanceStepOptions!
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.StartUpdateServiceOnStartup.get -> bool
+CloudyWing.DesktopKit.Hosting.DesktopAppOptions.StartUpdateServiceOnStartup.set -> void
 CloudyWing.DesktopKit.Hosting.DesktopAppOptions.StartupGuard.get -> CloudyWing.DesktopKit.Hosting.StartupGuardStepOptions!
 CloudyWing.DesktopKit.Hosting.DesktopAppOptions.StorageAppName.get -> string?
 CloudyWing.DesktopKit.Hosting.DesktopAppOptions.StorageAppName.set -> void

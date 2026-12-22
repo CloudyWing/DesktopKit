@@ -299,6 +299,10 @@ CloudyWing.DesktopKit.Wpf.WindowCloseOptions.BusyCoordinator.get -> CloudyWing.D
 CloudyWing.DesktopKit.Wpf.WindowCloseOptions.BusyCoordinator.set -> void
 CloudyWing.DesktopKit.Wpf.WindowCloseOptions.CancelActiveOperationsOnClose.get -> bool
 CloudyWing.DesktopKit.Wpf.WindowCloseOptions.CancelActiveOperationsOnClose.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.NoticeTitle.get -> string?
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.NoticeTitle.set -> void
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.SessionEndingShutdownTimeout.get -> System.TimeSpan?
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.SessionEndingShutdownTimeout.set -> void
 CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
 CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownAsync.set -> void
 CloudyWing.DesktopKit.Wpf.WindowCloseOptions.ShutdownFailedMessage.get -> string?

@@ -2,11 +2,15 @@
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.AriaLabelFormat.get -> string?
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.AriaLabelFormat.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.AvailableLabelFormat.get -> string?
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.AvailableLabelFormat.set -> void
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.Dispose() -> void
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.Href.get -> string!
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.Href.set -> void
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.LabelFormat.get -> string?
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.LabelFormat.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.ShowWhenAvailable.get -> bool
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.ShowWhenAvailable.set -> void
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateReadyIndicator.UpdateReadyIndicator() -> void
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ApplyButtonText.get -> string?
@@ -56,6 +60,8 @@ CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ReleaseNotesTitle.ge
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ReleaseNotesTitle.set -> void
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.RestartingText.get -> string?
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.RestartingText.set -> void
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ShowDownloadMode.get -> bool
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ShowDownloadMode.set -> void
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.StatusTextSelector.get -> System.Func<CloudyWing.DesktopKit.Updates.UpdateState!, string?>?
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.StatusTextSelector.set -> void
 CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.Title.get -> string?

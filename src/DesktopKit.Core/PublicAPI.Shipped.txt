@@ -7,15 +7,21 @@ CloudyWing.DesktopKit.Core.AtomicFileStore.Read(string! relativePath) -> CloudyW
 CloudyWing.DesktopKit.Core.AtomicFileStore.ReadAsync(string! relativePath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.FileReadResult!>!
 CloudyWing.DesktopKit.Core.AtomicFileStore.WriteAsync(string! relativePath, byte[]! content, CloudyWing.DesktopKit.Core.AtomicWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.AtomicWriteResult!>!
 CloudyWing.DesktopKit.Core.AtomicWriteOptions
+CloudyWing.DesktopKit.Core.AtomicWriteOptions.<Clone>$() -> CloudyWing.DesktopKit.Core.AtomicWriteOptions!
+CloudyWing.DesktopKit.Core.AtomicWriteOptions.AtomicWriteOptions() -> void
 CloudyWing.DesktopKit.Core.AtomicWriteOptions.BackupRelativePath.get -> string?
 CloudyWing.DesktopKit.Core.AtomicWriteOptions.BackupRelativePath.init -> void
 CloudyWing.DesktopKit.Core.AtomicWriteOptions.CreateOnly.get -> bool
 CloudyWing.DesktopKit.Core.AtomicWriteOptions.CreateOnly.init -> void
+CloudyWing.DesktopKit.Core.AtomicWriteOptions.Equals(CloudyWing.DesktopKit.Core.AtomicWriteOptions? other) -> bool
 CloudyWing.DesktopKit.Core.AtomicWriteOptions.ExpectedSha256.get -> string?
 CloudyWing.DesktopKit.Core.AtomicWriteOptions.ExpectedSha256.init -> void
 CloudyWing.DesktopKit.Core.AtomicWriteOptions.Validate.get -> System.Func<byte[]!, bool>?
 CloudyWing.DesktopKit.Core.AtomicWriteOptions.Validate.init -> void
 CloudyWing.DesktopKit.Core.AtomicWriteResult
+CloudyWing.DesktopKit.Core.AtomicWriteResult.<Clone>$() -> CloudyWing.DesktopKit.Core.AtomicWriteResult!
+CloudyWing.DesktopKit.Core.AtomicWriteResult.AtomicWriteResult() -> void
+CloudyWing.DesktopKit.Core.AtomicWriteResult.Equals(CloudyWing.DesktopKit.Core.AtomicWriteResult? other) -> bool
 CloudyWing.DesktopKit.Core.AtomicWriteResult.Sha256.get -> string?
 CloudyWing.DesktopKit.Core.AtomicWriteResult.Sha256.init -> void
 CloudyWing.DesktopKit.Core.AtomicWriteResult.Status.get -> CloudyWing.DesktopKit.Core.AtomicWriteStatus
@@ -25,6 +31,7 @@ CloudyWing.DesktopKit.Core.AtomicWriteStatus.Conflict = 1 -> CloudyWing.DesktopK
 CloudyWing.DesktopKit.Core.AtomicWriteStatus.Saved = 0 -> CloudyWing.DesktopKit.Core.AtomicWriteStatus
 CloudyWing.DesktopKit.Core.AtomicWriteStatus.ValidationFailed = 2 -> CloudyWing.DesktopKit.Core.AtomicWriteStatus
 CloudyWing.DesktopKit.Core.BusyCoordinator
+CloudyWing.DesktopKit.Core.BusyCoordinator.AcceptingChanged -> System.EventHandler?
 CloudyWing.DesktopKit.Core.BusyCoordinator.AcquireExclusiveAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IAsyncDisposable!>
 CloudyWing.DesktopKit.Core.BusyCoordinator.ActiveOperationCount.get -> int
 CloudyWing.DesktopKit.Core.BusyCoordinator.ActivityChanged -> System.EventHandler?
@@ -42,9 +49,15 @@ CloudyWing.DesktopKit.Core.BusyCoordinator.StopAccepting(CloudyWing.DesktopKit.C
 CloudyWing.DesktopKit.Core.BusyCoordinator.TryCancel(System.Guid operationId) -> bool
 CloudyWing.DesktopKit.Core.BusyCoordinator.WaitForIdleAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 CloudyWing.DesktopKit.Core.BusyOperationOptions
+CloudyWing.DesktopKit.Core.BusyOperationOptions.<Clone>$() -> CloudyWing.DesktopKit.Core.BusyOperationOptions!
+CloudyWing.DesktopKit.Core.BusyOperationOptions.BusyOperationOptions() -> void
+CloudyWing.DesktopKit.Core.BusyOperationOptions.Equals(CloudyWing.DesktopKit.Core.BusyOperationOptions? other) -> bool
 CloudyWing.DesktopKit.Core.BusyOperationOptions.Key.get -> string?
 CloudyWing.DesktopKit.Core.BusyOperationOptions.Key.init -> void
 CloudyWing.DesktopKit.Core.ConfigReadResult<T>
+CloudyWing.DesktopKit.Core.ConfigReadResult<T>.<Clone>$() -> CloudyWing.DesktopKit.Core.ConfigReadResult<T>!
+CloudyWing.DesktopKit.Core.ConfigReadResult<T>.ConfigReadResult() -> void
+CloudyWing.DesktopKit.Core.ConfigReadResult<T>.Equals(CloudyWing.DesktopKit.Core.ConfigReadResult<T>? other) -> bool
 CloudyWing.DesktopKit.Core.ConfigReadResult<T>.Error.get -> System.Exception?
 CloudyWing.DesktopKit.Core.ConfigReadResult<T>.Error.init -> void
 CloudyWing.DesktopKit.Core.ConfigReadResult<T>.Sha256.get -> string?
@@ -58,10 +71,13 @@ CloudyWing.DesktopKit.Core.ConfigReadStatus.Corrupt = 2 -> CloudyWing.DesktopKit
 CloudyWing.DesktopKit.Core.ConfigReadStatus.Loaded = 0 -> CloudyWing.DesktopKit.Core.ConfigReadStatus
 CloudyWing.DesktopKit.Core.ConfigReadStatus.NotFound = 1 -> CloudyWing.DesktopKit.Core.ConfigReadStatus
 CloudyWing.DesktopKit.Core.ConfirmOptions
+CloudyWing.DesktopKit.Core.ConfirmOptions.<Clone>$() -> CloudyWing.DesktopKit.Core.ConfirmOptions!
 CloudyWing.DesktopKit.Core.ConfirmOptions.CancelText.get -> string?
 CloudyWing.DesktopKit.Core.ConfirmOptions.CancelText.init -> void
+CloudyWing.DesktopKit.Core.ConfirmOptions.ConfirmOptions() -> void
 CloudyWing.DesktopKit.Core.ConfirmOptions.ConfirmText.get -> string?
 CloudyWing.DesktopKit.Core.ConfirmOptions.ConfirmText.init -> void
+CloudyWing.DesktopKit.Core.ConfirmOptions.Equals(CloudyWing.DesktopKit.Core.ConfirmOptions? other) -> bool
 CloudyWing.DesktopKit.Core.CoreServiceCollectionExtensions
 CloudyWing.DesktopKit.Core.DesktopKitEnvironmentVariables
 CloudyWing.DesktopKit.Core.DesktopKitLocalization
@@ -72,6 +88,9 @@ CloudyWing.DesktopKit.Core.DesktopKitStringLocalizer<TResource>.this[string! nam
 CloudyWing.DesktopKit.Core.DesktopKitStringLocalizer<TResource>.this[string! name].get -> Microsoft.Extensions.Localization.LocalizedString!
 CloudyWing.DesktopKit.Core.DiagnosticInfo
 CloudyWing.DesktopKit.Core.DiagnosticItem
+CloudyWing.DesktopKit.Core.DiagnosticItem.<Clone>$() -> CloudyWing.DesktopKit.Core.DiagnosticItem!
+CloudyWing.DesktopKit.Core.DiagnosticItem.DiagnosticItem() -> void
+CloudyWing.DesktopKit.Core.DiagnosticItem.Equals(CloudyWing.DesktopKit.Core.DiagnosticItem? other) -> bool
 CloudyWing.DesktopKit.Core.DiagnosticItem.Label.get -> string!
 CloudyWing.DesktopKit.Core.DiagnosticItem.Label.init -> void
 CloudyWing.DesktopKit.Core.DiagnosticItem.Value.get -> string!
@@ -85,6 +104,8 @@ CloudyWing.DesktopKit.Core.FileLoggerBuilderExtensions
 CloudyWing.DesktopKit.Core.FileLoggerOptions
 CloudyWing.DesktopKit.Core.FileLoggerOptions.Encoding.get -> System.Text.Encoding!
 CloudyWing.DesktopKit.Core.FileLoggerOptions.Encoding.set -> void
+CloudyWing.DesktopKit.Core.FileLoggerOptions.ExceptionFormatter.get -> System.Func<System.Exception!, string?>?
+CloudyWing.DesktopKit.Core.FileLoggerOptions.ExceptionFormatter.set -> void
 CloudyWing.DesktopKit.Core.FileLoggerOptions.FileLoggerOptions() -> void
 CloudyWing.DesktopKit.Core.FileLoggerOptions.FilePath.get -> string!
 CloudyWing.DesktopKit.Core.FileLoggerOptions.FilePath.set -> void
@@ -99,14 +120,19 @@ CloudyWing.DesktopKit.Core.FileLoggerProvider.CreateLogger(string! categoryName)
 CloudyWing.DesktopKit.Core.FileLoggerProvider.Dispose() -> void
 CloudyWing.DesktopKit.Core.FileLoggerProvider.FileLoggerProvider(CloudyWing.DesktopKit.Core.FileLoggerOptions! options) -> void
 CloudyWing.DesktopKit.Core.FileOperation
+CloudyWing.DesktopKit.Core.FileOperation.<Clone>$() -> CloudyWing.DesktopKit.Core.FileOperation!
 CloudyWing.DesktopKit.Core.FileOperation.DestinationPath.get -> string?
+CloudyWing.DesktopKit.Core.FileOperation.Equals(CloudyWing.DesktopKit.Core.FileOperation? other) -> bool
 CloudyWing.DesktopKit.Core.FileOperation.Kind.get -> CloudyWing.DesktopKit.Core.FileOperationKind
 CloudyWing.DesktopKit.Core.FileOperation.SourcePath.get -> string!
 CloudyWing.DesktopKit.Core.FileOperationEntry
+CloudyWing.DesktopKit.Core.FileOperationEntry.<Clone>$() -> CloudyWing.DesktopKit.Core.FileOperationEntry!
 CloudyWing.DesktopKit.Core.FileOperationEntry.DestinationPath.get -> string?
 CloudyWing.DesktopKit.Core.FileOperationEntry.DestinationPath.init -> void
+CloudyWing.DesktopKit.Core.FileOperationEntry.Equals(CloudyWing.DesktopKit.Core.FileOperationEntry? other) -> bool
 CloudyWing.DesktopKit.Core.FileOperationEntry.FailureReason.get -> CloudyWing.DesktopKit.Core.FileOperationFailureReason
 CloudyWing.DesktopKit.Core.FileOperationEntry.FailureReason.init -> void
+CloudyWing.DesktopKit.Core.FileOperationEntry.FileOperationEntry() -> void
 CloudyWing.DesktopKit.Core.FileOperationEntry.Id.get -> System.Guid
 CloudyWing.DesktopKit.Core.FileOperationEntry.Id.init -> void
 CloudyWing.DesktopKit.Core.FileOperationEntry.Kind.get -> CloudyWing.DesktopKit.Core.FileOperationKind
@@ -132,13 +158,16 @@ CloudyWing.DesktopKit.Core.FileOperationFailureReason.RecycleBinUnavailable = 5 
 CloudyWing.DesktopKit.Core.FileOperationFailureReason.SourceMissing = 1 -> CloudyWing.DesktopKit.Core.FileOperationFailureReason
 CloudyWing.DesktopKit.Core.FileOperationFailureReason.UserCancelled = 7 -> CloudyWing.DesktopKit.Core.FileOperationFailureReason
 CloudyWing.DesktopKit.Core.FileOperationGroup
+CloudyWing.DesktopKit.Core.FileOperationGroup.<Clone>$() -> CloudyWing.DesktopKit.Core.FileOperationGroup!
 CloudyWing.DesktopKit.Core.FileOperationGroup.CreatedAt.get -> System.DateTimeOffset
 CloudyWing.DesktopKit.Core.FileOperationGroup.CreatedAt.init -> void
 CloudyWing.DesktopKit.Core.FileOperationGroup.DisplayName.get -> string!
 CloudyWing.DesktopKit.Core.FileOperationGroup.DisplayName.init -> void
 CloudyWing.DesktopKit.Core.FileOperationGroup.Entries.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.FileOperationEntry!>!
 CloudyWing.DesktopKit.Core.FileOperationGroup.Entries.init -> void
+CloudyWing.DesktopKit.Core.FileOperationGroup.Equals(CloudyWing.DesktopKit.Core.FileOperationGroup? other) -> bool
 CloudyWing.DesktopKit.Core.FileOperationGroup.FailedCount.get -> int
+CloudyWing.DesktopKit.Core.FileOperationGroup.FileOperationGroup() -> void
 CloudyWing.DesktopKit.Core.FileOperationGroup.Id.get -> System.Guid
 CloudyWing.DesktopKit.Core.FileOperationGroup.Id.init -> void
 CloudyWing.DesktopKit.Core.FileOperationGroup.SucceededCount.get -> int
@@ -171,7 +200,9 @@ CloudyWing.DesktopKit.Core.FileOperationService.HistoryChanged -> System.EventHa
 CloudyWing.DesktopKit.Core.FileOperationService.UndoEntryAsync(System.Guid groupId, System.Guid entryId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.FileUndoResult!>!
 CloudyWing.DesktopKit.Core.FileOperationService.UndoGroupAsync(System.Guid groupId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.FileUndoResult!>!
 CloudyWing.DesktopKit.Core.FilePickerOptions
+CloudyWing.DesktopKit.Core.FilePickerOptions.<Clone>$() -> CloudyWing.DesktopKit.Core.FilePickerOptions!
 CloudyWing.DesktopKit.Core.FilePickerOptions.Equals(CloudyWing.DesktopKit.Core.FilePickerOptions? other) -> bool
+CloudyWing.DesktopKit.Core.FilePickerOptions.FilePickerOptions() -> void
 CloudyWing.DesktopKit.Core.FilePickerOptions.Filters.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.FileTypeFilter!>!
 CloudyWing.DesktopKit.Core.FilePickerOptions.Filters.init -> void
 CloudyWing.DesktopKit.Core.FilePickerOptions.InitialDirectory.get -> string?
@@ -179,27 +210,38 @@ CloudyWing.DesktopKit.Core.FilePickerOptions.InitialDirectory.init -> void
 CloudyWing.DesktopKit.Core.FilePickerOptions.Title.get -> string?
 CloudyWing.DesktopKit.Core.FilePickerOptions.Title.init -> void
 CloudyWing.DesktopKit.Core.FileReadResult
+CloudyWing.DesktopKit.Core.FileReadResult.<Clone>$() -> CloudyWing.DesktopKit.Core.FileReadResult!
 CloudyWing.DesktopKit.Core.FileReadResult.Content.get -> byte[]!
 CloudyWing.DesktopKit.Core.FileReadResult.Content.init -> void
+CloudyWing.DesktopKit.Core.FileReadResult.Equals(CloudyWing.DesktopKit.Core.FileReadResult? other) -> bool
 CloudyWing.DesktopKit.Core.FileReadResult.Exists.get -> bool
 CloudyWing.DesktopKit.Core.FileReadResult.Exists.init -> void
+CloudyWing.DesktopKit.Core.FileReadResult.FileReadResult() -> void
 CloudyWing.DesktopKit.Core.FileReadResult.Parse<T>(System.Func<byte[]!, T>! deserialize) -> CloudyWing.DesktopKit.Core.ConfigReadResult<T>!
 CloudyWing.DesktopKit.Core.FileReadResult.Sha256.get -> string?
 CloudyWing.DesktopKit.Core.FileReadResult.Sha256.init -> void
 CloudyWing.DesktopKit.Core.FileTypeFilter
+CloudyWing.DesktopKit.Core.FileTypeFilter.<Clone>$() -> CloudyWing.DesktopKit.Core.FileTypeFilter!
 CloudyWing.DesktopKit.Core.FileTypeFilter.Description.get -> string!
 CloudyWing.DesktopKit.Core.FileTypeFilter.Description.init -> void
 CloudyWing.DesktopKit.Core.FileTypeFilter.Equals(CloudyWing.DesktopKit.Core.FileTypeFilter? other) -> bool
 CloudyWing.DesktopKit.Core.FileTypeFilter.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 CloudyWing.DesktopKit.Core.FileTypeFilter.Extensions.init -> void
+CloudyWing.DesktopKit.Core.FileTypeFilter.FileTypeFilter() -> void
 CloudyWing.DesktopKit.Core.FileUndoResult
+CloudyWing.DesktopKit.Core.FileUndoResult.<Clone>$() -> CloudyWing.DesktopKit.Core.FileUndoResult!
+CloudyWing.DesktopKit.Core.FileUndoResult.Equals(CloudyWing.DesktopKit.Core.FileUndoResult? other) -> bool
+CloudyWing.DesktopKit.Core.FileUndoResult.FileUndoResult() -> void
 CloudyWing.DesktopKit.Core.FileUndoResult.RestoredCount.get -> int
 CloudyWing.DesktopKit.Core.FileUndoResult.RestoredCount.init -> void
 CloudyWing.DesktopKit.Core.FileUndoResult.Skipped.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.FileUndoSkip!>!
 CloudyWing.DesktopKit.Core.FileUndoResult.Skipped.init -> void
 CloudyWing.DesktopKit.Core.FileUndoSkip
+CloudyWing.DesktopKit.Core.FileUndoSkip.<Clone>$() -> CloudyWing.DesktopKit.Core.FileUndoSkip!
 CloudyWing.DesktopKit.Core.FileUndoSkip.EntryId.get -> System.Guid
 CloudyWing.DesktopKit.Core.FileUndoSkip.EntryId.init -> void
+CloudyWing.DesktopKit.Core.FileUndoSkip.Equals(CloudyWing.DesktopKit.Core.FileUndoSkip? other) -> bool
+CloudyWing.DesktopKit.Core.FileUndoSkip.FileUndoSkip() -> void
 CloudyWing.DesktopKit.Core.FileUndoSkip.Path.get -> string!
 CloudyWing.DesktopKit.Core.FileUndoSkip.Path.init -> void
 CloudyWing.DesktopKit.Core.FileUndoSkip.Reason.get -> CloudyWing.DesktopKit.Core.FileUndoSkipReason
@@ -214,10 +256,15 @@ CloudyWing.DesktopKit.Core.FileUndoSkipReason.OriginalPathOccupied = 0 -> Cloudy
 CloudyWing.DesktopKit.Core.FileUndoSkipReason.TargetChanged = 1 -> CloudyWing.DesktopKit.Core.FileUndoSkipReason
 CloudyWing.DesktopKit.Core.FileUndoSkipReason.TargetMissing = 2 -> CloudyWing.DesktopKit.Core.FileUndoSkipReason
 CloudyWing.DesktopKit.Core.FolderPickerOptions
+CloudyWing.DesktopKit.Core.FolderPickerOptions.<Clone>$() -> CloudyWing.DesktopKit.Core.FolderPickerOptions!
+CloudyWing.DesktopKit.Core.FolderPickerOptions.Equals(CloudyWing.DesktopKit.Core.FolderPickerOptions? other) -> bool
+CloudyWing.DesktopKit.Core.FolderPickerOptions.FolderPickerOptions() -> void
 CloudyWing.DesktopKit.Core.FolderPickerOptions.InitialDirectory.get -> string?
 CloudyWing.DesktopKit.Core.FolderPickerOptions.InitialDirectory.init -> void
 CloudyWing.DesktopKit.Core.FolderPickerOptions.Title.get -> string?
 CloudyWing.DesktopKit.Core.FolderPickerOptions.Title.init -> void
+CloudyWing.DesktopKit.Core.IAcceptingMonitor
+CloudyWing.DesktopKit.Core.IAcceptingMonitor.AcceptingChanged -> System.EventHandler?
 CloudyWing.DesktopKit.Core.IBusyCoordinator
 CloudyWing.DesktopKit.Core.IBusyCoordinator.AcquireExclusiveAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IAsyncDisposable!>
 CloudyWing.DesktopKit.Core.IBusyCoordinator.ActiveOperationCount.get -> int
@@ -296,6 +343,7 @@ CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.Error.get -> System.Excepti
 CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.Error.init -> void
 CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.FileVersion.get -> int?
 CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.FileVersion.init -> void
+CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.JsonSettingsLoadResult() -> void
 CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.Sha256.get -> string?
 CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.Sha256.init -> void
 CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.Status.get -> CloudyWing.DesktopKit.Core.JsonSettingsLoadStatus
@@ -316,6 +364,7 @@ CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.Attempts.get -> int
 CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.Attempts.init -> void
 CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.Error.get -> System.Exception?
 CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.Error.init -> void
+CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.JsonSettingsSaveResult() -> void
 CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.Sha256.get -> string?
 CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.Sha256.init -> void
 CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.Status.get -> CloudyWing.DesktopKit.Core.JsonSettingsSaveStatus
@@ -356,6 +405,9 @@ CloudyWing.DesktopKit.Core.JsonSettingsVersioning.MissingVersionAs.set -> void
 CloudyWing.DesktopKit.Core.JsonSettingsVersioning.VersionPath.get -> System.Collections.Generic.IReadOnlyList<string!>!
 CloudyWing.DesktopKit.Core.JsonSettingsVersioning.VersionPath.set -> void
 CloudyWing.DesktopKit.Core.MessageOptions
+CloudyWing.DesktopKit.Core.MessageOptions.<Clone>$() -> CloudyWing.DesktopKit.Core.MessageOptions!
+CloudyWing.DesktopKit.Core.MessageOptions.Equals(CloudyWing.DesktopKit.Core.MessageOptions? other) -> bool
+CloudyWing.DesktopKit.Core.MessageOptions.MessageOptions() -> void
 CloudyWing.DesktopKit.Core.MessageOptions.OkText.get -> string?
 CloudyWing.DesktopKit.Core.MessageOptions.OkText.init -> void
 CloudyWing.DesktopKit.Core.NoPackageIdentity
@@ -364,8 +416,11 @@ CloudyWing.DesktopKit.Core.NoPackageIdentity.LocalApplicationDataPath.get -> str
 CloudyWing.DesktopKit.Core.NoPackageIdentity.PackageFamilyName.get -> string?
 CloudyWing.DesktopKit.Core.NoPackageIdentity.PackageFullName.get -> string?
 CloudyWing.DesktopKit.Core.OperationActivity
+CloudyWing.DesktopKit.Core.OperationActivity.<Clone>$() -> CloudyWing.DesktopKit.Core.OperationActivity!
 CloudyWing.DesktopKit.Core.OperationActivity.ActiveOperationCount.get -> int
 CloudyWing.DesktopKit.Core.OperationActivity.ActiveOperationCount.init -> void
+CloudyWing.DesktopKit.Core.OperationActivity.Equals(CloudyWing.DesktopKit.Core.OperationActivity? other) -> bool
+CloudyWing.DesktopKit.Core.OperationActivity.OperationActivity() -> void
 CloudyWing.DesktopKit.Core.OperationActivity.TrackedOperations.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.TrackedOperationSnapshot!>!
 CloudyWing.DesktopKit.Core.OperationActivity.TrackedOperations.init -> void
 CloudyWing.DesktopKit.Core.OperationKeyActivityEventArgs
@@ -373,6 +428,9 @@ CloudyWing.DesktopKit.Core.OperationKeyActivityEventArgs.IsActive.get -> bool
 CloudyWing.DesktopKit.Core.OperationKeyActivityEventArgs.Key.get -> string!
 CloudyWing.DesktopKit.Core.OperationKeyActivityEventArgs.OperationKeyActivityEventArgs(string! key, bool isActive) -> void
 CloudyWing.DesktopKit.Core.RecycleRestoreOutcome
+CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.<Clone>$() -> CloudyWing.DesktopKit.Core.RecycleRestoreOutcome!
+CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.Equals(CloudyWing.DesktopKit.Core.RecycleRestoreOutcome? other) -> bool
+CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.RecycleRestoreOutcome() -> void
 CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.Status.get -> CloudyWing.DesktopKit.Core.RecycleRestoreResult
 CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.Status.init -> void
 CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.Token.get -> string?
@@ -383,6 +441,9 @@ CloudyWing.DesktopKit.Core.RecycleRestoreResult.NotFound = 2 -> CloudyWing.Deskt
 CloudyWing.DesktopKit.Core.RecycleRestoreResult.OriginalPathOccupied = 1 -> CloudyWing.DesktopKit.Core.RecycleRestoreResult
 CloudyWing.DesktopKit.Core.RecycleRestoreResult.Restored = 0 -> CloudyWing.DesktopKit.Core.RecycleRestoreResult
 CloudyWing.DesktopKit.Core.RecycleResult
+CloudyWing.DesktopKit.Core.RecycleResult.<Clone>$() -> CloudyWing.DesktopKit.Core.RecycleResult!
+CloudyWing.DesktopKit.Core.RecycleResult.Equals(CloudyWing.DesktopKit.Core.RecycleResult? other) -> bool
+CloudyWing.DesktopKit.Core.RecycleResult.RecycleResult() -> void
 CloudyWing.DesktopKit.Core.RecycleResult.Status.get -> CloudyWing.DesktopKit.Core.RecycleStatus
 CloudyWing.DesktopKit.Core.RecycleResult.Status.init -> void
 CloudyWing.DesktopKit.Core.RecycleResult.Token.get -> string?
@@ -393,6 +454,7 @@ CloudyWing.DesktopKit.Core.RecycleStatus.Failed = 3 -> CloudyWing.DesktopKit.Cor
 CloudyWing.DesktopKit.Core.RecycleStatus.PermanentlyDeleted = 1 -> CloudyWing.DesktopKit.Core.RecycleStatus
 CloudyWing.DesktopKit.Core.RecycleStatus.Recycled = 0 -> CloudyWing.DesktopKit.Core.RecycleStatus
 CloudyWing.DesktopKit.Core.SaveFilePickerOptions
+CloudyWing.DesktopKit.Core.SaveFilePickerOptions.<Clone>$() -> CloudyWing.DesktopKit.Core.SaveFilePickerOptions!
 CloudyWing.DesktopKit.Core.SaveFilePickerOptions.DefaultExtension.get -> string?
 CloudyWing.DesktopKit.Core.SaveFilePickerOptions.DefaultExtension.init -> void
 CloudyWing.DesktopKit.Core.SaveFilePickerOptions.Equals(CloudyWing.DesktopKit.Core.SaveFilePickerOptions? other) -> bool
@@ -400,6 +462,7 @@ CloudyWing.DesktopKit.Core.SaveFilePickerOptions.Filters.get -> System.Collectio
 CloudyWing.DesktopKit.Core.SaveFilePickerOptions.Filters.init -> void
 CloudyWing.DesktopKit.Core.SaveFilePickerOptions.InitialDirectory.get -> string?
 CloudyWing.DesktopKit.Core.SaveFilePickerOptions.InitialDirectory.init -> void
+CloudyWing.DesktopKit.Core.SaveFilePickerOptions.SaveFilePickerOptions() -> void
 CloudyWing.DesktopKit.Core.SaveFilePickerOptions.SuggestedFileName.get -> string?
 CloudyWing.DesktopKit.Core.SaveFilePickerOptions.SuggestedFileName.init -> void
 CloudyWing.DesktopKit.Core.SaveFilePickerOptions.Title.get -> string?
@@ -410,27 +473,39 @@ CloudyWing.DesktopKit.Core.StatusKind.Info = 0 -> CloudyWing.DesktopKit.Core.Sta
 CloudyWing.DesktopKit.Core.StatusKind.Success = 1 -> CloudyWing.DesktopKit.Core.StatusKind
 CloudyWing.DesktopKit.Core.StatusKind.Warning = 2 -> CloudyWing.DesktopKit.Core.StatusKind
 CloudyWing.DesktopKit.Core.StopAcceptingOptions
+CloudyWing.DesktopKit.Core.StopAcceptingOptions.<Clone>$() -> CloudyWing.DesktopKit.Core.StopAcceptingOptions!
 CloudyWing.DesktopKit.Core.StopAcceptingOptions.CancelActiveOperations.get -> bool
 CloudyWing.DesktopKit.Core.StopAcceptingOptions.CancelActiveOperations.init -> void
+CloudyWing.DesktopKit.Core.StopAcceptingOptions.Equals(CloudyWing.DesktopKit.Core.StopAcceptingOptions? other) -> bool
+CloudyWing.DesktopKit.Core.StopAcceptingOptions.StopAcceptingOptions() -> void
 CloudyWing.DesktopKit.Core.StoreAddOnLicense
+CloudyWing.DesktopKit.Core.StoreAddOnLicense.<Clone>$() -> CloudyWing.DesktopKit.Core.StoreAddOnLicense!
+CloudyWing.DesktopKit.Core.StoreAddOnLicense.Equals(CloudyWing.DesktopKit.Core.StoreAddOnLicense? other) -> bool
 CloudyWing.DesktopKit.Core.StoreAddOnLicense.ExpirationDate.get -> System.DateTimeOffset?
 CloudyWing.DesktopKit.Core.StoreAddOnLicense.ExpirationDate.init -> void
 CloudyWing.DesktopKit.Core.StoreAddOnLicense.IsActive.get -> bool
 CloudyWing.DesktopKit.Core.StoreAddOnLicense.IsActive.init -> void
 CloudyWing.DesktopKit.Core.StoreAddOnLicense.SkuStoreId.get -> string!
 CloudyWing.DesktopKit.Core.StoreAddOnLicense.SkuStoreId.init -> void
+CloudyWing.DesktopKit.Core.StoreAddOnLicense.StoreAddOnLicense() -> void
 CloudyWing.DesktopKit.Core.StoreAppLicenseResult
+CloudyWing.DesktopKit.Core.StoreAppLicenseResult.<Clone>$() -> CloudyWing.DesktopKit.Core.StoreAppLicenseResult!
 CloudyWing.DesktopKit.Core.StoreAppLicenseResult.AddOnLicenses.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.StoreAddOnLicense!>!
 CloudyWing.DesktopKit.Core.StoreAppLicenseResult.AddOnLicenses.init -> void
+CloudyWing.DesktopKit.Core.StoreAppLicenseResult.Equals(CloudyWing.DesktopKit.Core.StoreAppLicenseResult? other) -> bool
 CloudyWing.DesktopKit.Core.StoreAppLicenseResult.IsActive.get -> bool
 CloudyWing.DesktopKit.Core.StoreAppLicenseResult.IsActive.init -> void
 CloudyWing.DesktopKit.Core.StoreAppLicenseResult.IsTrial.get -> bool
 CloudyWing.DesktopKit.Core.StoreAppLicenseResult.IsTrial.init -> void
 CloudyWing.DesktopKit.Core.StoreAppLicenseResult.Status.get -> CloudyWing.DesktopKit.Core.StoreServiceStatus
 CloudyWing.DesktopKit.Core.StoreAppLicenseResult.Status.init -> void
+CloudyWing.DesktopKit.Core.StoreAppLicenseResult.StoreAppLicenseResult() -> void
 CloudyWing.DesktopKit.Core.StorePurchaseResult
+CloudyWing.DesktopKit.Core.StorePurchaseResult.<Clone>$() -> CloudyWing.DesktopKit.Core.StorePurchaseResult!
+CloudyWing.DesktopKit.Core.StorePurchaseResult.Equals(CloudyWing.DesktopKit.Core.StorePurchaseResult? other) -> bool
 CloudyWing.DesktopKit.Core.StorePurchaseResult.Status.get -> CloudyWing.DesktopKit.Core.StorePurchaseStatus
 CloudyWing.DesktopKit.Core.StorePurchaseResult.Status.init -> void
+CloudyWing.DesktopKit.Core.StorePurchaseResult.StorePurchaseResult() -> void
 CloudyWing.DesktopKit.Core.StorePurchaseStatus
 CloudyWing.DesktopKit.Core.StorePurchaseStatus.AlreadyPurchased = 1 -> CloudyWing.DesktopKit.Core.StorePurchaseStatus
 CloudyWing.DesktopKit.Core.StorePurchaseStatus.Failed = 6 -> CloudyWing.DesktopKit.Core.StorePurchaseStatus
@@ -444,19 +519,25 @@ CloudyWing.DesktopKit.Core.StoreServiceStatus.Available = 0 -> CloudyWing.Deskto
 CloudyWing.DesktopKit.Core.StoreServiceStatus.Failed = 2 -> CloudyWing.DesktopKit.Core.StoreServiceStatus
 CloudyWing.DesktopKit.Core.StoreServiceStatus.Unavailable = 1 -> CloudyWing.DesktopKit.Core.StoreServiceStatus
 CloudyWing.DesktopKit.Core.TrackedOperationOptions
+CloudyWing.DesktopKit.Core.TrackedOperationOptions.<Clone>$() -> CloudyWing.DesktopKit.Core.TrackedOperationOptions!
+CloudyWing.DesktopKit.Core.TrackedOperationOptions.Equals(CloudyWing.DesktopKit.Core.TrackedOperationOptions? other) -> bool
 CloudyWing.DesktopKit.Core.TrackedOperationOptions.Key.get -> string?
 CloudyWing.DesktopKit.Core.TrackedOperationOptions.Key.init -> void
+CloudyWing.DesktopKit.Core.TrackedOperationOptions.TrackedOperationOptions() -> void
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot
+CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.<Clone>$() -> CloudyWing.DesktopKit.Core.TrackedOperationSnapshot!
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.Detail.get -> string?
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.Detail.init -> void
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.DisplayName.get -> string!
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.DisplayName.init -> void
+CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.Equals(CloudyWing.DesktopKit.Core.TrackedOperationSnapshot? other) -> bool
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.Id.get -> System.Guid
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.Id.init -> void
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.IsCancellationRequested.get -> bool
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.IsCancellationRequested.init -> void
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.Percent.get -> int?
 CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.Percent.init -> void
+CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.TrackedOperationSnapshot() -> void
 CloudyWing.DesktopKit.Core.UICultureChangeResult
 CloudyWing.DesktopKit.Core.UICultureChangeResult.Applied = 0 -> CloudyWing.DesktopKit.Core.UICultureChangeResult
 CloudyWing.DesktopKit.Core.UICultureChangeResult.SaveFailed = 2 -> CloudyWing.DesktopKit.Core.UICultureChangeResult
@@ -495,11 +576,102 @@ CloudyWing.DesktopKit.Core.UserNotificationClickedEventArgs.Data.get -> string?
 CloudyWing.DesktopKit.Core.UserNotificationClickedEventArgs.UserNotificationClickedEventArgs(string? data) -> void
 const CloudyWing.DesktopKit.Core.DesktopKitEnvironmentVariables.StartupMarker = "DESKTOPKIT_STARTUP_MARKER" -> string!
 const CloudyWing.DesktopKit.Core.DesktopKitEnvironmentVariables.UserDataDirectory = "DESKTOPKIT_USER_DATA_DIRECTORY" -> string!
+override CloudyWing.DesktopKit.Core.AtomicWriteOptions.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.AtomicWriteOptions.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.AtomicWriteOptions.ToString() -> string!
+override CloudyWing.DesktopKit.Core.AtomicWriteResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.AtomicWriteResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.AtomicWriteResult.ToString() -> string!
+override CloudyWing.DesktopKit.Core.BusyOperationOptions.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.BusyOperationOptions.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.BusyOperationOptions.ToString() -> string!
+override CloudyWing.DesktopKit.Core.ConfigReadResult<T>.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.ConfigReadResult<T>.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.ConfigReadResult<T>.ToString() -> string!
+override CloudyWing.DesktopKit.Core.ConfirmOptions.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.ConfirmOptions.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.ConfirmOptions.ToString() -> string!
+override CloudyWing.DesktopKit.Core.DiagnosticItem.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.DiagnosticItem.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.DiagnosticItem.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FileOperation.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.FileOperation.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FileOperation.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FileOperationEntry.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.FileOperationEntry.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FileOperationEntry.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FileOperationGroup.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.FileOperationGroup.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FileOperationGroup.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FilePickerOptions.Equals(object? obj) -> bool
 override CloudyWing.DesktopKit.Core.FilePickerOptions.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FilePickerOptions.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FileReadResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.FileReadResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FileReadResult.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FileTypeFilter.Equals(object? obj) -> bool
 override CloudyWing.DesktopKit.Core.FileTypeFilter.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FileTypeFilter.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FileUndoResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.FileUndoResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FileUndoResult.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FileUndoSkip.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.FileUndoSkip.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FileUndoSkip.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FolderPickerOptions.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.FolderPickerOptions.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FolderPickerOptions.ToString() -> string!
+override CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.ToString() -> string!
+override CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.ToString() -> string!
+override CloudyWing.DesktopKit.Core.MessageOptions.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.MessageOptions.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.MessageOptions.ToString() -> string!
+override CloudyWing.DesktopKit.Core.OperationActivity.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.OperationActivity.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.OperationActivity.ToString() -> string!
+override CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.ToString() -> string!
+override CloudyWing.DesktopKit.Core.RecycleResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.RecycleResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.RecycleResult.ToString() -> string!
+override CloudyWing.DesktopKit.Core.SaveFilePickerOptions.Equals(object? obj) -> bool
 override CloudyWing.DesktopKit.Core.SaveFilePickerOptions.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.SaveFilePickerOptions.ToString() -> string!
+override CloudyWing.DesktopKit.Core.StopAcceptingOptions.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.StopAcceptingOptions.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.StopAcceptingOptions.ToString() -> string!
+override CloudyWing.DesktopKit.Core.StoreAddOnLicense.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.StoreAddOnLicense.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.StoreAddOnLicense.ToString() -> string!
+override CloudyWing.DesktopKit.Core.StoreAppLicenseResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.StoreAppLicenseResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.StoreAppLicenseResult.ToString() -> string!
+override CloudyWing.DesktopKit.Core.StorePurchaseResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.StorePurchaseResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.StorePurchaseResult.ToString() -> string!
+override CloudyWing.DesktopKit.Core.TrackedOperationOptions.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.TrackedOperationOptions.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.TrackedOperationOptions.ToString() -> string!
+override CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.ToString() -> string!
 static CloudyWing.DesktopKit.Core.ApplicationVersion.FromAssembly(System.Reflection.Assembly! assembly) -> string!
 static CloudyWing.DesktopKit.Core.AtomicFileStore.ComputeSha256(byte[]! content) -> string!
+static CloudyWing.DesktopKit.Core.AtomicWriteOptions.operator !=(CloudyWing.DesktopKit.Core.AtomicWriteOptions? left, CloudyWing.DesktopKit.Core.AtomicWriteOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.AtomicWriteOptions.operator ==(CloudyWing.DesktopKit.Core.AtomicWriteOptions? left, CloudyWing.DesktopKit.Core.AtomicWriteOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.AtomicWriteResult.operator !=(CloudyWing.DesktopKit.Core.AtomicWriteResult? left, CloudyWing.DesktopKit.Core.AtomicWriteResult? right) -> bool
+static CloudyWing.DesktopKit.Core.AtomicWriteResult.operator ==(CloudyWing.DesktopKit.Core.AtomicWriteResult? left, CloudyWing.DesktopKit.Core.AtomicWriteResult? right) -> bool
+static CloudyWing.DesktopKit.Core.BusyOperationOptions.operator !=(CloudyWing.DesktopKit.Core.BusyOperationOptions? left, CloudyWing.DesktopKit.Core.BusyOperationOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.BusyOperationOptions.operator ==(CloudyWing.DesktopKit.Core.BusyOperationOptions? left, CloudyWing.DesktopKit.Core.BusyOperationOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.ConfigReadResult<T>.operator !=(CloudyWing.DesktopKit.Core.ConfigReadResult<T>? left, CloudyWing.DesktopKit.Core.ConfigReadResult<T>? right) -> bool
+static CloudyWing.DesktopKit.Core.ConfigReadResult<T>.operator ==(CloudyWing.DesktopKit.Core.ConfigReadResult<T>? left, CloudyWing.DesktopKit.Core.ConfigReadResult<T>? right) -> bool
+static CloudyWing.DesktopKit.Core.ConfirmOptions.operator !=(CloudyWing.DesktopKit.Core.ConfirmOptions? left, CloudyWing.DesktopKit.Core.ConfirmOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.ConfirmOptions.operator ==(CloudyWing.DesktopKit.Core.ConfirmOptions? left, CloudyWing.DesktopKit.Core.ConfirmOptions? right) -> bool
 static CloudyWing.DesktopKit.Core.CoreServiceCollectionExtensions.AddDesktopKitBusyCoordinator(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static CloudyWing.DesktopKit.Core.CoreServiceCollectionExtensions.AddDesktopKitFileOperations(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<CloudyWing.DesktopKit.Core.FileOperationHistoryOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static CloudyWing.DesktopKit.Core.CoreServiceCollectionExtensions.AddDesktopKitPrompts(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
@@ -510,10 +682,60 @@ static CloudyWing.DesktopKit.Core.DesktopKitLocalization.UICulture.get -> System
 static CloudyWing.DesktopKit.Core.DesktopKitLocalization.UICulture.set -> void
 static CloudyWing.DesktopKit.Core.DiagnosticInfo.CreateDefault(string! version, string? logDirectory) -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.DiagnosticItem!>!
 static CloudyWing.DesktopKit.Core.DiagnosticInfo.Format(System.Collections.Generic.IEnumerable<CloudyWing.DesktopKit.Core.DiagnosticItem!>! items) -> string!
+static CloudyWing.DesktopKit.Core.DiagnosticItem.operator !=(CloudyWing.DesktopKit.Core.DiagnosticItem? left, CloudyWing.DesktopKit.Core.DiagnosticItem? right) -> bool
+static CloudyWing.DesktopKit.Core.DiagnosticItem.operator ==(CloudyWing.DesktopKit.Core.DiagnosticItem? left, CloudyWing.DesktopKit.Core.DiagnosticItem? right) -> bool
 static CloudyWing.DesktopKit.Core.FileLoggerBuilderExtensions.AddDesktopKitFileLogger(this Microsoft.Extensions.Logging.ILoggingBuilder! builder, string! filePath, System.Action<CloudyWing.DesktopKit.Core.FileLoggerOptions!>? configure = null) -> Microsoft.Extensions.Logging.ILoggingBuilder!
 static CloudyWing.DesktopKit.Core.FileOperation.Copy(string! sourcePath, string! destinationPath) -> CloudyWing.DesktopKit.Core.FileOperation!
 static CloudyWing.DesktopKit.Core.FileOperation.CreateFolder(string! path) -> CloudyWing.DesktopKit.Core.FileOperation!
 static CloudyWing.DesktopKit.Core.FileOperation.Delete(string! path) -> CloudyWing.DesktopKit.Core.FileOperation!
 static CloudyWing.DesktopKit.Core.FileOperation.Move(string! sourcePath, string! destinationPath) -> CloudyWing.DesktopKit.Core.FileOperation!
 static CloudyWing.DesktopKit.Core.FileOperation.Rename(string! path, string! newName) -> CloudyWing.DesktopKit.Core.FileOperation!
+static CloudyWing.DesktopKit.Core.FileOperation.operator !=(CloudyWing.DesktopKit.Core.FileOperation? left, CloudyWing.DesktopKit.Core.FileOperation? right) -> bool
+static CloudyWing.DesktopKit.Core.FileOperation.operator ==(CloudyWing.DesktopKit.Core.FileOperation? left, CloudyWing.DesktopKit.Core.FileOperation? right) -> bool
+static CloudyWing.DesktopKit.Core.FileOperationEntry.operator !=(CloudyWing.DesktopKit.Core.FileOperationEntry? left, CloudyWing.DesktopKit.Core.FileOperationEntry? right) -> bool
+static CloudyWing.DesktopKit.Core.FileOperationEntry.operator ==(CloudyWing.DesktopKit.Core.FileOperationEntry? left, CloudyWing.DesktopKit.Core.FileOperationEntry? right) -> bool
+static CloudyWing.DesktopKit.Core.FileOperationGroup.operator !=(CloudyWing.DesktopKit.Core.FileOperationGroup? left, CloudyWing.DesktopKit.Core.FileOperationGroup? right) -> bool
+static CloudyWing.DesktopKit.Core.FileOperationGroup.operator ==(CloudyWing.DesktopKit.Core.FileOperationGroup? left, CloudyWing.DesktopKit.Core.FileOperationGroup? right) -> bool
+static CloudyWing.DesktopKit.Core.FilePickerOptions.operator !=(CloudyWing.DesktopKit.Core.FilePickerOptions? left, CloudyWing.DesktopKit.Core.FilePickerOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.FilePickerOptions.operator ==(CloudyWing.DesktopKit.Core.FilePickerOptions? left, CloudyWing.DesktopKit.Core.FilePickerOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.FileReadResult.operator !=(CloudyWing.DesktopKit.Core.FileReadResult? left, CloudyWing.DesktopKit.Core.FileReadResult? right) -> bool
+static CloudyWing.DesktopKit.Core.FileReadResult.operator ==(CloudyWing.DesktopKit.Core.FileReadResult? left, CloudyWing.DesktopKit.Core.FileReadResult? right) -> bool
+static CloudyWing.DesktopKit.Core.FileTypeFilter.operator !=(CloudyWing.DesktopKit.Core.FileTypeFilter? left, CloudyWing.DesktopKit.Core.FileTypeFilter? right) -> bool
+static CloudyWing.DesktopKit.Core.FileTypeFilter.operator ==(CloudyWing.DesktopKit.Core.FileTypeFilter? left, CloudyWing.DesktopKit.Core.FileTypeFilter? right) -> bool
+static CloudyWing.DesktopKit.Core.FileUndoResult.operator !=(CloudyWing.DesktopKit.Core.FileUndoResult? left, CloudyWing.DesktopKit.Core.FileUndoResult? right) -> bool
+static CloudyWing.DesktopKit.Core.FileUndoResult.operator ==(CloudyWing.DesktopKit.Core.FileUndoResult? left, CloudyWing.DesktopKit.Core.FileUndoResult? right) -> bool
+static CloudyWing.DesktopKit.Core.FileUndoSkip.operator !=(CloudyWing.DesktopKit.Core.FileUndoSkip? left, CloudyWing.DesktopKit.Core.FileUndoSkip? right) -> bool
+static CloudyWing.DesktopKit.Core.FileUndoSkip.operator ==(CloudyWing.DesktopKit.Core.FileUndoSkip? left, CloudyWing.DesktopKit.Core.FileUndoSkip? right) -> bool
+static CloudyWing.DesktopKit.Core.FolderPickerOptions.operator !=(CloudyWing.DesktopKit.Core.FolderPickerOptions? left, CloudyWing.DesktopKit.Core.FolderPickerOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.FolderPickerOptions.operator ==(CloudyWing.DesktopKit.Core.FolderPickerOptions? left, CloudyWing.DesktopKit.Core.FolderPickerOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.MessageOptions.operator !=(CloudyWing.DesktopKit.Core.MessageOptions? left, CloudyWing.DesktopKit.Core.MessageOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.MessageOptions.operator ==(CloudyWing.DesktopKit.Core.MessageOptions? left, CloudyWing.DesktopKit.Core.MessageOptions? right) -> bool
 static CloudyWing.DesktopKit.Core.NoPackageIdentity.Instance.get -> CloudyWing.DesktopKit.Core.NoPackageIdentity!
+static CloudyWing.DesktopKit.Core.OperationActivity.operator !=(CloudyWing.DesktopKit.Core.OperationActivity? left, CloudyWing.DesktopKit.Core.OperationActivity? right) -> bool
+static CloudyWing.DesktopKit.Core.OperationActivity.operator ==(CloudyWing.DesktopKit.Core.OperationActivity? left, CloudyWing.DesktopKit.Core.OperationActivity? right) -> bool
+static CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.operator !=(CloudyWing.DesktopKit.Core.RecycleRestoreOutcome? left, CloudyWing.DesktopKit.Core.RecycleRestoreOutcome? right) -> bool
+static CloudyWing.DesktopKit.Core.RecycleRestoreOutcome.operator ==(CloudyWing.DesktopKit.Core.RecycleRestoreOutcome? left, CloudyWing.DesktopKit.Core.RecycleRestoreOutcome? right) -> bool
+static CloudyWing.DesktopKit.Core.RecycleResult.operator !=(CloudyWing.DesktopKit.Core.RecycleResult? left, CloudyWing.DesktopKit.Core.RecycleResult? right) -> bool
+static CloudyWing.DesktopKit.Core.RecycleResult.operator ==(CloudyWing.DesktopKit.Core.RecycleResult? left, CloudyWing.DesktopKit.Core.RecycleResult? right) -> bool
+static CloudyWing.DesktopKit.Core.SaveFilePickerOptions.operator !=(CloudyWing.DesktopKit.Core.SaveFilePickerOptions? left, CloudyWing.DesktopKit.Core.SaveFilePickerOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.SaveFilePickerOptions.operator ==(CloudyWing.DesktopKit.Core.SaveFilePickerOptions? left, CloudyWing.DesktopKit.Core.SaveFilePickerOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.StopAcceptingOptions.operator !=(CloudyWing.DesktopKit.Core.StopAcceptingOptions? left, CloudyWing.DesktopKit.Core.StopAcceptingOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.StopAcceptingOptions.operator ==(CloudyWing.DesktopKit.Core.StopAcceptingOptions? left, CloudyWing.DesktopKit.Core.StopAcceptingOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.StoreAddOnLicense.operator !=(CloudyWing.DesktopKit.Core.StoreAddOnLicense? left, CloudyWing.DesktopKit.Core.StoreAddOnLicense? right) -> bool
+static CloudyWing.DesktopKit.Core.StoreAddOnLicense.operator ==(CloudyWing.DesktopKit.Core.StoreAddOnLicense? left, CloudyWing.DesktopKit.Core.StoreAddOnLicense? right) -> bool
+static CloudyWing.DesktopKit.Core.StoreAppLicenseResult.operator !=(CloudyWing.DesktopKit.Core.StoreAppLicenseResult? left, CloudyWing.DesktopKit.Core.StoreAppLicenseResult? right) -> bool
+static CloudyWing.DesktopKit.Core.StoreAppLicenseResult.operator ==(CloudyWing.DesktopKit.Core.StoreAppLicenseResult? left, CloudyWing.DesktopKit.Core.StoreAppLicenseResult? right) -> bool
+static CloudyWing.DesktopKit.Core.StorePurchaseResult.operator !=(CloudyWing.DesktopKit.Core.StorePurchaseResult? left, CloudyWing.DesktopKit.Core.StorePurchaseResult? right) -> bool
+static CloudyWing.DesktopKit.Core.StorePurchaseResult.operator ==(CloudyWing.DesktopKit.Core.StorePurchaseResult? left, CloudyWing.DesktopKit.Core.StorePurchaseResult? right) -> bool
+static CloudyWing.DesktopKit.Core.TrackedOperationOptions.operator !=(CloudyWing.DesktopKit.Core.TrackedOperationOptions? left, CloudyWing.DesktopKit.Core.TrackedOperationOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.TrackedOperationOptions.operator ==(CloudyWing.DesktopKit.Core.TrackedOperationOptions? left, CloudyWing.DesktopKit.Core.TrackedOperationOptions? right) -> bool
+static CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.operator !=(CloudyWing.DesktopKit.Core.TrackedOperationSnapshot? left, CloudyWing.DesktopKit.Core.TrackedOperationSnapshot? right) -> bool
+static CloudyWing.DesktopKit.Core.TrackedOperationSnapshot.operator ==(CloudyWing.DesktopKit.Core.TrackedOperationSnapshot? left, CloudyWing.DesktopKit.Core.TrackedOperationSnapshot? right) -> bool
+~CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.<Clone>$() -> CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>!
+~CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.Equals(CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>? other) -> bool
+~CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.<Clone>$() -> CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>!
+~CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.Equals(CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>? other) -> bool
+~static CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.operator !=(CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>? left, CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>? right) -> bool
+~static CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>.operator ==(CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>? left, CloudyWing.DesktopKit.Core.JsonSettingsLoadResult<T>? right) -> bool
+~static CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.operator !=(CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>? left, CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>? right) -> bool
+~static CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>.operator ==(CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>? left, CloudyWing.DesktopKit.Core.JsonSettingsSaveResult<T>? right) -> bool
