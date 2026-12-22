@@ -27,6 +27,15 @@ public sealed class UpdateServiceCollectionExtensionsTests {
     }
 
     [Test]
+    public void AddDesktopKitUpdates_DefaultRegistration_ResolvesVelopackEngine() {
+        ServiceCollection services = new();
+        services.AddDesktopKitUpdates(RepositoryUrl);
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        Assert.That(provider.GetRequiredService<IUpdateEngine>(), Is.InstanceOf<VelopackUpdateEngine>());
+    }
+
+    [Test]
     public void AddDesktopKitUpdates_AppRegisteredGate_TakesPrecedenceOverDefault() {
         IUpdateApplyGate gate = Substitute.For<IUpdateApplyGate>();
         ServiceCollection services = new();

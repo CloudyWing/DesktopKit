@@ -174,6 +174,20 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
                 return state;
             }
 
+            // 檢查之後來源可能已更換，下載前重新解析，避免從舊來源下載。
+            UpdateSourceResolution resolution = ResolveSource().Resolution;
+            if (resolution.Selection?.Key != selection.Key) {
+                availableOffer = null;
+                availableSelection = null;
+                SetState(new UpdateState {
+                    Phase = UpdatePhase.Failed,
+                    CurrentVersion = currentVersion,
+                    FailureReason = resolution.Selection is null ? resolution.FailureReason : UpdateMessages.SourceChanged,
+                    FailureKind = UpdateFailureKind.Download
+                });
+                return state;
+            }
+
             await DownloadCoreAsync(offer, selection, current, cancellationToken).ConfigureAwait(false);
             return state;
         } finally {
@@ -244,23 +258,9 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
                 return new UpdateApplyResult { Status = UpdateApplyStatus.NotReady };
             }
 
-            SourceResolveOutcome outcome = ResolveSource();
-            if (outcome.FeedProviderFailed) {
-                // 無法判定來源是否改變，已下載的更新仍有效，保留就緒狀態讓使用者稍後再套用。
-                return new UpdateApplyResult {
-                    Status = UpdateApplyStatus.Failed,
-                    Reason = UpdateMessages.FeedProviderFailed
-                };
-            }
-
-            if (outcome.Resolution.Selection is not { } selection || selection.Key != readySourceKey) {
-                readyOffer = null;
-                readySourceKey = null;
-                SetState(new UpdateState { Phase = UpdatePhase.Idle, CurrentVersion = currentVersion });
-                return new UpdateApplyResult {
-                    Status = UpdateApplyStatus.SourceChanged,
-                    Reason = UpdateMessages.SourceChanged
-                };
+            UpdateApplyResult? sourceFailure = CheckReadySource();
+            if (sourceFailure is not null) {
+                return sourceFailure;
             }
 
             SetState(ready with { Phase = UpdatePhase.Applying });
@@ -288,10 +288,22 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
                 return new UpdateApplyResult { Status = UpdateApplyStatus.Blocked, Reason = gateResult.DeniedReason };
             }
 
+            // 閘門可能等待很久，期間來源可能已更換，執行 Hook 之前再核對一次。
+            sourceFailure = RecheckSourceWhileApplying(ready);
+            if (sourceFailure is not null) {
+                return sourceFailure;
+            }
+
             UpdateApplyResult? hookFailure = await RunHooksAsync(cancellationToken).ConfigureAwait(false);
             if (hookFailure is not null) {
                 SetState(ready);
                 return hookFailure;
+            }
+
+            // Hook 執行期間來源也可能更換，交給引擎之前再核對一次。
+            sourceFailure = RecheckSourceWhileApplying(ready);
+            if (sourceFailure is not null) {
+                return sourceFailure;
             }
 
             try {
@@ -320,6 +332,44 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
         }
     }
 
+    private UpdateApplyResult? RecheckSourceWhileApplying(UpdateState ready) {
+        UpdateApplyResult? failure = CheckReadySource();
+        // 提供者失敗時就緒資料仍保留，需由 Applying 還原；來源改變時狀態已轉為 Idle。
+        if (failure?.Status == UpdateApplyStatus.Failed) {
+            SetState(ready);
+        }
+
+        return failure;
+    }
+
+    private UpdateApplyResult? CheckReadySource() {
+        // 回傳 null 代表目前來源與就緒資料的來源相同。來源改變或無效時清除就緒資料並轉為 Idle；
+        // 提供者失敗時無法判定來源是否改變，保留就緒資料，狀態由呼叫端處理。
+        SourceResolveOutcome outcome = ResolveSource();
+        if (outcome.FeedProviderFailed) {
+            return new UpdateApplyResult {
+                Status = UpdateApplyStatus.Failed,
+                Reason = UpdateMessages.FeedProviderFailed
+            };
+        }
+
+        if (outcome.Resolution.Selection is { } selection && selection.Key == readySourceKey) {
+            return null;
+        }
+
+        readyOffer = null;
+        readySourceKey = null;
+        SetState(new UpdateState { Phase = UpdatePhase.Idle, CurrentVersion = currentVersion });
+        return CreateSourceChangedResult();
+    }
+
+    private static UpdateApplyResult CreateSourceChangedResult() {
+        return new UpdateApplyResult {
+            Status = UpdateApplyStatus.SourceChanged,
+            Reason = UpdateMessages.SourceChanged
+        };
+    }
+
     /// <inheritdoc />
     public Task<UpdateApplyResult> ApplyOnExitAsync(CancellationToken cancellationToken = default) {
         // 在執行緒集區執行，Hook 與閘門內沒有使用 ConfigureAwait(false) 的 await 也不會回到呼叫端的同步內容，
@@ -335,8 +385,11 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
 
         try {
             UpdateOffer? offer;
+            string sourceKey;
             try {
                 offer = state.Phase == UpdatePhase.Ready ? readyOffer : null;
+                // 這裡只持有 applyLock，只讀取就緒資料，不清除。
+                string? offerSourceKey = readySourceKey;
 
                 if (!configuration.Options.ApplyUpdateOnExit
                     || IsManagedByStore
@@ -346,6 +399,33 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
                     return new UpdateApplyResult { Status = UpdateApplyStatus.Skipped };
                 }
 
+                SourceResolveOutcome outcome = ResolveSource();
+                if (outcome.FeedProviderFailed) {
+                    return new UpdateApplyResult {
+                        Status = UpdateApplyStatus.Failed,
+                        Reason = UpdateMessages.FeedProviderFailed
+                    };
+                }
+
+                if (outcome.Resolution.Selection is not { } selection) {
+                    return offer is null
+                        ? new UpdateApplyResult { Status = UpdateApplyStatus.Skipped }
+                        : CreateSourceChangedResult();
+                }
+
+                if (offer is not null && selection.Key != offerSourceKey) {
+                    return CreateSourceChangedResult();
+                }
+
+                // 磁碟上留下的套件可能來自其他來源，能確認來源的引擎只套用確認過的那一個。
+                if (offer is null && engine is IPackageOriginVerifier verifier) {
+                    offer = verifier.FindPendingOffer(selection);
+                    if (offer is null) {
+                        return new UpdateApplyResult { Status = UpdateApplyStatus.Skipped };
+                    }
+                }
+
+                sourceKey = selection.Key;
                 UpdateApplyAvailability availability = gate.GetAvailability();
                 if (!availability.CanApply) {
                     return new UpdateApplyResult { Status = UpdateApplyStatus.Blocked, Reason = availability.Reason };
@@ -358,6 +438,16 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
             UpdateApplyResult? hookFailure = await RunHooksAsync(cancellationToken).ConfigureAwait(false);
             if (hookFailure is not null) {
                 return hookFailure;
+            }
+
+            // Hook 執行期間來源可能更換，交給引擎之前再核對一次。
+            SourceResolveOutcome current = ResolveSource();
+            if (current.FeedProviderFailed) {
+                return new UpdateApplyResult { Status = UpdateApplyStatus.Failed, Reason = UpdateMessages.FeedProviderFailed };
+            }
+
+            if (current.Resolution.Selection?.Key != sourceKey) {
+                return CreateSourceChangedResult();
             }
 
             try {
@@ -424,6 +514,13 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
             }
 
             UpdateState previous = state;
+            // 舊來源下載的更新不可再套用；previous 一併換掉，使之後的取消與失敗路徑不會還原舊的 Ready。
+            if (previous.Phase == UpdatePhase.Ready && selection.Key != readySourceKey) {
+                readyOffer = null;
+                readySourceKey = null;
+                previous = new UpdateState { Phase = UpdatePhase.Idle, CurrentVersion = currentVersion };
+            }
+
             SetState(new UpdateState { Phase = UpdatePhase.Checking, CurrentVersion = currentVersion });
 
             UpdateOffer? offer;
@@ -433,10 +530,11 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
                     throw new InvalidOperationException("The update source returned an offer without a version.");
                 }
             } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
-                SetState(previous);
+                SetState(RevalidateReady(previous, selection));
                 throw;
             } catch (Exception exception) {
                 LogCheckFailed(exception);
+                previous = RevalidateReady(previous, selection);
                 SetState(previous.Phase == UpdatePhase.Ready
                     ? previous
                     : new UpdateState {
@@ -449,14 +547,27 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
             }
 
             bool wasReady = previous.Phase == UpdatePhase.Ready;
-            if (offer is null || (wasReady && offer.Version == previous.AvailableVersion)) {
+            // 能核對套件的引擎回報未下載完成時，就緒版本的套件已失效，需重新下載。
+            bool keepsReady = wasReady
+                && offer is not null
+                && offer.Version == previous.AvailableVersion
+                && (engine is not IPackageOriginVerifier || offer.IsDownloaded);
+            if (offer is null || keepsReady) {
                 availableOffer = null;
                 availableSelection = null;
-                SetState(wasReady ? previous : new UpdateState {
+                if (offer is null) {
+                    previous = RevalidateReady(previous, selection);
+                }
+
+                SetState(previous.Phase == UpdatePhase.Ready ? previous : new UpdateState {
                     Phase = UpdatePhase.UpToDate,
                     CurrentVersion = currentVersion
                 });
                 return state;
+            }
+
+            if (wasReady) {
+                previous = RevalidateReady(previous, selection);
             }
 
             // 手動模式停在 Available 等使用者決定，自動模式接著下載；已下載完成的版本直接進入就緒狀態（引擎略過傳輸）。
@@ -477,6 +588,27 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
         } finally {
             operationLock.Release();
         }
+    }
+
+    /// <summary>
+    /// 還原就緒狀態之前確認就緒版本的套件仍可套用；失效時清除就緒資料並回傳閒置狀態。無法核對套件的引擎原樣回傳。
+    /// </summary>
+    private UpdateState RevalidateReady(UpdateState previous, UpdateSourceSelection selection) {
+        if (previous.Phase != UpdatePhase.Ready || engine is not IPackageOriginVerifier verifier) {
+            return previous;
+        }
+
+        try {
+            if (verifier.FindPendingOffer(selection)?.Version == previous.AvailableVersion) {
+                return previous;
+            }
+        } catch (Exception exception) {
+            LogCheckFailed(exception);
+        }
+
+        readyOffer = null;
+        readySourceKey = null;
+        return new UpdateState { Phase = UpdatePhase.Idle, CurrentVersion = currentVersion };
     }
 
     private async Task DownloadCoreAsync(
@@ -519,7 +651,8 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
                 await engine.DownloadAsync(offer, progress, cancellation.Token).ConfigureAwait(false);
             } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
                 ReleaseDownloadCancellation(cancellation);
-                SetState(previous);
+                // Velopack 取消下載時仍會清除其他套件，原本的就緒套件可能已不存在。
+                SetState(RevalidateReady(previous, selection));
                 throw;
             } catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
                 // 使用者以 CancelDownload 取消：保留新版資訊回到可用狀態，之後可再按下載。

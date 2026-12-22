@@ -70,6 +70,148 @@ public sealed partial class UpdateServiceTests {
     }
 
     [Test]
+    public async Task CheckAsync_SourceChangedWhileReadyAndNoUpdate_SetsUpToDateAsync() {
+        UpdateService service = await CreateReadyServiceAsync();
+        SwitchSource();
+        engine.CheckAsync(Arg.Any<UpdateSourceSelection>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<UpdateOffer?>(null));
+
+        UpdateState result = await service.CheckAsync();
+        UpdateApplyResult apply = await service.ApplyAndRestartAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Phase, Is.EqualTo(UpdatePhase.UpToDate));
+            Assert.That(result.AvailableVersion, Is.Null);
+            Assert.That(apply.Status, Is.EqualTo(UpdateApplyStatus.NotReady));
+        }
+    }
+
+    [Test]
+    public async Task CheckAsync_SourceChangedWhileReadyAndSameVersion_DownloadsFromNewSourceAsync() {
+        UpdateService service = await CreateReadyServiceAsync();
+        SwitchSource();
+        List<UpdatePhase> phases = RecordPhases(service);
+
+        UpdateState result = await service.CheckAsync();
+        UpdateApplyResult apply = await service.ApplyAndRestartAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(phases.Take(4), Is.EqualTo(new[] {
+                UpdatePhase.Checking,
+                UpdatePhase.Available,
+                UpdatePhase.Downloading,
+                UpdatePhase.Ready
+            }));
+            Assert.That(result.AvailableVersion, Is.EqualTo("1.2.3"));
+            Assert.That(apply.Status, Is.EqualTo(UpdateApplyStatus.Started));
+        }
+        await engine.ReceivedWithAnyArgs(2).DownloadAsync(default!, default!, default);
+    }
+
+    [Test]
+    public async Task CheckAsync_SourceChangedWhileReadyInManualModeAndSameVersion_StaysAvailableAsync() {
+        UpdateService service = await CreateReadyServiceAsync();
+        await service.SetDownloadModeAsync(UpdateDownloadMode.Manual);
+        SwitchSource();
+
+        UpdateState result = await service.CheckAsync();
+
+        Assert.That(result.Phase, Is.EqualTo(UpdatePhase.Available));
+        await engine.ReceivedWithAnyArgs(1).DownloadAsync(default!, default!, default);
+    }
+
+    [Test]
+    public async Task CheckAsync_SourceChangedWhileReadyAndEngineThrows_SetsFailedAsync() {
+        UpdateService service = await CreateReadyServiceAsync();
+        SwitchSource();
+        engine.CheckAsync(Arg.Any<UpdateSourceSelection>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new HttpRequestException("offline"));
+
+        UpdateState result = await service.CheckAsync();
+        UpdateApplyResult apply = await service.ApplyAndRestartAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Phase, Is.EqualTo(UpdatePhase.Failed));
+            Assert.That(result.FailureKind, Is.EqualTo(UpdateFailureKind.Check));
+            Assert.That(apply.Status, Is.EqualTo(UpdateApplyStatus.NotReady));
+        }
+    }
+
+    [Test]
+    public async Task CheckAsync_SourceChangedWhileReadyAndCancelled_ReturnsToIdleAsync() {
+        UpdateService service = await CreateReadyServiceAsync();
+        SwitchSource();
+        using CancellationTokenSource cancellation = new();
+        engine.CheckAsync(Arg.Any<UpdateSourceSelection>(), Arg.Any<CancellationToken>()).Returns(_ => {
+            cancellation.Cancel();
+            return Task.FromException<UpdateOffer?>(new OperationCanceledException());
+        });
+
+        Assert.ThrowsAsync<OperationCanceledException>(
+            async () => await service.CheckAsync(cancellation.Token)
+        );
+
+        Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Idle));
+    }
+
+    [Test]
+    public async Task CheckAsync_SourceChangedWhileReadyAndDownloadFails_SetsFailedAsync() {
+        UpdateService service = await CreateReadyServiceAsync();
+        SwitchSource();
+        GivenOffer("1.3.0");
+        engine.DownloadAsync(Arg.Any<UpdateOffer>(), Arg.Any<IProgress<int>>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new HttpRequestException("offline"));
+
+        UpdateState result = await service.CheckAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Phase, Is.EqualTo(UpdatePhase.Failed));
+            Assert.That(result.FailureKind, Is.EqualTo(UpdateFailureKind.Download));
+        }
+    }
+
+    [Test]
+    public async Task CheckAsync_SourceChangedWhileReadyAndDownloadCancelledByCaller_ReturnsToIdleAsync() {
+        UpdateService service = await CreateReadyServiceAsync();
+        SwitchSource();
+        using CancellationTokenSource cancellation = new();
+        engine.DownloadAsync(Arg.Any<UpdateOffer>(), Arg.Any<IProgress<int>>(), Arg.Any<CancellationToken>())
+            .Returns(_ => {
+                cancellation.Cancel();
+                return Task.FromException(new OperationCanceledException());
+            });
+
+        Assert.ThrowsAsync<OperationCanceledException>(
+            async () => await service.CheckAsync(cancellation.Token)
+        );
+
+        Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Idle));
+    }
+
+    [Test]
+    public async Task CheckAsync_SourceChangedWhileReadyAndDownloadCancelledByUser_StaysAvailableAsync() {
+        UpdateService service = await CreateReadyServiceAsync();
+        SwitchSource();
+        GivenOffer("1.3.0");
+        engine.DownloadAsync(Arg.Any<UpdateOffer>(), Arg.Any<IProgress<int>>(), Arg.Any<CancellationToken>())
+            .Returns(_ => {
+                service.CancelDownload();
+                return Task.FromException(new OperationCanceledException());
+            });
+
+        UpdateState result = await service.CheckAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Phase, Is.EqualTo(UpdatePhase.Available));
+            Assert.That(result.AvailableVersion, Is.EqualTo("1.3.0"));
+        }
+    }
+
+    private void SwitchSource() {
+        feedProvider.GetCustomFeedUrl().Returns("https://other.example.com/feed");
+    }
+
+    [Test]
     public async Task CheckAsync_OfferWithBlankVersion_SetsFailed() {
         engine.CheckAsync(Arg.Any<UpdateSourceSelection>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<UpdateOffer?>(new UpdateOffer { Version = " " }));

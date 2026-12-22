@@ -54,6 +54,7 @@ public interface IUpdateService {
     /// <summary>
     /// 手動檢查更新，不受「自動檢查更新」偏好影響。已有作業進行中時直接回傳目前狀態。
     /// 下載方式為 <see cref="UpdateDownloadMode.Manual" /> 時，檢查到新版本後停在 <see cref="UpdatePhase.Available" />，不下載；該版本已下載並等待重新啟動套用時，直接進入 <see cref="UpdatePhase.Ready" />。
+    /// 就緒狀態下更新來源已改變時，捨棄已就緒的更新，之後沒有新版、檢查失敗或取消都不會回到原本的 <see cref="UpdatePhase.Ready" />。
     /// </summary>
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>檢查結束後的狀態。</returns>
@@ -62,6 +63,10 @@ public interface IUpdateService {
     /// <summary>
     /// 下載目前可用的新版本。只在 <see cref="UpdatePhase.Available" /> 階段有作用，其他階段或已有作業進行中時直接回傳目前狀態。
     /// </summary>
+    /// <remarks>
+    /// 下載前重新解析更新來源。來源與檢查時不同、來源無效或無法取得自訂來源時不下載，狀態改為 <see cref="UpdatePhase.Failed" />，
+    /// <see cref="UpdateState.FailureKind" /> 為 <see cref="UpdateFailureKind.Download" />，需重新檢查更新後再下載。
+    /// </remarks>
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>下載結束後的狀態；使用者以 <see cref="CancelDownload" /> 取消時回到 <see cref="UpdatePhase.Available" />。</returns>
     Task<UpdateState> DownloadAsync(CancellationToken cancellationToken = default);

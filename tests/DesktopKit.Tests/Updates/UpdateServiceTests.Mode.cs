@@ -401,6 +401,108 @@ public sealed partial class UpdateServiceTests {
         Assert.That(result.ReleaseNotes, Is.Null);
     }
 
+    [Test]
+    public async Task DownloadAsync_SourceChangedAfterCheck_FailsWithoutDownloadingAsync() {
+        UpdateService service = await CreateAvailableServiceAsync();
+        feedProvider.GetCustomFeedUrl().Returns("https://other.example.com/feed");
+
+        UpdateState result = await service.DownloadAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Phase, Is.EqualTo(UpdatePhase.Failed));
+            Assert.That(result.FailureKind, Is.EqualTo(UpdateFailureKind.Download));
+            Assert.That(result.FailureReason, Is.EqualTo("更新來源已變更，請重新檢查更新。"));
+            Assert.That(result.AvailableVersion, Is.Null);
+        }
+
+        await engine.DidNotReceiveWithAnyArgs().DownloadAsync(default!, default!, default);
+    }
+
+    [Test]
+    public async Task DownloadAsync_FeedProviderThrows_FailsWithReasonAndCanRetryAsync() {
+        UpdateService service = await CreateAvailableServiceAsync();
+        bool providerFails = true;
+        feedProvider.GetCustomFeedUrl()
+            .Returns(_ => providerFails ? throw new InvalidOperationException("detail") : null);
+
+        UpdateState failed = await service.DownloadAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(failed.Phase, Is.EqualTo(UpdatePhase.Failed));
+            Assert.That(failed.FailureKind, Is.EqualTo(UpdateFailureKind.Download));
+            Assert.That(failed.FailureReason, Is.EqualTo("無法取得自訂更新來源，請稍後再試。"));
+        }
+
+        await engine.DidNotReceiveWithAnyArgs().DownloadAsync(default!, default!, default);
+
+        providerFails = false;
+        await service.CheckAsync();
+        UpdateState retried = await service.DownloadAsync();
+
+        Assert.That(retried.Phase, Is.EqualTo(UpdatePhase.Ready));
+    }
+
+    [Test]
+    public async Task DownloadAsync_SourceBecomesInvalid_FailsWithoutDownloadingAsync() {
+        UpdateService service = await CreateAvailableServiceAsync();
+        feedProvider.GetCustomFeedUrl().Returns("http://insecure.example.com/feed");
+
+        UpdateState result = await service.DownloadAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Phase, Is.EqualTo(UpdatePhase.Failed));
+            Assert.That(result.FailureKind, Is.EqualTo(UpdateFailureKind.Download));
+            Assert.That(result.FailureReason, Is.EqualTo("更新來源必須是 HTTPS 網址，且不可包含帳號密碼。"));
+        }
+
+        await engine.DidNotReceiveWithAnyArgs().DownloadAsync(default!, default!, default);
+    }
+
+    [Test]
+    public async Task DownloadAsync_SameCustomSource_DownloadsToReadyAsync() {
+        feedProvider.GetCustomFeedUrl().Returns("https://feed.example.com/a");
+        UpdateService service = await CreateAvailableServiceAsync();
+
+        UpdateState result = await service.DownloadAsync();
+
+        Assert.That(result.Phase, Is.EqualTo(UpdatePhase.Ready));
+    }
+
+    [Test]
+    public async Task DownloadAsync_RecheckedAfterSourceChanged_DownloadsFromNewSourceAsync() {
+        UpdateService service = await CreateAvailableServiceAsync();
+        feedProvider.GetCustomFeedUrl().Returns("https://other.example.com/feed");
+        await service.DownloadAsync();
+        GivenOffer("2.0.0");
+
+        await service.CheckAsync();
+        UpdateState result = await service.DownloadAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.Phase, Is.EqualTo(UpdatePhase.Ready));
+            Assert.That(result.AvailableVersion, Is.EqualTo("2.0.0"));
+        }
+
+        await engine.Received(1).CheckAsync(
+            Arg.Is<UpdateSourceSelection>(selection => selection.Location == new Uri("https://other.example.com/feed")),
+            Arg.Any<CancellationToken>()
+        );
+        await engine.Received(1).DownloadAsync(
+            Arg.Is<UpdateOffer>(offer => offer.Version == "2.0.0"),
+            Arg.Any<IProgress<int>>(),
+            Arg.Any<CancellationToken>()
+        );
+    }
+
+    private async Task<UpdateService> CreateAvailableServiceAsync() {
+        GivenOffer("1.2.3");
+        preferenceStore.LoadDownloadMode().Returns(UpdateDownloadMode.Manual);
+        UpdateService service = CreateService();
+        await service.CheckAsync();
+        Assert.That(service.State.Phase, Is.EqualTo(UpdatePhase.Available));
+        return service;
+    }
+
     private void GivenOfferWithNotes(string version, string notes) {
         engine.CheckAsync(Arg.Any<UpdateSourceSelection>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<UpdateOffer?>(new UpdateOffer { Version = version, ReleaseNotes = notes }));
