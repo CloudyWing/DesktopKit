@@ -26,7 +26,9 @@ public partial class UpdateSettingsPanel : ComponentBase, IDisposable {
     /// <summary>
     /// 取得或設定標題下方的說明文字。
     /// </summary>
-    /// <value>為 <see langword="null" /> 時使用語系資源的預設文字。</value>
+    /// <value>
+    /// 為 <see langword="null" /> 時使用語系資源的預設文字；<see cref="ShowDownloadMode" /> 為 <see langword="false" /> 時改用不提及下載方式的預設文字。
+    /// </value>
     [Parameter]
     public string? Description { get; set; }
 
@@ -36,6 +38,19 @@ public partial class UpdateSettingsPanel : ComponentBase, IDisposable {
     /// <value>為 <see langword="null" /> 時使用語系資源的預設文字。</value>
     [Parameter]
     public string? AutoCheckLabel { get; set; }
+
+    /// <summary>
+    /// 取得或設定一個值，用以指出是否顯示下載模式選項。
+    /// </summary>
+    /// <remarks>
+    /// 為 <see langword="false" /> 時不顯示下載模式選項。此設定只影響顯示，不改變生效的模式；
+    /// 生效的模式仍是已保存的偏好，沒有保存時才是 <see cref="DesktopKitUpdateOptions.DefaultDownloadMode" />。
+    /// 隱藏時也不顯示手動下載模式的內建提示，<see cref="ManualModeHint" /> 指定的文字照常顯示；
+    /// <see cref="Description" /> 未指定時改用不提及下載方式的預設說明。
+    /// </remarks>
+    /// <value>預設為 <see langword="true" />。</value>
+    [Parameter]
+    public bool ShowDownloadMode { get; set; } = true;
 
     /// <summary>
     /// 取得或設定更新模式選項群組的標題。
@@ -145,7 +160,9 @@ public partial class UpdateSettingsPanel : ComponentBase, IDisposable {
     /// <summary>
     /// 取得或設定手動下載模式下，新版本可用時的提示文字。
     /// </summary>
-    /// <value>為 <see langword="null" /> 時使用語系資源的預設文字。</value>
+    /// <value>
+    /// 為 <see langword="null" /> 時使用語系資源的預設文字；<see cref="ShowDownloadMode" /> 為 <see langword="false" /> 時不顯示預設文字，指定的文字照常顯示。
+    /// </value>
     [Parameter]
     public string? ManualModeHint { get; set; }
 
@@ -201,7 +218,8 @@ public partial class UpdateSettingsPanel : ComponentBase, IDisposable {
 
     private string TitleText => Title ?? UpdateTexts.DefaultTitle;
 
-    private string DescriptionText => Description ?? UpdateTexts.DefaultDescription;
+    private string DescriptionText => Description
+        ?? (ShowDownloadMode ? UpdateTexts.DefaultDescription : UpdateTexts.DefaultDescriptionWithoutDownloadMode);
 
     private string AutoCheckLabelText => AutoCheckLabel ?? UpdateTexts.AutoCheckLabel;
 
@@ -283,7 +301,12 @@ public partial class UpdateSettingsPanel : ComponentBase, IDisposable {
                 return DownloadCancelledHintText;
             }
 
-            return DownloadMode == UpdateDownloadMode.Manual ? ManualModeHintText : null;
+            if (DownloadMode != UpdateDownloadMode.Manual) {
+                return null;
+            }
+
+            // 內建提示提及下載模式，選項隱藏時使用者看不到該模式，因此只顯示呼叫端指定的文字。
+            return ShowDownloadMode ? ManualModeHintText : ManualModeHint;
         }
     }
 

@@ -10,13 +10,15 @@
     <MudText Typo="Typo.body2" Class="mud-text-secondary">@DescriptionText</MudText>
     @if (State.Phase != UpdatePhase.ManagedByStore) {
         <MudSwitch T="bool" Color="Color.Primary" Label="@AutoCheckLabelText" Value="@AutoCheckEnabled" ValueChanged="@OnAutoCheckChangedAsync" />
-        <fieldset class="dk-radio-fieldset">
-            <legend class="dk-field-label">@ModeLegendText</legend>
-            <MudRadioGroup T="UpdateDownloadMode" Value="@DownloadMode" ValueChanged="@OnModeChangedAsync">
-                <MudRadio T="UpdateDownloadMode" Value="@UpdateDownloadMode.Automatic" Color="Color.Primary">@ResolvedAutomaticModeText</MudRadio>
-                <MudRadio T="UpdateDownloadMode" Value="@UpdateDownloadMode.Manual" Color="Color.Primary">@ResolvedManualModeText</MudRadio>
-            </MudRadioGroup>
-        </fieldset>
+        @if (ShowDownloadMode) {
+            <fieldset class="dk-radio-fieldset">
+                <legend class="dk-field-label">@ModeLegendText</legend>
+                <MudRadioGroup T="UpdateDownloadMode" Value="@DownloadMode" ValueChanged="@OnModeChangedAsync">
+                    <MudRadio T="UpdateDownloadMode" Value="@UpdateDownloadMode.Automatic" Color="Color.Primary">@ResolvedAutomaticModeText</MudRadio>
+                    <MudRadio T="UpdateDownloadMode" Value="@UpdateDownloadMode.Manual" Color="Color.Primary">@ResolvedManualModeText</MudRadio>
+                </MudRadioGroup>
+            </fieldset>
+        }
     }
     <div class="dk-sub-panel" aria-live="polite" aria-atomic="true">
         @switch (State.Phase) {

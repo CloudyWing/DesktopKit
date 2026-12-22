@@ -1,1 +1,3 @@
 #nullable enable
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ShowDownloadMode.get -> bool
+CloudyWing.DesktopKit.Updates.MudBlazor.UpdateSettingsPanel.ShowDownloadMode.set -> void

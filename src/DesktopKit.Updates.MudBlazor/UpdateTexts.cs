@@ -13,6 +13,8 @@ internal static class UpdateTexts {
 
     public static string DefaultDescription => Localizer["UpdateTexts.DefaultDescription"];
 
+    public static string DefaultDescriptionWithoutDownloadMode => Localizer["UpdateTexts.DefaultDescriptionWithoutDownloadMode"];
+
     public static string AutoCheckLabel => Localizer["UpdateTexts.AutoCheckLabel"];
 
     public static string ModeLegend => Localizer["UpdateTexts.ModeLegend"];

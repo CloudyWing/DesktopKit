@@ -114,6 +114,16 @@ public sealed class UpdateComponentEnglishTextTests : ComponentTestFixture {
         }
     }
 
+    [TestCase(true, "Choose how the app checks for and downloads updates, or check now.")]
+    [TestCase(false, "Choose whether the app checks for updates automatically, or check now.")]
+    public void UpdateSettingsPanel_DefaultDescription_DependsOnModeVisibility(bool showDownloadMode, string expected) {
+        IRenderedComponent<UpdateSettingsPanel> cut = Context.Render<UpdateSettingsPanel>(parameters => parameters
+            .Add(panel => panel.ShowDownloadMode, showDownloadMode)
+        );
+
+        Assert.That(cut.GetVisibleText(), Does.Contain(expected));
+    }
+
     [Test]
     public void UpdateReadyIndicator_Ready_ShowsEnglishLabelAndAccessibleName() {
         GivenState(UpdatePhase.Ready, "1.2.3");

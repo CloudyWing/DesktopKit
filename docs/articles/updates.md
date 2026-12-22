@@ -131,6 +131,18 @@ services.AddDesktopKitUpdates("https://github.com/your-name/your-app", options =
 });
 ```
 
+### 固定下載模式
+
+App 只提供一種下載方式時，以 `DefaultDownloadMode` 指定模式，並隱藏面板的更新模式選項：
+
+```razor
+<UpdateSettingsPanel ShowDownloadMode="false" />
+```
+
+隱藏時，面板的預設說明文字也不提下載方式，以 `Description` 指定的文字照常顯示。`ShowDownloadMode` 只影響顯示。使用者先前儲存過下載模式時，生效的仍是儲存的值；這類 App 需要固定模式時，在啟動時呼叫 `SetDownloadModeAsync`，或讓 `LoadDownloadMode()` 回傳固定的值。
+
+### 檔案型偏好儲存
+
 套件也提供檔案型的實作，需要先呼叫 `AddDesktopKitStorage`（見「[註冊服務](getting-started.md#註冊服務)」）。`FileThemePreferenceStore` 把主題模式存成資料目錄內的 `theme.json`，內容形如 `{ "Mode": "Dark" }`。`FileUpdatePreferenceStore` 把「自動檢查更新」與下載模式存成 `updates.json`，內容形如 `{ "AutoCheckEnabled": true, "DownloadMode": "Manual" }`，尚未儲存下載模式時沒有 `DownloadMode` 欄位。兩者的第二個建構函式參數可改檔案的相對路徑。
 
 ```csharp

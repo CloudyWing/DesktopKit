@@ -18,6 +18,9 @@
   <data name="UpdateTexts.DefaultDescription" xml:space="preserve">
     <value>設定自動檢查更新與新版下載方式，或立即手動檢查更新。</value>
   </data>
+  <data name="UpdateTexts.DefaultDescriptionWithoutDownloadMode" xml:space="preserve">
+    <value>設定自動檢查更新，或立即手動檢查更新。</value>
+  </data>
   <data name="UpdateTexts.AutoCheckLabel" xml:space="preserve">
     <value>自動檢查更新</value>
   </data>

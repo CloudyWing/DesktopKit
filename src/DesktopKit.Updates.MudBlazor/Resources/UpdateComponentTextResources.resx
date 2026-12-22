@@ -18,6 +18,9 @@
   <data name="UpdateTexts.DefaultDescription" xml:space="preserve">
     <value>Choose how the app checks for and downloads updates, or check now.</value>
   </data>
+  <data name="UpdateTexts.DefaultDescriptionWithoutDownloadMode" xml:space="preserve">
+    <value>Choose whether the app checks for updates automatically, or check now.</value>
+  </data>
   <data name="UpdateTexts.AutoCheckLabel" xml:space="preserve">
     <value>Check for updates automatically</value>
   </data>
