@@ -79,6 +79,36 @@ jobs:
           name: nupkg
           path: artifacts/*.nupkg
 
+  # 以發佈流程使用的 action 打包但不上傳，使打包路徑的設定錯誤在發佈前出現。project-path 須與 release.yml 一致。
+  release-pack:
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      DOTNET_NOLOGO: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # MinVer 依 git tag 計算版號，需要完整歷史
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Pack
+        uses: CloudyWing/devops-templates/.github/actions/nuget-publish@v1
+        with:
+          pack-only: 'true'
+
+      - name: Pack templates
+        uses: CloudyWing/devops-templates/.github/actions/nuget-publish@v1
+        with:
+          project-path: ./templates/DesktopKit.Templates/DesktopKit.Templates.csproj
+          artifacts-path: ./artifacts-templates
+          pack-only: 'true'
+
   # 以打包後的範本產生 App，確認 MSIX 打包規則可用：產出的 .msix 存在，且 manifest 的版本為四段。
   template-msix:
     runs-on: windows-latest

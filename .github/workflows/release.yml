@@ -1,14 +1,20 @@
 name: Release
 
 # push vX.Y.Z tag 時：驗證 → 建立 GitHub Release → 以 Trusted Publishing 發佈 NuGet。
-# 手動觸發（workflow_dispatch）時只執行 probe：取得 nuget.org 臨時憑證但不 push，
-# 用來在不發版的情況下驗證 Trusted Publishing policy 綁定。
+# 手動觸發（workflow_dispatch）時依 templates-tag 決定動作：
+# - 留空：只執行 probe，取得 nuget.org 臨時憑證但不 push，用來在不發版的情況下驗證 Trusted Publishing policy 綁定。
+# - 填入既有的版本標籤：由該標籤打包並發佈專案範本套件，用於標籤發佈時範本未能發佈的情況。
 
 on:
   push:
     tags:
       - 'v*.*.*'
   workflow_dispatch:
+    inputs:
+      templates-tag:
+        description: 要補發專案範本套件的版本標籤（例如 v1.2.3），留空時只驗證發佈憑證。
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -57,17 +63,47 @@ jobs:
           nuget-user: CloudyWing
           expected-version: ${{ github.ref_name }}
 
-      # 專案範本不在 src 下，另行打包發佈
+      # 專案範本不在 src 下，另行打包發佈。必須指定專案檔：範本內容含套件版本尚未填入的 App 專案，不能單獨打包。
       - name: Pack and publish templates
         uses: CloudyWing/devops-templates/.github/actions/nuget-publish@v1
         with:
           nuget-user: CloudyWing
-          project-path: ./templates
+          project-path: ./templates/DesktopKit.Templates/DesktopKit.Templates.csproj
           artifacts-path: ./artifacts-templates
           expected-version: ${{ github.ref_name }}
 
+  publish-templates:
+    if: github.event_name == 'workflow_dispatch' && inputs.templates-tag != ''
+    runs-on: windows-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      DOTNET_NOLOGO: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.templates-tag }}
+          # MinVer 依 git tag 計算版號，需要完整歷史
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Pack and publish templates
+        uses: CloudyWing/devops-templates/.github/actions/nuget-publish@v1
+        with:
+          nuget-user: CloudyWing
+          project-path: ./templates/DesktopKit.Templates/DesktopKit.Templates.csproj
+          artifacts-path: ./artifacts-templates
+          expected-version: ${{ inputs.templates-tag }}
+
   probe:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.templates-tag == ''
     runs-on: windows-latest
     permissions:
       id-token: write
