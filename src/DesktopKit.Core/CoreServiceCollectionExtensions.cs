@@ -111,6 +111,7 @@ public static class CoreServiceCollectionExtensions {
     /// 已註冊自己的 <see cref="IBusyCoordinator" /> 時不註冊 <see cref="IOperationKeyMonitor" />，由 App 自行提供或不使用作業鍵觀察。
     /// 同樣地，註冊 <see cref="BusyCoordinator" /> 時另以 <see cref="IOperationTracker" /> 解析為同一個實例，供具名作業、進度與單一作業取消使用；
     /// 已註冊自己的 <see cref="IBusyCoordinator" /> 時不註冊 <see cref="IOperationTracker" />。
+    /// <see cref="IAcceptingMonitor" /> 依相同規則註冊。
     /// 註冊與解析服務時不做任何 I/O。容器中有 <see cref="ILogger{TCategoryName}" /> 時，事件處理常式擲出的例外會被記錄。
     /// </remarks>
     /// <param name="services">服務集合。</param>
@@ -128,6 +129,7 @@ public static class CoreServiceCollectionExtensions {
         services.TryAddSingleton<IBusyCoordinator>(provider => provider.GetRequiredService<BusyCoordinator>());
         services.TryAddSingleton<IOperationKeyMonitor>(provider => provider.GetRequiredService<BusyCoordinator>());
         services.TryAddSingleton<IOperationTracker>(provider => provider.GetRequiredService<BusyCoordinator>());
+        services.TryAddSingleton<IAcceptingMonitor>(provider => provider.GetRequiredService<BusyCoordinator>());
 
         return services;
     }

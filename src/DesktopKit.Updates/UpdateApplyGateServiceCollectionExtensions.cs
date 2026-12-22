@@ -18,7 +18,7 @@ public static class UpdateApplyGateServiceCollectionExtensions {
     /// （例如先呼叫 <c>AddDesktopKitBusyCoordinator</c>），否則解析會擲出 <see cref="InvalidOperationException" />。
     /// </remarks>
     /// <param name="services">服務集合。</param>
-    /// <param name="configure">調整原因文字的委派。</param>
+    /// <param name="configure">調整閘門選項的委派。</param>
     /// <returns>服務集合。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="services" /> 為 <see langword="null" />。</exception>
     public static IServiceCollection AddDesktopKitBusyUpdateApplyGate(

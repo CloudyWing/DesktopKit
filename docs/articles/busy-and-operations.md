@@ -4,7 +4,7 @@
 
 ## 忙碌狀態協調
 
-`IBusyCoordinator` 記錄進行中的作業，並讓需要獨佔的動作（套用更新、關閉前等待）等作業結束。`AddDesktopKitBusyCoordinator` 註冊 `BusyCoordinator`，`IBusyCoordinator` 與 `BusyCoordinator` 解析為同一個執行個體。`BusyCoordinator` 同時實作選用介面 `IOperationKeyMonitor` 與 `IOperationTracker`，兩者以同一個執行個體一併註冊。App 已註冊自己的 `IBusyCoordinator` 時不覆蓋，也不註冊 `BusyCoordinator` 與這兩個介面，由 App 自行提供。更新閘門以 `AddDesktopKitBusyUpdateApplyGate` 接上（見「[決定何時可以套用更新](updates.md#決定何時可以套用更新)」），WebView 重建與關閉流程以 `Recovery.BusyCoordinator` 與 `WindowCloseOptions.BusyCoordinator` 接上。
+`IBusyCoordinator` 記錄進行中的作業，並讓需要獨佔的動作（套用更新、關閉前等待）等作業結束。`AddDesktopKitBusyCoordinator` 註冊 `BusyCoordinator`，`IBusyCoordinator` 與 `BusyCoordinator` 解析為同一個執行個體。`BusyCoordinator` 同時實作選用介面 `IOperationKeyMonitor`、`IOperationTracker` 與 `IAcceptingMonitor`，三者以同一個執行個體一併註冊。App 已註冊自己的 `IBusyCoordinator` 時不覆蓋，也不註冊 `BusyCoordinator` 與這三個介面，由 App 自行提供。更新閘門以 `AddDesktopKitBusyUpdateApplyGate` 接上（見「[決定何時可以套用更新](updates.md#決定何時可以套用更新)」），WebView 重建與關閉流程以 `Recovery.BusyCoordinator` 與 `WindowCloseOptions.BusyCoordinator` 接上。
 
 ```csharp
 services.AddDesktopKitBusyCoordinator();
@@ -22,12 +22,14 @@ await ExportAsync(lease.CancellationToken);
 - `IsBusy` 在有進行中的作業或有獨佔保留時為 `true`，同步讀取、不擲出例外，只在內部鎖內讀取狀態，不會等待作業結束。`BusyChanged` 在 `IsBusy` 轉換時觸發，事件不帶值，處理常式一律讀取 `IsBusy` 取得最新狀態。跨執行緒的送達順序不保證，可能收到與目前狀態相同的事件。處理常式擲出的例外會被記錄，不影響其他處理常式。
 - `AcquireExclusiveAsync` 先等前一個獨佔釋放，再讓新作業等待，最後等進行中的作業全部結束。取得期間 `IsBusy` 為 `true`，釋放後新作業才能進入。
 - `StopAccepting()` 之後登記作業與取得獨佔都擲出 `OperationCanceledException`，正在等待登記作業或取得獨佔的呼叫也會被喚醒並擲出；`WaitForIdleAsync` 不受影響，仍等到進行中的作業結束。預設會取消進行中作業的權杖，傳入 `new StopAcceptingOptions { CancelActiveOperations = false }` 則不取消，之後再呼叫 `StopAccepting()` 才取消。已被取消的租約不會還原。
+- `IAcceptingMonitor.AcceptingChanged` 在 `IsAccepting` 實際改變時觸發。`StopAccepting()` 與 `ResumeAccepting()` 不觸發 `BusyChanged`，需要反映接受狀態的畫面訂閱 `AcceptingChanged`。
 - `ResumeAccepting()` 恢復接受新作業，恢復後登記的租約，其權杖為未取消狀態。未曾停止時無作用。
 - `WaitForIdleAsync` 等到進行中的作業數為 0，只計作業，持有獨佔租約不阻擋。
 
 封裝的更新閘門 `BusyCoordinatorUpdateApplyGate`（由 `AddDesktopKitBusyUpdateApplyGate` 註冊）把 `IBusyCoordinator` 轉接為 `IUpdateApplyGate`：
 
-- `GetAvailability()` 只依 `IsBusy` 判定。有進行中的作業時回報不可套用，原因為 `BusyReason`（協調器已停止接受新作業時為 `ClosingReason`），兩者未設定時為目前 UI 語系的預設文字。更新面板因此停用「套用並重新啟動」，與「[決定何時可以套用更新](updates.md#決定何時可以套用更新)」中「可等待」的自寫閘門讓按鈕保持可按不同。作業排空後 `IsBusy` 為 `false`，因此關閉時套用在 `StopAccepting()` 之後仍可套用。
+- `GetAvailability()` 預設只依 `IsBusy` 判定。有進行中的作業時回報不可套用，原因為 `BusyReason`（協調器已停止接受新作業時為 `ClosingReason`），兩者未設定時為目前 UI 語系的預設文字。更新面板因此停用「套用並重新啟動」，與「[決定何時可以套用更新](updates.md#決定何時可以套用更新)」中「可等待」的自寫閘門讓按鈕保持可按不同。作業排空後 `IsBusy` 為 `false`，因此關閉時套用在 `StopAccepting()` 之後仍可套用。
+- `WaitForBusyOperations` 設為 `true`（預設 `false`）時，有作業進行中仍回報可套用，按鈕保持可按，按下後等待作業結束才套用。等待上限為 `DesktopKitUpdateOptions.ApplyGateTimeout`（預設 30 秒），等待期間新作業不會開始。協調器已停止接受新作業後，仍依 `IsBusy` 判定。關閉時套用只看 `GetAvailability()` 而不等待，因此啟用後若在協調器仍接受作業時關閉，不會因作業進行中而略過套用。協調器實作 `IAcceptingMonitor` 時，接受狀態改變也會觸發閘門的 `AvailabilityChanged`，例如關閉逾時後恢復接受作業，按鈕隨即恢復可按；App 自行實作的協調器需要相同行為時一併實作該介面。
 - `EnterAsync` 取得協調器的獨佔租約，套用期間 `IsBusy` 為 `true`，新作業等待，套用途中不會開始新作業。等待涵蓋檢查之後才開始的作業，以及程式化呼叫 `ApplyAndRestartAsync` 的情形。協調器已停止接受時回傳拒絕。等待獨佔期間協調器被停止（呼叫端的權杖未取消）時同樣回傳拒絕；呼叫端的權杖或 `ApplyGateTimeout` 造成的取消原樣擲出，`UpdateService` 據此區分取消與逾時。
 - `AvailabilityChanged` 在第一個訂閱者出現時才訂閱協調器的 `BusyChanged`，最後一個訂閱者移除時取消，閘門本身不需要釋放。
 - 使用者關閉視窗時，等待排空的 `EnterAsync` 因協調器停止而回傳拒絕，關閉繼續。套用已取得獨佔租約時，關閉流程不等待獨佔租約，因此不等待套用結束。

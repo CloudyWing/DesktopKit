@@ -89,6 +89,7 @@ services.AddDesktopKitUpdates("https://github.com/owner/repo");
 ```
 
 - `AddDesktopKitBusyUpdateApplyGate` 與 `AddDesktopKitUpdates` 的呼叫順序不拘。App 已註冊自己的 `IUpdateApplyGate` 時不覆蓋。解析閘門需要已註冊 `IBusyCoordinator`，因此要先呼叫 `AddDesktopKitBusyCoordinator`。
+- 需要讓使用者在作業進行中也能按下套用時，設定 `options.WaitForBusyOperations = true`，按下後等待作業結束再套用。使用自訂的 `IBusyCoordinator` 時，另實作 `IAcceptingMonitor`，按鈕才會在停止或恢復接受作業時立即更新。
 - 封裝閘門的判定、套用與關閉時的行為見「[忙碌狀態協調](busy-and-operations.md#忙碌狀態協調)」。
 
 ## 套用前的準備作業

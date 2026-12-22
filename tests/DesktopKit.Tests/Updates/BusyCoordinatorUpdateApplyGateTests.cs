@@ -322,6 +322,91 @@ public sealed class BusyCoordinatorUpdateApplyGateTests {
         Assert.Throws<ArgumentException>(() => new BusyCoordinatorUpdateApplyGate(new FakeBusyCoordinator(), options));
     }
 
+    [Test]
+    public void Options_Default_DoesNotWaitForBusyOperations() {
+        Assert.That(new BusyCoordinatorUpdateApplyGateOptions().WaitForBusyOperations, Is.False);
+    }
+
+    [Test]
+    public async Task GetAvailability_WaitEnabledAndOperationRunning_CanApplyWithoutReasonAsync() {
+        BusyCoordinator coordinator = new();
+        BusyCoordinatorUpdateApplyGate gate = new(coordinator, WaitOptions());
+        IOperationLease lease = await coordinator.BeginOperationAsync();
+
+        UpdateApplyAvailability availability = gate.GetAvailability();
+        await lease.DisposeAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(availability.CanApply, Is.True);
+            Assert.That(availability.Reason, Is.Null);
+        }
+    }
+
+    [Test]
+    public async Task GetAvailability_WaitEnabledAndExclusiveHeld_CanApplyAsync() {
+        BusyCoordinator coordinator = new();
+        BusyCoordinatorUpdateApplyGate gate = new(coordinator, WaitOptions());
+        IAsyncDisposable exclusive = await coordinator.AcquireExclusiveAsync();
+
+        UpdateApplyAvailability availability = gate.GetAvailability();
+        await exclusive.DisposeAsync();
+
+        Assert.That(availability.CanApply, Is.True);
+    }
+
+    [Test]
+    public async Task GetAvailability_WaitEnabledStoppedAndBusy_ReturnsClosingReasonAsync() {
+        BusyCoordinator coordinator = new();
+        BusyCoordinatorUpdateApplyGate gate = new(coordinator, WaitOptions());
+        IOperationLease lease = await coordinator.BeginOperationAsync();
+        coordinator.StopAccepting(new StopAcceptingOptions { CancelActiveOperations = false });
+
+        UpdateApplyAvailability busy = gate.GetAvailability();
+        await lease.DisposeAsync();
+        UpdateApplyAvailability idle = gate.GetAvailability();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(busy.CanApply, Is.False);
+            Assert.That(busy.Reason, Is.EqualTo("應用程式正在關閉，無法套用更新。"));
+            Assert.That(idle.CanApply, Is.True);
+        }
+    }
+
+    [Test]
+    public async Task AvailabilityChanged_StopAndResumeWhileBusy_RaisedForEachTransitionAsync() {
+        BusyCoordinator coordinator = new();
+        BusyCoordinatorUpdateApplyGate gate = new(coordinator, WaitOptions());
+        IOperationLease lease = await coordinator.BeginOperationAsync();
+        List<bool> canApply = [];
+        gate.AvailabilityChanged += (_, _) => canApply.Add(gate.GetAvailability().CanApply);
+
+        coordinator.StopAccepting(new StopAcceptingOptions { CancelActiveOperations = false });
+        coordinator.ResumeAccepting();
+        List<bool> observed = [.. canApply];
+        await lease.DisposeAsync();
+
+        Assert.That(observed, Is.EqualTo(new[] { false, true }));
+    }
+
+    [Test]
+    public void AvailabilityChanged_LastSubscriberRemoved_StopsForwardingAcceptingChanges() {
+        BusyCoordinator coordinator = new();
+        BusyCoordinatorUpdateApplyGate gate = new(coordinator);
+        int raised = 0;
+        EventHandler handler = (_, _) => raised++;
+
+        gate.AvailabilityChanged += handler;
+        coordinator.StopAccepting();
+        gate.AvailabilityChanged -= handler;
+        coordinator.ResumeAccepting();
+
+        Assert.That(raised, Is.EqualTo(1));
+    }
+
+    private static BusyCoordinatorUpdateApplyGateOptions WaitOptions() {
+        return new BusyCoordinatorUpdateApplyGateOptions { WaitForBusyOperations = true };
+    }
+
     private sealed class FakeBusyCoordinator : IBusyCoordinator {
         private EventHandler? busyChanged;
 

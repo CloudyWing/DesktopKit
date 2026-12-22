@@ -4,10 +4,11 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CloudyWing.DesktopKit.Core;
 
 /// <summary>
-/// <see cref="IBusyCoordinator" /> 的實作，另實作 <see cref="IOperationKeyMonitor" /> 與 <see cref="IOperationTracker" />。
+/// <see cref="IBusyCoordinator" /> 的實作，另實作 <see cref="IOperationKeyMonitor" />、<see cref="IOperationTracker" />
+/// 與 <see cref="IAcceptingMonitor" />。
 /// 所有狀態以單一內部鎖保護，事件與完成通知都在鎖之外觸發。
 /// </summary>
-public sealed partial class BusyCoordinator : IBusyCoordinator, IOperationKeyMonitor, IOperationTracker {
+public sealed partial class BusyCoordinator : IBusyCoordinator, IOperationKeyMonitor, IOperationTracker, IAcceptingMonitor {
     private readonly Lock sync = new();
     private readonly SemaphoreSlim exclusiveGate = new(1, 1);
     private readonly Dictionary<string, KeyedGate> keyedGates = new(StringComparer.Ordinal);
@@ -39,6 +40,9 @@ public sealed partial class BusyCoordinator : IBusyCoordinator, IOperationKeyMon
 
     /// <inheritdoc />
     public event EventHandler? ActivityChanged;
+
+    /// <inheritdoc />
+    public event EventHandler? AcceptingChanged;
 
     /// <inheritdoc />
     public bool IsBusy {
@@ -304,7 +308,9 @@ public sealed partial class BusyCoordinator : IBusyCoordinator, IOperationKeyMon
         bool cancelActiveOperations = options?.CancelActiveOperations ?? true;
         CancellationTokenSource wake;
         CancellationTokenSource? cancel = null;
+        bool changed;
         lock (sync) {
+            changed = !stopped;
             stopped = true;
 
             // 在鎖內先把來源換成新的，被換下的來源在鎖外取消。停止期間不會有新的等待者連結新來源，
@@ -318,16 +324,29 @@ public sealed partial class BusyCoordinator : IBusyCoordinator, IOperationKeyMon
         }
 
         // 取消會同步執行已登記的回呼（外部程式碼），不得在任何鎖內呼叫。
-        wake.Cancel();
-        cancel?.Cancel();
+        // 回呼擲出的例外照常傳給呼叫端，但接受狀態已變更，事件仍須通知訂閱者。
+        try {
+            wake.Cancel();
+            cancel?.Cancel();
+        } finally {
+            if (changed) {
+                RaiseAcceptingChanged();
+            }
+        }
     }
 
     /// <inheritdoc />
     public void ResumeAccepting() {
+        bool changed;
         lock (sync) {
+            changed = stopped;
             // 停止時已換成新的來源。只經 StopAccepting(new StopAcceptingOptions { CancelActiveOperations = false }) 停止時，
             // 仍有效的取消來源保留，被它連結的進行中租約日後仍可由 CancelActiveOperations 為 true 的 StopAccepting 取消。
             stopped = false;
+        }
+
+        if (changed) {
+            RaiseAcceptingChanged();
         }
     }
 
@@ -482,6 +501,21 @@ public sealed partial class BusyCoordinator : IBusyCoordinator, IOperationKeyMon
         }
     }
 
+    private void RaiseAcceptingChanged() {
+        EventHandler? handlers = AcceptingChanged;
+        if (handlers is null) {
+            return;
+        }
+
+        foreach (Delegate handler in handlers.GetInvocationList()) {
+            try {
+                ((EventHandler)handler)(this, EventArgs.Empty);
+            } catch (Exception exception) {
+                TryLog(LogAcceptingHandlerFailed, exception);
+            }
+        }
+    }
+
     private void RaiseKeyActivityChanged(string key, bool isActive) {
         EventHandler<OperationKeyActivityEventArgs>? handlers = KeyActivityChanged;
         if (handlers is null) {
@@ -515,6 +549,9 @@ public sealed partial class BusyCoordinator : IBusyCoordinator, IOperationKeyMon
 
     [LoggerMessage(EventId = 2303, Level = LogLevel.Warning, Message = "ActivityChanged 事件的處理常式擲出例外，已略過。")]
     private partial void LogActivityHandlerFailed(Exception exception);
+
+    [LoggerMessage(EventId = 2304, Level = LogLevel.Warning, Message = "AcceptingChanged 事件的處理常式擲出例外，已略過。")]
+    private partial void LogAcceptingHandlerFailed(Exception exception);
 
     private sealed class KeyedGate {
         public SemaphoreSlim Semaphore { get; } = new(1, 1);

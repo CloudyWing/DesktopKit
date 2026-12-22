@@ -5,15 +5,18 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CloudyWing.DesktopKit.Updates;
 
 /// <summary>
-/// 把 <see cref="IBusyCoordinator" /> 轉接為 <see cref="IUpdateApplyGate" />：有作業進行中時回報不可套用，套用期間持有協調器的獨佔租約。
+/// 把 <see cref="IBusyCoordinator" /> 轉接為 <see cref="IUpdateApplyGate" />：有作業進行中時預設回報不可套用，套用期間持有協調器的獨佔租約。
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="GetAvailability" /> 只依 <see cref="IBusyCoordinator.IsBusy" /> 判定，不看 <see cref="IBusyCoordinator.IsAccepting" />：
+/// <see cref="GetAvailability" /> 預設只依 <see cref="IBusyCoordinator.IsBusy" /> 判定：
 /// 關閉時套用在協調器停止接受並等到閒置之後才執行，此時必須回報可套用。
+/// <see cref="BusyCoordinatorUpdateApplyGateOptions.WaitForBusyOperations" /> 為 <see langword="true" /> 時，
+/// <see cref="IBusyCoordinator.IsAccepting" /> 為 <see langword="true" /> 期間即使忙碌也回報可套用。
 /// </para>
 /// <para>
 /// 本類別只持有協調器的參考，延遲訂閱 <see cref="IBusyCoordinator.BusyChanged" />（第一個訂閱者出現時才訂閱，最後一個移除時取消），
+/// 協調器另實作 <see cref="IAcceptingMonitor" /> 時一併訂閱 <see cref="IAcceptingMonitor.AcceptingChanged" />，
 /// 因此不需要釋放。關閉時套用在服務容器釋放之後才使用本類別，這個設計使其不受容器釋放影響。
 /// </para>
 /// </remarks>
@@ -21,6 +24,7 @@ public sealed partial class BusyCoordinatorUpdateApplyGate : IUpdateApplyGate {
     private readonly IBusyCoordinator coordinator;
     private readonly string? busyReasonOverride;
     private readonly string? closingReasonOverride;
+    private readonly bool waitForBusyOperations;
     private readonly ILogger logger;
     private readonly Lock sync = new();
     private EventHandler? availabilityChanged;
@@ -30,7 +34,7 @@ public sealed partial class BusyCoordinatorUpdateApplyGate : IUpdateApplyGate {
     /// 初始化 <see cref="BusyCoordinatorUpdateApplyGate" /> 類別的新執行個體。
     /// </summary>
     /// <param name="coordinator">忙碌狀態協調器。</param>
-    /// <param name="options">原因文字選項；未傳入時使用預設文字。</param>
+    /// <param name="options">忙碌等待與原因文字選項；未傳入時使用預設值。</param>
     /// <param name="logger">記錄器；未傳入時不記錄。</param>
     /// <exception cref="ArgumentNullException"><paramref name="coordinator" /> 為 <see langword="null" />。</exception>
     /// <exception cref="ArgumentException"><paramref name="options" /> 的原因文字為空白。</exception>
@@ -53,6 +57,7 @@ public sealed partial class BusyCoordinatorUpdateApplyGate : IUpdateApplyGate {
         this.coordinator = coordinator;
         busyReasonOverride = options.BusyReason;
         closingReasonOverride = options.ClosingReason;
+        waitForBusyOperations = options.WaitForBusyOperations;
         this.logger = logger ?? NullLogger<BusyCoordinatorUpdateApplyGate>.Instance;
     }
 
@@ -67,7 +72,11 @@ public sealed partial class BusyCoordinatorUpdateApplyGate : IUpdateApplyGate {
             lock (sync) {
                 availabilityChanged += value;
                 if (!isSubscribed && availabilityChanged is not null) {
-                    coordinator.BusyChanged += OnBusyChanged;
+                    coordinator.BusyChanged += OnCoordinatorChanged;
+                    if (coordinator is IAcceptingMonitor monitor) {
+                        monitor.AcceptingChanged += OnCoordinatorChanged;
+                    }
+
                     isSubscribed = true;
                 }
             }
@@ -76,7 +85,11 @@ public sealed partial class BusyCoordinatorUpdateApplyGate : IUpdateApplyGate {
             lock (sync) {
                 availabilityChanged -= value;
                 if (isSubscribed && availabilityChanged is null) {
-                    coordinator.BusyChanged -= OnBusyChanged;
+                    coordinator.BusyChanged -= OnCoordinatorChanged;
+                    if (coordinator is IAcceptingMonitor monitor) {
+                        monitor.AcceptingChanged -= OnCoordinatorChanged;
+                    }
+
                     isSubscribed = false;
                 }
             }
@@ -85,7 +98,7 @@ public sealed partial class BusyCoordinatorUpdateApplyGate : IUpdateApplyGate {
 
     /// <inheritdoc />
     public UpdateApplyAvailability GetAvailability() {
-        if (!coordinator.IsBusy) {
+        if (!coordinator.IsBusy || (waitForBusyOperations && coordinator.IsAccepting)) {
             return new UpdateApplyAvailability { CanApply = true };
         }
 
@@ -117,7 +130,7 @@ public sealed partial class BusyCoordinatorUpdateApplyGate : IUpdateApplyGate {
         }
     }
 
-    private void OnBusyChanged(object? sender, EventArgs e) {
+    private void OnCoordinatorChanged(object? sender, EventArgs e) {
         EventHandler? handlers;
         lock (sync) {
             handlers = availabilityChanged;
