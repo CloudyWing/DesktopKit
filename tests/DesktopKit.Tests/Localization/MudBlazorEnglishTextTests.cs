@@ -228,4 +228,28 @@ public sealed class MudBlazorEnglishTextTests : ComponentTestFixture {
     private enum CloseOption {
         Exit
     }
+
+    [TestCase(ExternalLaunchStatus.Started, "Opened the data folder: C:\\data")]
+    [TestCase(ExternalLaunchStatus.Rejected, "Couldn't open the data folder. The folder path isn't valid.")]
+    [TestCase(ExternalLaunchStatus.NotFound, "Couldn't find the data folder. Make sure the location exists and is a folder.")]
+    [TestCase(ExternalLaunchStatus.Failed, "Couldn't open the data folder. Try again.")]
+    public void AboutSection_DataDirectory_ShowsEnglishButtonAndMessage(ExternalLaunchStatus status, string expected) {
+        ISnackbar snackbar = Substitute.For<ISnackbar>();
+        Context.Services.AddSingleton(snackbar);
+        IExternalLauncher launcher = Substitute.For<IExternalLauncher>();
+        launcher.OpenFolderAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult(status));
+        Context.Services.AddSingleton(launcher);
+        IRenderedComponent<AboutSection> cut = Context.Render<AboutSection>(parameters => parameters
+            .Add(section => section.AppName, "Workbench")
+            .Add(section => section.Version, "2.4.0")
+            .Add(section => section.DataDirectory, @"C:\data")
+        );
+
+        cut.FindButton("Open data folder").Click();
+
+        object?[] arguments = snackbar.ReceivedCalls()
+            .Single(call => call.GetMethodInfo().Name == nameof(ISnackbar.Add))
+            .GetArguments();
+        Assert.That(arguments[0], Is.EqualTo(expected));
+    }
 }

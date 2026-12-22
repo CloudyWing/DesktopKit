@@ -66,9 +66,10 @@
 | `AppName`、`Version` | 必填。版本以 `v{Version}` 顯示在名稱旁，並列在「目前版本」列 |
 | `BuildItems` | `DiagnosticItem`（標籤與內容）清單，例如建置日期與 commit，由 App 決定，顯示在「目前版本」之後。空清單時只顯示版本 |
 | `LogDirectory` | 記錄資料夾的完整路徑，未設定時診斷資訊不含該列，「開啟記錄資料夾」停用並顯示說明 |
+| `DataDirectory` | 資料資料夾的完整路徑，設定後在「開啟記錄資料夾」旁顯示「開啟資料資料夾」，未設定或未註冊 `IExternalLauncher` 時不顯示。路徑不列入診斷資訊，資料夾不存在時只顯示訊息，不會建立 |
 | `AdditionalDiagnosticItems` | 接在預設診斷欄位之後的 `DiagnosticItem` 清單，一併顯示與複製 |
 | `Notices` | `ThirdPartyNotice`（`Name`、`Version`、`License`、`NoticeText`）清單，沒有項目時不顯示授權卡片 |
-| 文字參數 | `VersionLabel`、`CopyButtonText`、`OpenLogsButtonText`、`DiagnosticsTitle`、`DiagnosticsDescription`、`NoticesTitle`、`NoticesDescription`、`ExpandAllText`、`CollapseAllText`。未傳入時使用目前 UI 語系的文字 |
+| 文字參數 | `VersionLabel`、`CopyButtonText`、`OpenLogsButtonText`、`OpenDataDirectoryButtonText`、`DiagnosticsTitle`、`DiagnosticsDescription`、`NoticesTitle`、`NoticesDescription`、`ExpandAllText`、`CollapseAllText`。未傳入時使用目前 UI 語系的文字 |
 
 - 診斷資訊依序為版本、作業系統、.NET 版本與記錄資料夾，欄位名稱依目前 UI 語系顯示（英文為 "Version"、"Operating system"、".NET version" 與 "Log folder"），畫面上的列表與複製的文字是同一份清單。`DiagnosticInfo.CreateDefault(version, logDirectory)` 建立這份預設清單，`DiagnosticInfo.Format(items)` 把清單轉成每列「標籤: 內容」的文字，兩者也可在區塊之外使用。
 - `ApplicationVersion.FromAssembly(assembly)` 讀取組件的資訊版本並去除「+」之後的建置中繼資料，組件沒有資訊版本時使用組件版本的前三段。App 傳入自己的主組件，例如 `typeof(App).Assembly`。

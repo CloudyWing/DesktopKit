@@ -27,6 +27,9 @@
             }
             @if (launcher is not null) {
                 <MudButton Variant="Variant.Outlined" Disabled="@(isBusy || !HasLogDirectory)" OnClick="@OpenLogsAsync">@ResolvedOpenLogsButtonText</MudButton>
+                @if (HasDataDirectory) {
+                    <MudButton Variant="Variant.Outlined" Disabled="@isBusy" OnClick="@OpenDataDirectoryAsync">@ResolvedOpenDataDirectoryButtonText</MudButton>
+                }
                 @if (!HasLogDirectory) {
                     <MudText Typo="Typo.caption" Class="mud-text-secondary">@AboutTexts.NoLogDirectoryText</MudText>
                 }
