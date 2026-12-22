@@ -56,7 +56,7 @@ dotnet new desktopkit-wpf -n MyApp --DisplayName "我的 App" --UpdateRepository
 | 參數 | 預設 | 說明 |
 | --- | --- | --- |
 | `-n` | 目前目錄名稱 | 專案名稱，同時是命名空間與 `AppId`，資料目錄為 `<專案名稱>.Data` |
-| `--DisplayName` | `DesktopKit App` | 視窗標題與頁面標題顯示的名稱 |
+| `--DisplayName` | `DesktopKit App` | 視窗標題、頁面標題、關於頁、系統匣提示、關閉流程提示框標題與 MSIX 應用程式顯示的名稱 |
 | `--UpdateRepositoryUrl` | `https://github.com/OWNER/REPO` | 發佈更新的 GitHub 儲存庫網址，必須是 HTTPS |
 | `--MsixIdentityName` | 專案名稱 | MSIX 的套件識別名稱（Identity Name），上架 Microsoft Store 時須改為合作夥伴中心保留的名稱 |
 | `--MsixPublisher` | `CN=` 加專案名稱 | MSIX 的發行者（Publisher），格式為 `CN=...`，簽章憑證的 Subject 與上架時須一致 |
@@ -117,7 +117,7 @@ public partial class App : Application {
     public App() {
         DesktopAppOptions options = new() {
             AppId = "MyApp",                                  // 單一執行個體名稱的預設值，資料目錄預設為 MyApp.Data
-            DisplayName = "我的 App",                          // 主視窗標題與系統匣提示的預設值
+            DisplayName = "我的 App",                          // 主視窗標題、系統匣提示與關閉流程提示框標題的預設值
             RootComponentType = typeof(Components.Routes.App),
             ConfigureHost = ConfigureServices
         };

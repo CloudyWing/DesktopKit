@@ -65,6 +65,14 @@ public sealed class WindowCloseOptions {
     /// </summary>
     public string? TrayUnavailableMessage { get; set; }
 
+    /// <summary>
+    /// 取得或設定提示框的標題，逾時、失敗與系統匣圖示無法顯示三種提示共用。
+    /// </summary>
+    /// <value>
+    /// 預設為 <see langword="null" />，提示框沒有標題。不可為空白，不要標題時設為 <see langword="null" />。使用 <c>DesktopApp</c> 時，入口預先帶入 App 的顯示名稱。
+    /// </value>
+    public string? NoticeTitle { get; set; }
+
     private static void ValidateOptional(string? value, string name) {
         if (value is not null) {
             ArgumentException.ThrowIfNullOrWhiteSpace(value, name);
@@ -76,5 +84,6 @@ public sealed class WindowCloseOptions {
         ValidateOptional(ShutdownTimedOutMessage, nameof(ShutdownTimedOutMessage));
         ValidateOptional(ShutdownFailedMessage, nameof(ShutdownFailedMessage));
         ValidateOptional(TrayUnavailableMessage, nameof(TrayUnavailableMessage));
+        ValidateOptional(NoticeTitle, nameof(NoticeTitle));
     }
 }

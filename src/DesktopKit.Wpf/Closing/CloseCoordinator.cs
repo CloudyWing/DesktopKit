@@ -164,7 +164,7 @@ internal sealed partial class CloseCoordinator {
     }
 
     private void NotifyTrayUnavailable() {
-        surface.ShowNotice((options.TrayUnavailableMessage ?? WpfTexts.TrayUnavailableMessage));
+        surface.ShowNotice((options.TrayUnavailableMessage ?? WpfTexts.TrayUnavailableMessage), options.NoticeTitle);
     }
 
     private async Task RunShutdownAsync() {
@@ -275,7 +275,7 @@ internal sealed partial class CloseCoordinator {
                 }
 
                 try {
-                    surface.ShowNotice(message);
+                    surface.ShowNotice(message, options.NoticeTitle);
                 } catch (Exception exception) {
                     LogRestoreFailed(exception);
                 }

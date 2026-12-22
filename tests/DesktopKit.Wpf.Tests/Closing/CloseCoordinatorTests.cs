@@ -488,6 +488,85 @@ public sealed class CloseCoordinatorTests {
         }
     }
 
+    [TestCase("我的 App")]
+    [TestCase(null)]
+    public void OnClosing_TrayUnavailable_PassesNoticeTitle(string? title) {
+        options.Behavior = CloseBehavior.MinimizeToTray;
+        options.NoticeTitle = title;
+        tryShowTray = () => false;
+        CloseCoordinator sut = CreateSut();
+
+        sut.OnClosing();
+
+        Assert.That(surface.NoticeTitles, Is.EqualTo(new[] { title }));
+    }
+
+    [Test]
+    public void OnClosing_NoticeTitleNotSet_PassesNullTitle() {
+        options.Behavior = CloseBehavior.MinimizeToTray;
+        tryShowTray = () => false;
+        CloseCoordinator sut = CreateSut();
+
+        sut.OnClosing();
+
+        Assert.That(surface.NoticeTitles, Is.EqualTo(new string?[] { null }));
+    }
+
+    [TestCase("我的 App")]
+    [TestCase(null)]
+    public async Task OnClosing_ShutdownExceedsTimeout_PassesNoticeTitleAsync(string? title) {
+        options.NoticeTitle = title;
+        options.ShutdownAsync = _ => new TaskCompletionSource().Task;
+        CloseCoordinator sut = CreateSut();
+
+        sut.OnClosing();
+        time.Advance(options.ShutdownTimeout);
+        await surface.NoticeShown.Task.WaitAsync(WaitLimit);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(surface.Notices, Is.EqualTo(new[] { WpfTexts.ShutdownTimedOutMessage }));
+            Assert.That(surface.NoticeTitles, Is.EqualTo(new[] { title }));
+        }
+    }
+
+    [TestCase("我的 App")]
+    [TestCase(null)]
+    public async Task OnClosing_ShutdownThrows_PassesNoticeTitleAsync(string? title) {
+        options.NoticeTitle = title;
+        options.ShutdownAsync = _ => Task.FromException(new InvalidOperationException("boom"));
+        CloseCoordinator sut = CreateSut();
+
+        sut.OnClosing();
+        await surface.NoticeShown.Task.WaitAsync(WaitLimit);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(surface.Notices, Is.EqualTo(new[] { WpfTexts.ShutdownFailedMessage }));
+            Assert.That(surface.NoticeTitles, Is.EqualTo(new[] { title }));
+        }
+    }
+
+    [Test]
+    public void OnClosing_NoticeTitleChangedBeforeNoticeShown_PassesLatestTitle() {
+        surface.DeferPosts = true;
+        options.NoticeTitle = "舊標題";
+        options.ShutdownAsync = _ => Task.FromException(new InvalidOperationException("faulted"));
+        CloseCoordinator sut = CreateSut();
+        sut.OnClosing();
+
+        options.NoticeTitle = "新標題";
+        surface.RunPostedActions();
+
+        Assert.That(surface.NoticeTitles, Is.EqualTo(new[] { "新標題" }));
+    }
+
+    [TestCase("")]
+    [TestCase(" ")]
+    public void Constructor_BlankNoticeTitle_ThrowsArgumentException(string title) {
+        options.NoticeTitle = title;
+
+        Assert.Throws<ArgumentException>(() => CreateSut());
+    }
+
     [Test]
     public void OnClosing_BehaviorProviderThrows_TreatsAsExitAndLogsWarning() {
         options.BehaviorProvider = () => throw new InvalidOperationException("provider");
@@ -553,6 +632,8 @@ public sealed class CloseCoordinatorTests {
 
         public List<string> Notices { get; } = [];
 
+        public List<string?> NoticeTitles { get; } = [];
+
         public Exception? HideFailure { get; set; }
 
         public Exception? ShowFailure { get; set; }
@@ -599,8 +680,9 @@ public sealed class CloseCoordinatorTests {
             RequestCloseCalls++;
         }
 
-        public void ShowNotice(string message) {
+        public void ShowNotice(string message, string? title) {
             Notices.Add(message);
+            NoticeTitles.Add(title);
             NoticeShown.TrySetResult();
         }
     }

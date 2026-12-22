@@ -1,1 +1,3 @@
 #nullable enable
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.NoticeTitle.get -> string?
+CloudyWing.DesktopKit.Wpf.WindowCloseOptions.NoticeTitle.set -> void

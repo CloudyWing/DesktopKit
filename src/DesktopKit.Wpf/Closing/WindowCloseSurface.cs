@@ -39,8 +39,10 @@ internal sealed class WindowCloseSurface : ICloseSurface {
         _ = window.Dispatcher.BeginInvoke(action);
     }
 
-    public void ShowNotice(string message) {
+    public void ShowNotice(string message, string? title) {
         // 以 BeginInvoke 顯示，不阻塞呼叫端：呼叫端可能正在 Closing 事件內，或在非 UI 執行緒。
-        _ = window.Dispatcher.BeginInvoke(() => MessageBox.Show(window, message));
+        _ = window.Dispatcher.BeginInvoke(
+            () => MessageBox.Show(window, message, title ?? "", MessageBoxButton.OK, MessageBoxImage.Warning)
+        );
     }
 }

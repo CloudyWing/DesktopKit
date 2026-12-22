@@ -30,7 +30,7 @@ public sealed partial class WindowCloseController : IDisposable {
     /// <param name="logger">記錄器。</param>
     /// <exception cref="ArgumentNullException"><paramref name="window" /> 或 <paramref name="options" /> 為 <see langword="null" />。</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="options" /> 的 <see cref="WindowCloseOptions.ShutdownTimeout" /> 不大於零。</exception>
-    /// <exception cref="ArgumentException"><paramref name="options" /> 的提示文字為空白。</exception>
+    /// <exception cref="ArgumentException"><paramref name="options" /> 的提示文字或 <see cref="WindowCloseOptions.NoticeTitle" /> 為空白。</exception>
     public WindowCloseController(
         Window window,
         WindowCloseOptions options,

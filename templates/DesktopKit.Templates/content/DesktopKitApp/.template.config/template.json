@@ -24,7 +24,7 @@
     "DisplayName": {
       "type": "parameter",
       "datatype": "text",
-      "description": "視窗標題與頁面標題顯示的 App 名稱。",
+      "description": "視窗、頁面與提示框標題等處顯示的 App 名稱。",
       "defaultValue": "DesktopKit App",
       "replaces": "DESKTOPKIT_DISPLAY_NAME"
     },

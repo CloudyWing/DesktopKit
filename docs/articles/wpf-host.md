@@ -314,6 +314,7 @@ options.MenuItems.Add(language);
 - 行為為 `MinimizeToTray`，但沒有傳入系統匣或圖示無法顯示時，視窗保持開啟並提示 `TrayUnavailableMessage`（預設為 `null`，顯示當下使用目前 UI 語系的內建文字，指定字串後不隨語言切換）。
 - 真正結束前會執行 `ShutdownAsync`，逾時（`ShutdownTimeout`，預設 30 秒）時取消傳入的 `CancellationToken`。作業完成後視窗才關閉。`ShutdownTimeout` 必須大於零，不合法時建構 `WindowCloseController` 會擲出 `ArgumentOutOfRangeException`；不檢查上限，超過約 49.7 天時，關閉時會以失敗提示（`ShutdownFailedMessage`）呈現並還原視窗。
 - 作業逾時或失敗時，視窗重新顯示並提示 `ShutdownTimedOutMessage` 或 `ShutdownFailedMessage`（預設為 `null`，顯示當下使用目前 UI 語系的內建文字，指定字串後不隨語言切換），使用者可以再試一次關閉。只有 `ShutdownTimeout` 到期才顯示逾時提示；`ShutdownAsync` 在到期前自行擲出的例外（含 `OperationCanceledException` 與 `TimeoutException`）顯示失敗提示。作業進行中收到的重複關閉要求會被忽略。
+- 逾時、失敗與系統匣圖示無法顯示三種提示框都帶警告圖示，標題共用 `NoticeTitle`。`NoticeTitle` 預設為 `null`，提示框沒有標題；指定空白字串時建構 `WindowCloseController` 會擲出 `ArgumentException`。
 - 作業不配合取消時，逾時後視窗仍會還原，但該次作業可能仍在背景執行。使用者再次關閉視窗時會再呼叫一次 `ShutdownAsync`，兩次作業可能同時進行，因此作業必須可重入，或自行以旗標略過重複進入。
 - 設定 `BusyCoordinator`（見「[忙碌狀態協調](busy-and-operations.md#忙碌狀態協調)」）後，關閉前先停止接受新作業並等待進行中的作業結束，再執行 `ShutdownAsync`（若有設定）。停止接受、等待與 `ShutdownAsync` 共用同一個 `ShutdownTimeout`。逾時或失敗時先恢復接受新作業，再還原視窗。
 - `CancelActiveOperationsOnClose` 預設為 `true`，停止接受時取消進行中作業租約的權杖；設為 `false` 時只等待作業自然結束。關閉失敗後，已被取消的租約不會還原，由 App 決定是否重新啟動作業。
@@ -321,7 +322,7 @@ options.MenuItems.Add(language);
 - `RequestExit()` 略過 `MinimizeToTray`，直接走結束流程，供系統匣的「結束」使用。
 - `IsExitInProgress` 在已呼叫 `RequestExit()`，或關閉流程進行中、視窗已放行關閉時為 `true`，可由任何執行緒讀取。關閉作業逾時或失敗而還原視窗後恢復為 `false`。繪圖執行緒失效時，套件以它判定使用者是否正在結束程式，見「[繪圖執行緒失效後換新程序](#繪圖執行緒失效後換新程序)」。
 - `ShutdownAsync` 在視窗關閉之前執行。更新的「關閉時套用」（見「[關閉時套用](updates.md#關閉時套用)」）在 `OnExit` 釋放服務容器之後呼叫，因此順序為 `ShutdownAsync`、視窗關閉、`OnExit` 釋放服務容器、`ApplyOnExitAsync`。
-- 使用 `DesktopApp` 時，入口依 `MainWindow.Tray` 與 `MainWindow.CloseController` 建立系統匣與關閉流程，`BehaviorProvider`、`ShutdownAsync` 等在 `CloseController.Configure` 設定，系統匣的選單項目與 `MenuOpening` 在 `Tray.Configure` 設定（`Configure` 執行時 `app.Tray` 尚為 `null`，`MenuOpening` 與 `Click` 的處理常式改用 `app` 或已解析的服務），`BusyCoordinator` 預設為服務容器的 `IBusyCoordinator`。`Tray` 與 `CloseController` 各自可用 `IsEnabled = false` 關閉。視窗關閉後，`OnExit` 先停止繪圖失效監看，再依序停止 Generic Host（`IHostedService` 與 `BackgroundService` 於此停止，等待至多 `HostOptions.ShutdownTimeout`，預設 5 秒）、釋放全域未處理例外攔截器、呼叫 `OnExiting`、釋放視窗資源與服務容器、釋放單一執行個體，最後套用更新，因此背景服務在容器釋放之前停止。每一步的例外只記錄，不中斷後續步驟。
+- 使用 `DesktopApp` 時，入口依 `MainWindow.Tray` 與 `MainWindow.CloseController` 建立系統匣與關閉流程，`BehaviorProvider`、`ShutdownAsync` 等在 `CloseController.Configure` 設定，系統匣的選單項目與 `MenuOpening` 在 `Tray.Configure` 設定（`Configure` 執行時 `app.Tray` 尚為 `null`，`MenuOpening` 與 `Click` 的處理常式改用 `app` 或已解析的服務），`BusyCoordinator` 預設為服務容器的 `IBusyCoordinator`，`NoticeTitle` 預設為 `DesktopAppOptions.DisplayName`（空白時為 `AppId`），可在 `Configure` 改成其他值或 `null`。`Tray` 與 `CloseController` 各自可用 `IsEnabled = false` 關閉。視窗關閉後，`OnExit` 先停止繪圖失效監看，再依序停止 Generic Host（`IHostedService` 與 `BackgroundService` 於此停止，等待至多 `HostOptions.ShutdownTimeout`，預設 5 秒）、釋放全域未處理例外攔截器、呼叫 `OnExiting`、釋放視窗資源與服務容器、釋放單一執行個體，最後套用更新，因此背景服務在容器釋放之前停止。每一步的例外只記錄，不中斷後續步驟。
 
 讓使用者在設定頁選擇關閉行為時，使用 `CloseBehaviorSettingsSection<TValue>`。區塊只顯示選項並回報選擇，儲存由 App 負責；App 把選擇存進自己的設定，`WindowCloseOptions.BehaviorProvider` 在每次關閉時讀取同一份設定，兩者即可連動。
 

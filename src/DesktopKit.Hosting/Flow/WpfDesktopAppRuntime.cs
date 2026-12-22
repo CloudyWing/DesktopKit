@@ -415,9 +415,17 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
             return;
         }
 
-        WindowCloseOptions closeOptions = new() { BusyCoordinator = app.Services.GetService<IBusyCoordinator>() };
-        options.CloseController.Configure?.Invoke(closeOptions, app);
+        WindowCloseOptions closeOptions = CreateCloseOptions(app, app.Services.GetService<IBusyCoordinator>());
         app.CloseController = new WindowCloseController(window, closeOptions, app.Tray, loggers.CreateLogger<WindowCloseController>());
+    }
+
+    internal static WindowCloseOptions CreateCloseOptions(DesktopApp app, IBusyCoordinator? busyCoordinator) {
+        WindowCloseOptions closeOptions = new() {
+            BusyCoordinator = busyCoordinator,
+            NoticeTitle = app.Options.EffectiveDisplayName
+        };
+        app.Options.MainWindow.CloseController.Configure?.Invoke(closeOptions, app);
+        return closeOptions;
     }
 
     private void CreateTitleBar(Window window, MainWindowStepOptions options, IServiceProvider services, ILoggerFactory loggers) {

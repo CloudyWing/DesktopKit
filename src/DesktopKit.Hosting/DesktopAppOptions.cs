@@ -24,8 +24,8 @@ public sealed class DesktopAppOptions {
     public required string AppId { get; init; }
 
     /// <summary>
-    /// 取得或設定顯示名稱，為 <see langword="null" /> 時使用 <see cref="AppId" />。
-    /// 是單一執行個體的顯示名稱、主視窗標題與系統匣提示的預設值。
+    /// 取得或設定顯示名稱，為 <see langword="null" /> 或空白時使用 <see cref="AppId" />。
+    /// 是單一執行個體的顯示名稱、主視窗標題、系統匣提示與關閉流程提示框標題的預設值。
     /// </summary>
     public string? DisplayName { get; set; }
 
