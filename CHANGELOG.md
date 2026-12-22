@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.2.0
+
+### New Features
+
+- 登出或關機時可等待進行中的作業：設定 `WindowCloseOptions.SessionEndingShutdownTimeout` 後，在時限內等待作業與 `ShutdownAsync` 完成，縮到系統匣時同樣適用。預設不啟用，行為與 v0.1.0 相同。Windows 約 5 秒後會顯示阻擋關機的畫面或終止程式，建議設在 5 秒以內。
+- 作業進行中可允許按下套用更新：`BusyCoordinatorUpdateApplyGateOptions.WaitForBusyOperations` 開啟後，按下套用會等待進行中的作業結束。預設關閉。
+- 新增選用介面 `IAcceptingMonitor`，協調器停止或恢復接受作業時觸發 `AcceptingChanged`，由 `BusyCoordinator` 實作。
+- `DesktopAppOptions.StartUpdateServiceOnStartup` 開啟後，啟動流程會直接啟動更新服務，隱藏到系統匣啟動時也會檢查更新。預設關閉。
+- 更新提示新增 `ShowWhenAvailable`，尚未下載新版時也可顯示提示。預設關閉。
+- 更新設定面板可隱藏更新模式選項，使用者已儲存的下載模式仍然生效。
+- `FileLoggerOptions.ExceptionFormatter` 可自訂例外寫入記錄檔的內容。
+- 關於區塊設定 `DataDirectory` 後，顯示開啟資料資料夾的按鈕。
+- `WindowCloseOptions.NoticeTitle` 可設定關閉流程提示框的標題。
+
+### Changes
+
+- 關閉逾時、關閉失敗與系統匣圖示無法顯示的提示框改用警告圖示。使用 `DesktopApp` 時，標題預設為 App 的顯示名稱。
+
+### Bug Fixes
+
+- 修正更換更新來源後，仍可能下載或套用舊來源的更新。由 v0.1.0 升級時留下、尚未套用的更新沒有來源可確認，會刪除後重新下載。
+- 修正取消檢查更新或下載後，畫面顯示過時的新版資訊，或顯示的版本與按下載取得的版本不同。
+- 修正使用 `DesktopApp` 時，單一執行個體的通知管道建立失敗，或啟用處理常式擲出例外時，沒有寫入記錄。
+
 ## v0.1.0
 
 ### New Features
