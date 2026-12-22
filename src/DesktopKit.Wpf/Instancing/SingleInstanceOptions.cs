@@ -43,6 +43,8 @@ public sealed class SingleInstanceOptions {
     /// 內容不含執行檔路徑，也不傳遞工作目錄，因此相對路徑會在主要執行個體以其工作目錄解析，
     /// 建議傳遞前先轉成絕對路徑。參數最多保留 32 個、UTF-8 位元組總和最多 8192 個，超過時只在參數邊界截斷，
     /// 不會切斷單一參數，截斷時寫入記錄，主要執行個體以 <see cref="ActivationRequestedEventArgs.IsTruncated" /> 得知。
+    /// 使用 <c>DesktopApp</c> 時第二個執行個體的記錄不會輸出，截斷由主要執行個體記錄，只含保留的參數個數，
+    /// 原始個數只有第二個執行個體知道。
     /// 參數會經由本機通知管道送出，同一使用者的其他處理序也可以送出任意參數，主要執行個體使用前必須驗證。
     /// 清單含 <see langword="null" /> 元素時，<see cref="SingleInstanceCoordinator.Create" /> 擲出 <see cref="ArgumentException" />。
     /// </remarks>

@@ -90,6 +90,47 @@ internal sealed class WpfDesktopAppRuntimeSingleInstanceTests {
         }
     }
 
+    [Test]
+    public void BuildHost_TruncatedArgumentsReceivedAfterwards_WarningReachesContainerLogger() {
+        runtime.NegotiateSingleInstance(app, options);
+        runtime.BuildHost(app);
+        bool? isTruncated = null;
+        app.SingleInstance!.ActivationRequested += (_, e) => isTruncated = e.IsTruncated;
+
+        using SingleInstanceCoordinator second = SingleInstanceCoordinator.Create(OptionsWithExcessArguments());
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(second.Outcome, Is.EqualTo(SingleInstanceOutcome.SignaledPrimary));
+            Assert.That(isTruncated, Is.True);
+            Assert.That(Warnings().Select(entry => entry.EventId.Id), Is.EqualTo(new[] { 4206 }));
+            Assert.That(Warnings().Select(entry => entry.Message), Has.All.Contains("32"));
+        }
+    }
+
+    [Test]
+    public void BuildHost_TruncatedArgumentsReceivedBeforehand_WarningReachesContainerLogger() {
+        runtime.NegotiateSingleInstance(app, options);
+
+        using SingleInstanceCoordinator second = SingleInstanceCoordinator.Create(OptionsWithExcessArguments());
+        int warningsBeforeBuild = Warnings().Count;
+        runtime.BuildHost(app);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(second.Outcome, Is.EqualTo(SingleInstanceOutcome.SignaledPrimary));
+            Assert.That(warningsBeforeBuild, Is.Zero);
+            Assert.That(Warnings().Select(entry => entry.EventId.Id), Is.EqualTo(new[] { 4206 }));
+            Assert.That(Warnings().Select(entry => entry.Message), Has.All.Contains("32"));
+        }
+    }
+
+    private SingleInstanceOptions OptionsWithExcessArguments() {
+        return new SingleInstanceOptions {
+            AppId = options.AppId,
+            PipeNameFormat = options.PipeNameFormat,
+            ActivationArguments = [.. Enumerable.Range(0, 33).Select(index => "a" + index)]
+        };
+    }
+
     private IReadOnlyList<ListLogger<object>.LogEntry> Warnings() {
         return provider.Get(CoordinatorCategory).Of(LogLevel.Warning);
     }
