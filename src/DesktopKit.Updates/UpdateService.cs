@@ -521,6 +521,16 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
                 previous = new UpdateState { Phase = UpdatePhase.Idle, CurrentVersion = currentVersion };
             }
 
+            // 舊來源的新版資訊同樣不可在取消後還原，下載失敗的狀態也帶有新版資訊。
+            if (previous.AvailableVersion is not null
+                && previous.Phase is UpdatePhase.Available or UpdatePhase.Failed
+                && selection.Key != availableSelection?.Key
+            ) {
+                availableOffer = null;
+                availableSelection = null;
+                previous = new UpdateState { Phase = UpdatePhase.Idle, CurrentVersion = currentVersion };
+            }
+
             SetState(new UpdateState { Phase = UpdatePhase.Checking, CurrentVersion = currentVersion });
 
             UpdateOffer? offer;
@@ -652,7 +662,15 @@ internal sealed partial class UpdateService : IUpdateService, IDisposable {
             } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
                 ReleaseDownloadCancellation(cancellation);
                 // Velopack 取消下載時仍會清除其他套件，原本的就緒套件可能已不存在。
-                SetState(RevalidateReady(previous, selection));
+                // 原本為可用狀態時，之後按下載取得的是這次的新版，還原的內容必須一致。
+                SetState(previous.Phase == UpdatePhase.Available
+                    ? new UpdateState {
+                        Phase = UpdatePhase.Available,
+                        CurrentVersion = currentVersion,
+                        AvailableVersion = offer.Version,
+                        ReleaseNotes = offer.ReleaseNotes
+                    }
+                    : RevalidateReady(previous, selection));
                 throw;
             } catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
                 // 使用者以 CancelDownload 取消：保留新版資訊回到可用狀態，之後可再按下載。
