@@ -89,4 +89,23 @@ new WindowCloseOptions {
 }
 ```
 
+背景服務持續登記作業時，以停止權杖判斷是否離開迴圈。關閉流程先停止接受作業，等作業結束後才停止 Generic Host，這段期間登記作業會擲出 `OperationCanceledException`，但 `stoppingToken` 尚未取消。關閉逾時或失敗後會恢復接受作業，迴圈必須仍在執行才能繼續工作：
+
+```csharp
+protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
+    while (!stoppingToken.IsCancellationRequested) {
+        try {
+            await using IOperationLease lease = await coordinator.BeginOperationAsync(cancellationToken: stoppingToken);
+            await SyncAsync(lease.CancellationToken);
+        } catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested) {
+            // 協調器停止接受作業，或進行中的租約被取消，稍後重試。
+        }
+
+        await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+    }
+}
+```
+
+作業本身也可能因其他原因擲出 `OperationCanceledException`（例如 `HttpClient` 逾時），需要分別處理時，在作業內部先攔截。
+
 使用 `DesktopApp` 且服務容器內有 `IBusyCoordinator` 時，繪圖執行緒失效而換新程序之前會等待進行中的作業結束，等待上限為 `RenderFailureRecoveryOptions.ActiveOperationsTimeout`，細節見「[繪圖執行緒失效後換新程序](wpf-host.md#繪圖執行緒失效後換新程序)」。
