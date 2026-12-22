@@ -22,8 +22,9 @@ public sealed class WindowCloseOptions {
     /// 作業應配合傳入的 <see cref="CancellationToken" />，逾時時會取消。
     /// </summary>
     /// <remarks>
-    /// 作業不配合取消時，逾時後視窗仍會還原，但該次作業可能仍在背景執行。使用者再次關閉視窗時會再呼叫一次，
+    /// 一般關閉時，作業不配合取消，逾時後視窗仍會還原，但該次作業可能仍在背景執行。使用者再次關閉視窗時會再呼叫一次，
     /// 兩次作業可能同時進行，因此作業必須可重入，或自行以旗標略過重複進入。逾時之後才發生的失敗不會顯示提示。
+    /// 登出或關機時的逾時見 <see cref="SessionEndingShutdownTimeout" />。
     /// </remarks>
     public Func<CancellationToken, Task>? ShutdownAsync { get; set; }
 
@@ -32,8 +33,9 @@ public sealed class WindowCloseOptions {
     /// <see cref="ShutdownAsync" />（若有設定）。
     /// </summary>
     /// <remarks>
-    /// 停止接受、等待與 <see cref="ShutdownAsync" /> 整段共用同一個 <see cref="ShutdownTimeout" />。
-    /// 逾時或失敗時先恢復接受新作業，再還原視窗並顯示提示，使用者可以再試一次；成功時不恢復，因為程式即將結束。
+    /// 停止接受、等待與 <see cref="ShutdownAsync" /> 整段共用同一個 <see cref="ShutdownTimeout" />，登出或關機時改用
+    /// <see cref="SessionEndingShutdownTimeout" />，逾時或失敗只記錄。
+    /// 一般關閉逾時或失敗時先恢復接受新作業，再還原視窗並顯示提示，使用者可以再試一次；成功時不恢復，因為程式即將結束。
     /// <see cref="ShutdownAsync" /> 內不可再登記新作業，因為已停止接受；獨佔租約（例如更新套用中）不會被等待。
     /// 關閉失敗後，已被取消的作業租約不會還原，由 App 決定是否重新啟動作業。
     /// </remarks>
@@ -46,9 +48,23 @@ public sealed class WindowCloseOptions {
     public bool CancelActiveOperationsOnClose { get; set; } = true;
 
     /// <summary>
-    /// 取得或設定關閉作業的時間上限，預設為 30 秒。必須大於零。
+    /// 取得或設定一般關閉時，關閉作業的時間上限，預設為 30 秒。必須大於零。
     /// </summary>
     public TimeSpan ShutdownTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// 取得或設定 Windows 登出或關機時，等待關閉作業的時間上限。
+    /// </summary>
+    /// <value>
+    /// 預設為 <see langword="null" />，不處理 <c>Application.SessionEnding</c>，登出或關機時不等待關閉作業。
+    /// 有值時必須大於零；<see cref="WindowCloseController" /> 依建構當下是否有值決定是否訂閱事件。
+    /// </value>
+    /// <remarks>
+    /// Windows 要求 App 在約 5 秒內回應工作階段結束，超過時顯示阻擋關機的畫面，沒有可見視窗的程式會直接被終止，
+    /// 建議設在 5 秒以內。逾時或失敗只記錄，不還原視窗、不顯示提示，也不恢復接受新作業，
+    /// 工作階段照常結束。超過約 49.7 天時以該上限計。這段等待不含視窗關閉之後的 <c>Application.OnExit</c>，重要資料仍應隨時儲存。
+    /// </remarks>
+    public TimeSpan? SessionEndingShutdownTimeout { get; set; }
 
     /// <summary>
     /// 取得或設定關閉作業逾時時，顯示給使用者的提示文字。
@@ -81,6 +97,14 @@ public sealed class WindowCloseOptions {
 
     internal void Validate() {
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(ShutdownTimeout, TimeSpan.Zero);
+        if (SessionEndingShutdownTimeout is { } sessionEndingTimeout) {
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(
+                sessionEndingTimeout,
+                TimeSpan.Zero,
+                nameof(SessionEndingShutdownTimeout)
+            );
+        }
+
         ValidateOptional(ShutdownTimedOutMessage, nameof(ShutdownTimedOutMessage));
         ValidateOptional(ShutdownFailedMessage, nameof(ShutdownFailedMessage));
         ValidateOptional(TrayUnavailableMessage, nameof(TrayUnavailableMessage));

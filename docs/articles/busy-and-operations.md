@@ -82,7 +82,7 @@ WebView 重建延後，協調器忙碌時不重建，細節見「[WebView 重建
 options.Recovery.BusyCoordinator = coordinator;
 ```
 
-關閉前等待作業，逾時或失敗後自動恢復接受作業，細節見「[系統匣與關閉流程](wpf-host.md#系統匣與關閉流程)」：
+關閉前等待作業，逾時或失敗後自動恢復接受作業（Windows 登出或關機時的等待除外），細節見「[系統匣與關閉流程](wpf-host.md#系統匣與關閉流程)」：
 
 ```csharp
 new WindowCloseOptions {

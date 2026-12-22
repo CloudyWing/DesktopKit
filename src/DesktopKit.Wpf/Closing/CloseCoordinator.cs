@@ -12,6 +12,8 @@ namespace CloudyWing.DesktopKit.Wpf;
 /// 設定 <see cref="WindowCloseOptions.BusyCoordinator" /> 時，關閉作業依序是停止接受新作業、等待進行中的作業結束、執行
 /// <see cref="WindowCloseOptions.ShutdownAsync" />，整段共用同一個逾時；停止接受在第一個 await 之前同步完成。
 /// 本類別不使用 async void，所有例外都在內部攔下並記錄。
+/// 工作階段結束由 <see cref="EndSessionAsync" /> 處理：沿用同一個關閉流程，期間不操作視窗也不顯示提示；
+/// 工作階段沒有結束時由 <see cref="CancelSessionEnding" /> 重設。
 /// </remarks>
 internal sealed partial class CloseCoordinator {
     private readonly ICloseSurface surface;
@@ -23,6 +25,10 @@ internal sealed partial class CloseCoordinator {
     private bool exitRequested;
     private bool closeInProgress;
     private bool closeAllowed;
+    private bool sessionEnding;
+    private bool closeRequestedDuringSessionEnding;
+    private bool exitRequestedDuringSessionEnding;
+    private CloseFlow? activeFlow;
 
     internal CloseCoordinator(
         ICloseSurface surface,
@@ -73,9 +79,108 @@ internal sealed partial class CloseCoordinator {
     internal void RequestExit() {
         lock (gate) {
             exitRequested = true;
+            exitRequestedDuringSessionEnding = sessionEnding;
         }
 
         surface.RequestClose();
+    }
+
+    /// <summary>
+    /// 工作階段即將結束時啟動關閉流程，流程已在進行中時等待同一個流程。必須在 UI 執行緒呼叫。
+    /// </summary>
+    /// <returns>
+    /// 流程完成、失敗或超過 <see cref="WindowCloseOptions.SessionEndingShutdownTimeout" /> 時完成的工作，不會失敗。
+    /// </returns>
+    internal Task EndSessionAsync() {
+        if (options.SessionEndingShutdownTimeout is not { } timeout || timeout <= TimeSpan.Zero) {
+            return Task.CompletedTask;
+        }
+
+        // 超過計時器上限的值會讓建立逾時來源時擲出例外，流程因此不等待就放行。
+        if (timeout > TimerLimits.Max) {
+            timeout = TimerLimits.Max;
+        }
+
+        CloseFlow flow;
+        bool isNewFlow = false;
+        lock (gate) {
+            if (closeAllowed) {
+                return Task.CompletedTask;
+            }
+
+            sessionEnding = true;
+            if (activeFlow is null) {
+                if (options.ShutdownAsync is null && options.BusyCoordinator is null) {
+                    closeAllowed = true;
+                    return Task.CompletedTask;
+                }
+
+                activeFlow = new CloseFlow(timeout);
+                closeInProgress = true;
+                isNewFlow = true;
+            }
+
+            flow = activeFlow;
+        }
+
+        if (!isNewFlow) {
+            return WaitForActiveFlowAsync(flow, timeout);
+        }
+
+        _ = RunShutdownAsync(flow);
+        return flow.Completion.Task;
+    }
+
+    /// <summary>
+    /// 工作階段沒有結束時恢復接受新作業並重設狀態，之後可以照常關閉。使用者先前要求的關閉仍在進行或已完成時，
+    /// 改為接續那一次關閉；等待期間才要求的關閉則重新提出。必須在 UI 執行緒呼叫。
+    /// </summary>
+    internal void CancelSessionEnding() {
+        IBusyCoordinator? busyCoordinator;
+        bool continuesUserClose;
+        bool isUserCloseCompleted;
+        bool isCloseRequested;
+        lock (gate) {
+            if (!sessionEnding) {
+                return;
+            }
+
+            busyCoordinator = activeFlow?.BusyCoordinator;
+            continuesUserClose = activeFlow is { SessionTimeout: null, HasFailed: false };
+            isUserCloseCompleted = continuesUserClose && activeFlow!.HasSucceeded;
+            if (continuesUserClose) {
+                sessionEnding = false;
+                closeAllowed = isUserCloseCompleted;
+                closeRequestedDuringSessionEnding = false;
+                exitRequestedDuringSessionEnding = false;
+            }
+        }
+
+        LogSessionEndCancelled();
+        if (continuesUserClose) {
+            // 仍在執行時由流程自己關閉視窗或還原。
+            if (isUserCloseCompleted) {
+                surface.RequestClose();
+            }
+
+            return;
+        }
+
+        ResumeAccepting(busyCoordinator);
+        lock (gate) {
+            sessionEnding = false;
+            closeAllowed = false;
+            closeInProgress = false;
+            exitRequested = exitRequestedDuringSessionEnding;
+            isCloseRequested = closeRequestedDuringSessionEnding || exitRequestedDuringSessionEnding;
+            closeRequestedDuringSessionEnding = false;
+            exitRequestedDuringSessionEnding = false;
+            activeFlow = null;
+        }
+
+        if (isCloseRequested) {
+            surface.RequestClose();
+        }
     }
 
     internal ClosingAction OnClosing() {
@@ -85,6 +190,7 @@ internal sealed partial class CloseCoordinator {
             }
 
             if (closeInProgress) {
+                closeRequestedDuringSessionEnding |= sessionEnding;
                 return ClosingAction.CancelAndIgnore;
             }
         }
@@ -103,6 +209,7 @@ internal sealed partial class CloseCoordinator {
             return ClosingAction.AllowClose;
         }
 
+        CloseFlow flow;
         lock (gate) {
             if (closeAllowed) {
                 return ClosingAction.AllowClose;
@@ -113,9 +220,10 @@ internal sealed partial class CloseCoordinator {
             }
 
             closeInProgress = true;
+            flow = activeFlow = new CloseFlow(null);
         }
 
-        _ = RunShutdownAsync();
+        _ = RunShutdownAsync(flow);
         return ClosingAction.Cancel;
     }
 
@@ -167,18 +275,21 @@ internal sealed partial class CloseCoordinator {
         surface.ShowNotice((options.TrayUnavailableMessage ?? WpfTexts.TrayUnavailableMessage), options.NoticeTitle);
     }
 
-    private async Task RunShutdownAsync() {
+    private async Task RunShutdownAsync(CloseFlow flow) {
         // 還原時恢復接受的對象必須是停止接受的同一個實例，不重新讀取選項。
         IBusyCoordinator? busyCoordinator = null;
         Task? shutdownTask = null;
         CancellationTokenSource? timeout = null;
         try {
+            TimeSpan limit = flow.SessionTimeout ?? options.ShutdownTimeout;
+            long startedAt = timeProvider.GetTimestamp();
             // 建構逾時來源可能因時間上限過大而擲出例外，必須在 try 內，才會走失敗路徑還原視窗。
-            timeout = new(options.ShutdownTimeout, timeProvider);
+            timeout = new(limit, timeProvider);
 
             // 停止接受必須在第一個 await 之前同步完成，使用者按下關閉後不會再有新作業進入。
             busyCoordinator = options.BusyCoordinator;
             if (busyCoordinator is not null) {
+                flow.BusyCoordinator = busyCoordinator;
                 busyCoordinator.StopAccepting(new StopAcceptingOptions {
                     CancelActiveOperations = options.CancelActiveOperationsOnClose
                 });
@@ -189,20 +300,87 @@ internal sealed partial class CloseCoordinator {
             ObserveFault(shutdownTask);
 
             // 取消權杖只在作業配合時有效；WaitAsync 另外保證作業不配合時，逾時後仍能還原視窗。
-            await shutdownTask.WaitAsync(options.ShutdownTimeout, timeProvider).ConfigureAwait(false);
-            lock (gate) {
-                closeAllowed = true;
+            if (flow.SessionTimeout is not null) {
+                // 系統給的回應時間固定，同步執行的部分已用掉的時間必須扣除。
+                TimeSpan remaining = limit - timeProvider.GetElapsedTime(startedAt);
+                limit = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
             }
 
-            surface.RequestClose();
-        } catch (Exception exception) when (IsTimeout(exception, timeout, shutdownTask)) {
-            LogShutdownTimedOut();
-            Restore((options.ShutdownTimedOutMessage ?? WpfTexts.ShutdownTimedOutMessage), busyCoordinator);
+            await shutdownTask.WaitAsync(limit, timeProvider).ConfigureAwait(false);
+            Succeed(flow);
         } catch (Exception exception) {
-            LogShutdownFailed(exception);
-            Restore((options.ShutdownFailedMessage ?? WpfTexts.ShutdownFailedMessage), busyCoordinator);
+            Fail(flow, exception, IsTimeout(exception, timeout, shutdownTask), busyCoordinator);
         } finally {
             timeout?.Dispose();
+            flow.Completion.TrySetResult();
+        }
+    }
+
+    private void Succeed(CloseFlow flow) {
+        bool isSessionEnding;
+        lock (gate) {
+            // 工作階段沒有結束而重設狀態後，先前的流程不再影響狀態。
+            if (activeFlow != flow) {
+                return;
+            }
+
+            closeAllowed = true;
+            flow.HasSucceeded = true;
+            isSessionEnding = sessionEnding;
+        }
+
+        // 工作階段結束時由 Application.Shutdown 關閉視窗，這裡再關閉會讓 App 在事件處理常式返回前就結束。
+        if (!isSessionEnding) {
+            surface.RequestClose();
+        }
+    }
+
+    private void Fail(CloseFlow flow, Exception exception, bool isTimeout, IBusyCoordinator? busyCoordinator) {
+        bool isSessionEnding;
+        lock (gate) {
+            if (activeFlow != flow) {
+                return;
+            }
+
+            flow.HasFailed = true;
+            isSessionEnding = sessionEnding;
+            if (isSessionEnding) {
+                closeAllowed = true;
+            }
+        }
+
+        if (isSessionEnding) {
+            if (isTimeout) {
+                LogSessionEndingTimedOut();
+            } else {
+                LogSessionEndingFailed(exception);
+            }
+
+            return;
+        }
+
+        if (isTimeout) {
+            LogShutdownTimedOut();
+            Restore((options.ShutdownTimedOutMessage ?? WpfTexts.ShutdownTimedOutMessage), busyCoordinator);
+            return;
+        }
+
+        LogShutdownFailed(exception);
+        Restore((options.ShutdownFailedMessage ?? WpfTexts.ShutdownFailedMessage), busyCoordinator);
+    }
+
+    // 使用者啟動的流程仍在執行時，以工作階段結束的時限等待它；超過時限只記錄並放行。
+    private async Task WaitForActiveFlowAsync(CloseFlow flow, TimeSpan timeout) {
+        try {
+            await flow.Completion.Task.WaitAsync(timeout, timeProvider).ConfigureAwait(false);
+        } catch (TimeoutException) {
+            LogSessionEndingTimedOut();
+        }
+
+        lock (gate) {
+            if (sessionEnding && (activeFlow == flow || activeFlow is null)) {
+                closeAllowed = true;
+            }
         }
     }
 
@@ -244,6 +422,7 @@ internal sealed partial class CloseCoordinator {
         lock (gate) {
             closeInProgress = false;
             exitRequested = false;
+            activeFlow = null;
         }
 
         PostRestore(message);
@@ -268,6 +447,13 @@ internal sealed partial class CloseCoordinator {
     private void PostRestore(string message) {
         try {
             surface.Post(() => {
+                // 排入之後、執行之前可能收到工作階段結束，此時不顯示視窗與提示。
+                lock (gate) {
+                    if (sessionEnding) {
+                        return;
+                    }
+                }
+
                 try {
                     surface.Show();
                 } catch (Exception exception) {
@@ -324,4 +510,30 @@ internal sealed partial class CloseCoordinator {
 
     [LoggerMessage(EventId = 4407, Level = LogLevel.Warning, Message = "關閉作業失敗後還原視窗時擲出例外。")]
     private partial void LogRestoreFailed(Exception exception);
+
+    [LoggerMessage(EventId = 4412, Level = LogLevel.Warning, Message = "工作階段即將結束，關閉前的非同步作業未在時限內完成，放行結束。")]
+    private partial void LogSessionEndingTimedOut();
+
+    [LoggerMessage(EventId = 4413, Level = LogLevel.Error, Message = "工作階段即將結束，關閉前的非同步作業失敗，放行結束。")]
+    private partial void LogSessionEndingFailed(Exception exception);
+
+    [LoggerMessage(EventId = 4416, Level = LogLevel.Information, Message = "工作階段沒有結束，重設關閉流程。")]
+    private partial void LogSessionEndCancelled();
+
+    // 一次關閉流程。SessionTimeout 為 null 時是視窗關閉啟動的流程，使用 ShutdownTimeout。
+    private sealed class CloseFlow {
+        public CloseFlow(TimeSpan? sessionTimeout) {
+            SessionTimeout = sessionTimeout;
+        }
+
+        public TimeSpan? SessionTimeout { get; }
+
+        public IBusyCoordinator? BusyCoordinator { get; set; }
+
+        public bool HasSucceeded { get; set; }
+
+        public bool HasFailed { get; set; }
+
+        public TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 }

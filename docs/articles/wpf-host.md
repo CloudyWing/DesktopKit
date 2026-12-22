@@ -324,6 +324,26 @@ options.MenuItems.Add(language);
 - `ShutdownAsync` 在視窗關閉之前執行。更新的「關閉時套用」（見「[關閉時套用](updates.md#關閉時套用)」）在 `OnExit` 釋放服務容器之後呼叫，因此順序為 `ShutdownAsync`、視窗關閉、`OnExit` 釋放服務容器、`ApplyOnExitAsync`。
 - 使用 `DesktopApp` 時，入口依 `MainWindow.Tray` 與 `MainWindow.CloseController` 建立系統匣與關閉流程，`BehaviorProvider`、`ShutdownAsync` 等在 `CloseController.Configure` 設定，系統匣的選單項目與 `MenuOpening` 在 `Tray.Configure` 設定（`Configure` 執行時 `app.Tray` 尚為 `null`，`MenuOpening` 與 `Click` 的處理常式改用 `app` 或已解析的服務），`BusyCoordinator` 預設為服務容器的 `IBusyCoordinator`，`NoticeTitle` 預設為 `DesktopAppOptions.DisplayName`（空白時為 `AppId`），可在 `Configure` 改成其他值或 `null`。`Tray` 與 `CloseController` 各自可用 `IsEnabled = false` 關閉。視窗關閉後，`OnExit` 先停止繪圖失效監看，再依序停止 Generic Host（`IHostedService` 與 `BackgroundService` 於此停止，等待至多 `HostOptions.ShutdownTimeout`，預設 5 秒）、釋放全域未處理例外攔截器、呼叫 `OnExiting`、釋放視窗資源與服務容器、釋放單一執行個體，最後套用更新，因此背景服務在容器釋放之前停止。每一步的例外只記錄，不中斷後續步驟。
 
+Windows 登出或關機：
+
+- 預設不等待。WPF 在 `Application.SessionEnding` 之後直接結束程式，取消 `Window.Closing` 沒有作用。行為為 `Exit` 時，停止接受新作業與 `ShutdownAsync` 可能啟動了卻來不及完成；行為為 `MinimizeToTray` 時不會啟動。
+- 需要等待時，設定 `SessionEndingShutdownTimeout`。預設為 `null`；有值時必須大於零，不合法時建構 `WindowCloseController` 會擲出 `ArgumentOutOfRangeException`，超過約 49.7 天時以該上限計。是否訂閱事件在建構 `WindowCloseController` 時決定。
+
+  ```csharp
+  new WindowCloseOptions {
+      BusyCoordinator = coordinator,
+      ShutdownAsync = token => backgroundWorker.StopAsync(token),
+      SessionEndingShutdownTimeout = TimeSpan.FromSeconds(4)
+  }
+  ```
+
+- 設定後，登出或關機時不論 `Behavior` 與 `BehaviorProvider` 為何，都在事件返回前依序停止接受新作業、等待進行中的作業、執行 `ShutdownAsync`，三者共用這個時限（`ShutdownTimeout` 不用於這段）。等待期間 UI 執行緒繼續處理訊息，作業可以回 UI 執行緒續行。`ShutdownAsync` 同步執行的部分會阻塞 UI 執行緒，時限無法中斷它；等待期間開啟的強制回應對話框（例如 `MessageBox`）也會讓等待延長到對話框關閉。多個視窗各自設定時限時，等待時間會相加。等待期間在 UI 執行緒同步呼叫其他程序的 COM 元件會失敗（`0x8001010D`），需要時改在背景執行緒呼叫。
+- 使用者已按下關閉、流程仍在進行中時，等待同一個流程，不重複執行 `ShutdownAsync`。
+- 逾時或失敗只寫入記錄，不顯示提示、不還原視窗、不恢復接受新作業，工作階段照常結束。
+- 在套件之前訂閱的 `SessionEnding` 處理常式已把 `Cancel` 設為 `true` 時，套件不做任何事。之後的處理常式取消工作階段結束時，套件恢復接受新作業，之後可以照常關閉；已執行過的 `ShutdownAsync` 不會復原，下次關閉會再執行一次。使用者在這之前已按下關閉，且流程仍在進行或已完成時，改為接續原本的關閉；等待期間才按下的關閉，會在恢復後重新執行。
+- Microsoft 的[關機行為說明](https://learn.microsoft.com/windows/win32/shutdown/shutdown-changes-for-windows-vista)指出，App 約有 5 秒回應關機要求，超過後系統顯示阻擋關機的畫面，沒有可見視窗的程式（例如縮到系統匣）會直接被終止。建議時限設在 5 秒以內。
+- 這段等待不含視窗關閉之後的 `OnExit` 步驟（停止 Generic Host 等），系統可能在這些步驟完成前終止程式。重要資料仍應隨時儲存。
+
 讓使用者在設定頁選擇關閉行為時，使用 `CloseBehaviorSettingsSection<TValue>`。區塊只顯示選項並回報選擇，儲存由 App 負責；App 把選擇存進自己的設定，`WindowCloseOptions.BehaviorProvider` 在每次關閉時讀取同一份設定，兩者即可連動。
 
 ```razor
