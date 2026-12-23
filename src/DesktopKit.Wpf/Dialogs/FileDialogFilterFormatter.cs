@@ -5,7 +5,7 @@ namespace CloudyWing.DesktopKit.Wpf;
 /// <summary>
 /// 開啟檔案對話框的請求，欄位為已轉換與驗證的值。
 /// </summary>
-internal sealed record OpenFileDialogRequest(string? Title, string? Filter, string? InitialDirectory);
+internal sealed record OpenFileDialogRequest(string? Title, string? Filter, string? InitialDirectory, string? SuggestedFileName);
 
 /// <summary>
 /// 選取資料夾對話框的請求。

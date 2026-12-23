@@ -76,5 +76,15 @@ public enum WebViewPermissions {
     /// <summary>
     /// 要求持久儲存空間。
     /// </summary>
-    PersistentStorage = 4096
+    PersistentStorage = 4096,
+
+    /// <summary>
+    /// 存取區域網路上的裝置與服務，不含本機。
+    /// </summary>
+    LocalNetwork = 8192,
+
+    /// <summary>
+    /// 存取本機的網路服務，例如 <c>localhost</c>、<c>127.0.0.1</c> 與 <c>::1</c>。
+    /// </summary>
+    LoopbackNetwork = 16384
 }

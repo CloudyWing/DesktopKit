@@ -165,6 +165,16 @@ public partial class App : Application {
 
 步驟 6 攔到失敗或逾時時，一律顯示錯誤對話框並以設定的結束碼（預設 `1`）結束，但記錄要等步驟 7 建立 Generic Host 之後才有 provider 可寫。因此 `OnBeforeServices` 與建立 Generic Host 本身發生的失敗只顯示對話框，不會寫入記錄；步驟 8 之後（全域未處理例外攔截、啟動 Generic Host、建立主視窗、視窗位置還原、`OnMainWindowCreated` 與初次顯示）發生的失敗才會寫入服務容器的記錄器，且服務容器沒有註冊任何記錄 provider 時同樣不會留下檔案。
 
+預設視窗的標題、尺寸、圖示與第一次顯示的位置由 `MainWindow` 設定，使用 `Factory` 時這些選項不套用，由 App 在自己的視窗設定。
+
+```csharp
+options.MainWindow.IconUri = new Uri("pack://application:,,,/Assets/app.ico");
+options.MainWindow.StartupLocation = WindowStartupLocation.CenterScreen;
+```
+
+- `IconUri` 指向建置動作為 `Resource` 的圖示，也接受 `/Assets/app.ico` 這類相對 URI，不支援網路位址。載入失敗時記錄警告，以預設圖示繼續啟動。系統匣圖示在 `MainWindow.Tray.Configure` 以 `TrayIconOptions.IconUri` 另外指定。
+- `StartupLocation` 預設為 `Manual`，由系統決定位置。要置中時使用 `CenterScreen`；預設視窗沒有設定 owner，不應使用 `CenterOwner`。有可套用的記憶位置時以記憶的位置為準，見「[視窗位置與大小記憶](system-services.md#視窗位置與大小記憶)」。
+
 `MainWindow.Factory` 可換成自己的視窗，視窗的 `Content` 為 `null` 時入口放入 `Grid`，為 `Panel` 時 WebView 放進該 `Panel`，其他型別擲出 `InvalidOperationException`。`MainWindow.ConfigureWebView` 調整 `WebViewHostOptions`，`MainWindow.Tray` 與 `MainWindow.CloseController` 各自可關閉或設定。`DesktopApp.ActivationRequested` 在 UI 執行緒觸發，App 用它處理第二個執行個體帶來的命令列參數，參數使用前必須驗證，見「[單一執行個體](wpf-host.md#單一執行個體)」。
 
 四個掛鉤放在固定位置，`OnStarted` 擲出的例外交給全域未處理例外攔截。
@@ -202,7 +212,7 @@ Generic Host 由入口建立，沒有預設的設定來源、記錄提供者與�
 | `DESKTOPKIT_USER_DATA_DIRECTORY` | 把使用者資料目錄導向到指定位置，語意見「[原子設定儲存與資料目錄](storage-and-security.md#原子設定儲存與資料目錄)」 |
 | `DESKTOPKIT_STARTUP_MARKER` | 啟動後第一次畫面繪製完成時，在指定路徑寫入一個 JSON 標記檔，每個處理序只寫一次，WebView 重建不會再寫 |
 
-標記檔內容含 `schema`（`desktopkit.startup-marker.v1`）、`processId`、`rootComponent`（根元件型別全名）與 `writtenAtUtc`。標記代表根元件已完成第一次繪製，不代表畫面像素已經繪出，需要確認畫面時另外截圖。寫入失敗時只記錄警告，App 照常執行。
+標記檔內容含 `schema`（`desktopkit.startup-marker.v1`）、`processId`、`rootComponent`（根元件型別全名）與 `writtenAtUtc`。標記代表根元件已完成第一次繪製，不代表畫面像素已經繪出，需要確認畫面時另外截圖。寫入失敗時只記錄警告，App 照常執行。啟用標記時，入口另在初次顯示完成後於同一位置寫入檔名加上 `.presented` 的檔案，供 `DesktopAppSession.LaunchMinimized` 判斷 App 是否以最小化啟動，內容不屬公開格式。
 
 ## 註冊服務
 

@@ -155,6 +155,41 @@ internal sealed class DesktopAppSessionTests {
         Assert.Throws<ArgumentOutOfRangeException>(() => sut.GetDialogTexts("標題", "確定", maxDepth));
     }
 
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase(" ")]
+    public void CaptureWindow_BlankName_ThrowsArgumentException(string? name) {
+        DesktopAppSession sut = CreateSessionWithoutApplication();
+
+        Assert.That(() => sut.CaptureWindow(name!), Throws.InstanceOf<ArgumentException>().With.Property("ParamName").EqualTo("name"));
+    }
+
+    [Test]
+    public void CaptureWindow_ProcessExited_ThrowsInvalidOperationException() {
+        using Process process = StartCmd("exit 0");
+        process.WaitForExit();
+        DesktopAppSession sut = CreateSessionWithProcess(process);
+
+        InvalidOperationException? exception = Assert.Throws<InvalidOperationException>(() => sut.CaptureWindow("main"));
+
+        Assert.That(exception!.Message, Does.Contain("已結束"));
+    }
+
+    [Test]
+    public void CaptureWindow_MainWindowHandleNotObtainedAtLaunch_ThrowsInvalidOperationException() {
+        using Process process = StartCmd("ping -n 30 127.0.0.1 > nul");
+        try {
+            DesktopAppSession sut = CreateSessionWithProcess(process);
+
+            InvalidOperationException? exception = Assert.Throws<InvalidOperationException>(() => sut.CaptureWindow("main"));
+
+            Assert.That(exception!.Message, Does.Contain("啟動時沒有取得主視窗的控制代碼"));
+        } finally {
+            process.Kill(entireProcessTree: true);
+            process.WaitForExit();
+        }
+    }
+
     // 參數檢查在存取受測處理序之前就擲出，這些測試不需要真的啟動 App。
     private static DesktopAppSession CreateSessionWithoutApplication() {
         return (DesktopAppSession)RuntimeHelpers.GetUninitializedObject(typeof(DesktopAppSession));

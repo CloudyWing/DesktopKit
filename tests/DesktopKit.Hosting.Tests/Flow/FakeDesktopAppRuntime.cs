@@ -197,6 +197,13 @@ internal sealed class FakeDesktopAppRuntime : IDesktopAppRuntime {
         RestoreCount++;
     }
 
+    // 不記入 Steps，改記錄每次呼叫當下的步驟快照。
+    public List<DesktopAppStep[]> PresentationSignals { get; } = [];
+
+    public void WritePresentationSignal(DesktopApp app) {
+        PresentationSignals.Add([.. Steps]);
+    }
+
     public void StartUpdateService() {
         Record(DesktopAppStep.StartUpdateService);
     }

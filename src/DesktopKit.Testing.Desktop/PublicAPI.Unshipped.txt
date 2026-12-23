@@ -1,1 +1,9 @@
 #nullable enable
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.CaptureWindow(string! name) -> string!
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.MainWindowState.get -> CloudyWing.DesktopKit.Testing.Desktop.DesktopWindowState
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.RestoreMainWindow(System.TimeSpan? timeout = null) -> void
+CloudyWing.DesktopKit.Testing.Desktop.DesktopWindowState
+CloudyWing.DesktopKit.Testing.Desktop.DesktopWindowState.Hidden = 2 -> CloudyWing.DesktopKit.Testing.Desktop.DesktopWindowState
+CloudyWing.DesktopKit.Testing.Desktop.DesktopWindowState.Minimized = 1 -> CloudyWing.DesktopKit.Testing.Desktop.DesktopWindowState
+CloudyWing.DesktopKit.Testing.Desktop.DesktopWindowState.Visible = 0 -> CloudyWing.DesktopKit.Testing.Desktop.DesktopWindowState
+static CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.LaunchMinimized(CloudyWing.DesktopKit.Testing.Desktop.DesktopAppLaunchOptions! options) -> CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession!

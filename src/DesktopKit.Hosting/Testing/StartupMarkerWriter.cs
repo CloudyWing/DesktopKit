@@ -42,26 +42,10 @@ internal sealed partial class StartupMarkerWriter {
             return;
         }
 
-        string temporaryPath = $"{markerPath}.{Guid.NewGuid():N}.tmp";
         try {
-            byte[] content = BuildContent(rootComponentType);
-            using (FileStream stream = new(
-                temporaryPath,
-                FileMode.CreateNew,
-                FileAccess.Write,
-                FileShare.None,
-                4096,
-                FileOptions.WriteThrough
-            )) {
-                stream.Write(content);
-                stream.Flush(flushToDisk: true);
-            }
-
-            File.Move(temporaryPath, markerPath, overwrite: true);
+            AtomicSignalFile.Write(markerPath, BuildContent(rootComponentType));
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
             LogWriteFailed(exception);
-        } finally {
-            TryDeleteTemporary(temporaryPath);
         }
     }
 
@@ -73,16 +57,6 @@ internal sealed partial class StartupMarkerWriter {
             WrittenAtUtc = timeProvider.GetUtcNow().UtcDateTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture)
         };
         return new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(payload, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
-    }
-
-    private static void TryDeleteTemporary(string path) {
-        try {
-            if (File.Exists(path)) {
-                File.Delete(path);
-            }
-        } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
-            // 暫存檔刪除失敗不影響標記，忽略。
-        }
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "無法寫入啟動完成標記檔，已放棄。")]

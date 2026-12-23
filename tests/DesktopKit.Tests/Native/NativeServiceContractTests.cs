@@ -86,6 +86,7 @@ public sealed class NativeServiceContractTests {
             Assert.That(file.Title, Is.Null);
             Assert.That(file.InitialDirectory, Is.Null);
             Assert.That(file.Filters, Is.Not.Null.And.Empty);
+            Assert.That(file.SuggestedFileName, Is.Null);
             Assert.That(folder.Title, Is.Null);
             Assert.That(folder.InitialDirectory, Is.Null);
             Assert.That(save.Title, Is.Null);
@@ -145,16 +146,17 @@ public sealed class NativeServiceContractTests {
         FilePickerOptions first = new() { Title = "pick", Filters = [new FileTypeFilter {
             Description = "JSON",
             Extensions = [".json"]
-        }], InitialDirectory = "C:\\Data" };
+        }], InitialDirectory = "C:\\Data", SuggestedFileName = "a.json" };
         FilePickerOptions same = new() { Title = "pick", Filters = [new FileTypeFilter {
             Description = "JSON",
             Extensions = [".json"]
-        }], InitialDirectory = "C:\\Data" };
+        }], InitialDirectory = "C:\\Data", SuggestedFileName = "a.json" };
         FilePickerOptions differentFilter = first with { Filters = [new FileTypeFilter {
             Description = "Text",
             Extensions = [".txt"]
         }] };
         FilePickerOptions differentTitle = first with { Title = "other" };
+        FilePickerOptions differentName = first with { SuggestedFileName = "b.json" };
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(first, Is.EqualTo(same));
@@ -162,6 +164,7 @@ public sealed class NativeServiceContractTests {
             Assert.That(first.GetHashCode(), Is.EqualTo(same.GetHashCode()));
             Assert.That(first, Is.Not.EqualTo(differentFilter));
             Assert.That(first, Is.Not.EqualTo(differentTitle));
+            Assert.That(first, Is.Not.EqualTo(differentName));
         }
     }
 

@@ -78,6 +78,11 @@ internal interface IDesktopAppRuntime {
     void RestoreWindow(DesktopApp app);
 
     /// <summary>
+    /// 依主視窗目前的狀態寫入初次顯示完成訊號檔；啟動完成標記未啟用時不寫任何檔案，寫入失敗時只寫入記錄。
+    /// </summary>
+    void WritePresentationSignal(DesktopApp app);
+
+    /// <summary>
     /// 啟動容器中的更新服務；沒有更新服務時略過，失敗時只寫入記錄，不擲出例外。
     /// </summary>
     void StartUpdateService();

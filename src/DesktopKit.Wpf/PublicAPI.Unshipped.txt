@@ -1,1 +1,3 @@
 #nullable enable
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.LocalNetwork = 8192 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WebViewPermissions.LoopbackNetwork = 16384 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions

@@ -29,4 +29,22 @@ internal static class DesktopAppStartInfoFactory {
 
         return startInfo;
     }
+
+    // 還原隱藏視窗用的第二個執行個體：同一個執行檔與環境變數、不帶參數，與使用者再次開啟 App 相同。
+    // 由第一份啟動資訊複製，不再次列舉呼叫端的參數與環境變數。
+    internal static ProcessStartInfo CreateForActivation(ProcessStartInfo source) {
+        ArgumentNullException.ThrowIfNull(source);
+
+        ProcessStartInfo startInfo = new(source.FileName) {
+            UseShellExecute = source.UseShellExecute,
+            WorkingDirectory = source.WorkingDirectory
+        };
+
+        startInfo.Environment.Clear();
+        foreach (KeyValuePair<string, string?> variable in source.Environment) {
+            startInfo.Environment[variable.Key] = variable.Value;
+        }
+
+        return startInfo;
+    }
 }

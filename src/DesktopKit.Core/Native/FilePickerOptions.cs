@@ -26,6 +26,14 @@ public sealed record FilePickerOptions {
     public string? InitialDirectory { get; init; }
 
     /// <summary>
+    /// 取得建議的檔名；未設定時使用系統預設。
+    /// </summary>
+    /// <remarks>
+    /// 只填檔名，資料夾由 <see cref="InitialDirectory" /> 指定。值原樣傳給對話框，不做任何檢查或轉換。
+    /// </remarks>
+    public string? SuggestedFileName { get; init; }
+
+    /// <summary>
     /// 比較兩個選項是否相等：各屬性相同，且篩選清單的內容依序相同（不比較清單的參考）。
     /// </summary>
     /// <param name="other">要比較的選項。</param>
@@ -34,7 +42,8 @@ public sealed record FilePickerOptions {
         return other is not null
             && string.Equals(Title, other.Title, StringComparison.Ordinal)
             && Filters.SequenceEqual(other.Filters)
-            && string.Equals(InitialDirectory, other.InitialDirectory, StringComparison.Ordinal);
+            && string.Equals(InitialDirectory, other.InitialDirectory, StringComparison.Ordinal)
+            && string.Equals(SuggestedFileName, other.SuggestedFileName, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -49,6 +58,7 @@ public sealed record FilePickerOptions {
         }
 
         hash.Add(InitialDirectory, StringComparer.Ordinal);
+        hash.Add(SuggestedFileName, StringComparer.Ordinal);
         return hash.ToHashCode();
     }
 }

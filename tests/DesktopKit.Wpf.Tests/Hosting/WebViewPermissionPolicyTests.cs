@@ -23,6 +23,15 @@ public sealed class WebViewPermissionPolicyTests {
         Assert.That(allowed, Is.EqualTo(new[] { CoreWebView2PermissionKind.Camera }));
     }
 
+    [TestCase(WebViewPermissions.LocalNetwork, CoreWebView2PermissionKind.LocalNetwork)]
+    [TestCase(WebViewPermissions.LoopbackNetwork, CoreWebView2PermissionKind.LoopbackNetwork)]
+    public void Decide_AllowedNetworkPermission_AllowsOnlyThatNetwork(WebViewPermissions permission, CoreWebView2PermissionKind expected) {
+        IEnumerable<CoreWebView2PermissionKind> allowed = DefinedKinds
+            .Where(kind => WebViewPermissionPolicy.Decide(kind, permission) == CoreWebView2PermissionState.Allow);
+
+        Assert.That(allowed, Is.EqualTo(new[] { expected }));
+    }
+
     [Test]
     public void Decide_MultipleFlagsAllowed_AllowsEachAndDeniesOthers() {
         WebViewPermissions allowed = WebViewPermissions.Microphone | WebViewPermissions.Geolocation;

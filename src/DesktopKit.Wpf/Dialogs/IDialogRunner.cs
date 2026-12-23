@@ -25,6 +25,9 @@ internal sealed class WpfDialogRunner : IDialogRunner {
             Multiselect = false
         };
         ApplyCommon(dialog, request.Title, request.Filter, request.InitialDirectory);
+        if (request.SuggestedFileName is not null) {
+            dialog.FileName = request.SuggestedFileName;
+        }
 
         return Show(dialog) ? dialog.FileName : null;
     }

@@ -56,7 +56,8 @@ public sealed partial class WpfFileDialogService : IFileDialogService {
         OpenFileDialogRequest request = new(
             options.Title,
             FileDialogFilterFormatter.Format(options.Filters),
-            ExistingDirectoryOrNull(options.InitialDirectory)
+            ExistingDirectoryOrNull(options.InitialDirectory),
+            options.SuggestedFileName
         );
         return ShowAsync(() => runner.ShowOpenFile(request), cancellationToken);
     }

@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.3.0
+
+### New Features
+
+- 可允許網頁連線到區域網路與本機網路服務：`WebViewPermissions` 新增 `LocalNetwork` 與 `LoopbackNetwork`，兩者互相獨立。預設仍一律拒絕。
+- `FilePickerOptions.SuggestedFileName` 可在開啟檔案對話框預先填入檔名。
+- `MainWindowStepOptions` 新增 `IconUri` 與 `StartupLocation`，可設定預設主視窗的圖示與第一次顯示的位置。圖示載入失敗時記錄警告並繼續啟動，使用自訂視窗的 App 不受影響。
+- `DesktopAppSession.CaptureWindow` 可只擷取受測 App 的主視窗，蓋在上面的其他視窗不會出現在影像中。
+- 桌面 UI 測試支援以最小化啟動的 App，涵蓋縮到工作列與縮到系統匣：`LaunchMinimized` 啟動 App 並確認為最小化，`MainWindowState` 查詢視窗狀態，`RestoreMainWindow` 還原視窗並等待畫面載入。受測 App 需使用 0.3.0 以上的 `CloudyWing.DesktopKit.Hosting`。
+
+### Changes
+
+- 提高相依套件的最低版本，App 直接參考較低版本時需一併提高：
+  - `Microsoft.Web.WebView2` 1.0.4402.50
+  - `MudBlazor` 9.16.0
+  - `bunit` 2.15.2
+  - `Microsoft.Extensions.*` 與 `System.Security.Cryptography.ProtectedData` 10.0.16
+
 ## v0.2.0
 
 ### New Features

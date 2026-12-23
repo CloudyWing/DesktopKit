@@ -21,6 +21,8 @@ public sealed class WebViewHostOptionsPermissionTests {
 
     [TestCase(WebViewPermissions.Camera)]
     [TestCase(WebViewPermissions.PersistentStorage)]
+    [TestCase(WebViewPermissions.LocalNetwork)]
+    [TestCase(WebViewPermissions.LoopbackNetwork)]
     [TestCase(WebViewPermissions.Camera | WebViewPermissions.Microphone)]
     [TestCase(WebViewPermissions.Geolocation | WebViewPermissions.WindowManagement)]
     public void Validate_SingleFlagAndCombinations_DoesNotThrow(WebViewPermissions permissions) {
