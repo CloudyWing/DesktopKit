@@ -1,1 +1,3 @@
 #nullable enable
+CloudyWing.DesktopKit.Core.FilePickerOptions.SuggestedFileName.get -> string?
+CloudyWing.DesktopKit.Core.FilePickerOptions.SuggestedFileName.init -> void

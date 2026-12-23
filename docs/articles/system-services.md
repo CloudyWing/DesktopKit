@@ -55,6 +55,7 @@ if (path is null) {
 - 回傳值是所選項目的完整路徑，使用者取消時回傳 `null`，不擲出例外。
 - 所有方法可由任何執行緒呼叫，實作負責切到 UI 執行緒。權杖在對話框顯示前已取消時，回傳的工作以取消結束，`await` 時擲出 `OperationCanceledException`，顯示之後取消權杖不會中斷對話框。
 - `FileTypeFilter` 的副檔名含前置點，空清單代表所有檔案。`InitialDirectory` 不存在時由實作忽略，`Title` 與 `SuggestedFileName` 未設定時使用系統預設。
+- 開啟檔案與另存新檔都可用 `SuggestedFileName` 預先填入檔名。只填檔名，資料夾由 `InitialDirectory` 指定。欄位已有完整路徑時，以 `Path.GetDirectoryName` 與 `Path.GetFileName` 拆開後分別傳入。
 - `TrySetTextAsync` 成功回傳 `true`，剪貼簿被其他程式占用等失敗時回傳 `false`；`TryGetTextAsync` 在沒有文字或無法讀取時回傳 `null`。剪貼簿失敗不擲出例外；`text` 為 `null` 時擲出 `ArgumentNullException`，權杖取消時擲出 `OperationCanceledException`，`Application` 尚未建立時擲出 `InvalidOperationException`。
 - 介面不處理多選與覆寫提示，覆寫提示由實作使用的系統對話框決定。
 

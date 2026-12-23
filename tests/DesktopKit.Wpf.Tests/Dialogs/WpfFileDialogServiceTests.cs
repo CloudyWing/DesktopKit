@@ -55,7 +55,15 @@ public sealed class WpfFileDialogServiceTests {
 
         await sut.PickFileAsync(options);
 
-        Assert.That(runner.OpenRequests.Single(), Is.EqualTo(new OpenFileDialogRequest("選檔案", "JSON|*.json", @"C:\exists")));
+        Assert.That(runner.OpenRequests.Single(), Is.EqualTo(new OpenFileDialogRequest("選檔案", "JSON|*.json", @"C:\exists", null)));
+    }
+
+    [TestCase("a.json")]
+    [TestCase(null)]
+    public async Task PickFileAsync_SuggestedFileName_IsPassedUnchangedAsync(string? suggestedFileName) {
+        await sut.PickFileAsync(new FilePickerOptions { SuggestedFileName = suggestedFileName });
+
+        Assert.That(runner.OpenRequests.Single().SuggestedFileName, Is.EqualTo(suggestedFileName));
     }
 
     [Test]
