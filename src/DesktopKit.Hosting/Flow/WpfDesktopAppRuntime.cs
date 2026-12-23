@@ -265,6 +265,12 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
         }
     }
 
+    public void WritePresentationSignal(DesktopApp app) {
+        if (app.TestSupport.StartupMarkerPath is { } markerPath) {
+            new PresentationSignalWriter(markerPath, logger).TryWrite(app.MainWindow);
+        }
+    }
+
     public void StartUpdateService() {
         // 解析服務會建立更新服務的執行個體，建構與啟動的失敗都不可中斷 App 啟動。
         try {

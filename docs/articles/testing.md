@@ -93,6 +93,32 @@ bool exited = session.CloseAndWaitForExit();
 - 標記只代表根元件完成第一次繪製，需要檢查畫面內容時搭配 `CaptureWindow`。
 - `DirectoryCleanup.TryDelete` 可單獨使用，目錄不存在回傳 `true`，遇到 `IOException` 或 `UnauthorizedAccessException` 時重試，全部失敗回傳 `false`。
 
+### 測試最小化啟動
+
+以 `--start-minimized` 等方式最小化啟動的 App 改用 `LaunchMinimized`。視窗還原之前 Blazor 不會執行（見「[啟動時最小化](system-services.md#啟動時最小化)」），啟動完成標記不會寫入，使用 `Launch` 會等到 `StartupTimeout` 後擲出 `TimeoutException`。
+
+```csharp
+DesktopAppLaunchOptions options = new() {
+    ExecutablePath = @"..\..\src\MyApp\bin\Release\net10.0-windows10.0.17763.0\MyApp.exe",
+    Arguments = ["--start-minimized"],
+    TemporaryRootName = "MyApp.UiTests"
+};
+
+using DesktopAppSession session = DesktopAppSession.LaunchMinimized(options);
+DesktopWindowState state = session.MainWindowState;   // Minimized（工作列）或 Hidden（系統匣）
+
+session.RestoreMainWindow();
+session.WaitForElement("設定", ControlType.Button);   // 確認畫面已載入
+string screenshot = session.CaptureWindow("restored");
+```
+
+- `LaunchMinimized` 等待 App 完成初次顯示。受測 App 需要使用 0.3.0 以上的 `DesktopApp` 入口，較舊的版本會等到 `StartupTimeout` 後擲出 `TimeoutException`。參數由 `Arguments` 傳入，`LaunchMinimized` 不自行加入。
+- App 顯示了一般視窗時擲出 `InvalidOperationException`，並結束處理序與刪除暫存目錄。
+- `MainWindowState` 每次讀取都重新查詢，值為 `Visible`、`Minimized` 或 `Hidden`。處理序已結束、工作階段已釋放或主視窗已關閉時擲出 `InvalidOperationException`。
+- `RestoreMainWindow` 還原視窗，等到畫面完成第一次繪製後返回，預設時限為 `StartupTimeout`，逾時擲出 `TimeoutException`。
+- 視窗隱藏時，`RestoreMainWindow` 以相同的執行檔與環境變數、不帶參數啟動第二個執行個體，由 App 的單一執行個體機制還原視窗。App 必須使用內建的單一執行個體，且收到啟用要求時會還原主視窗（預設行為）；停用或取代 `SingleInstance`、停用 `Activation`，或以 `Activation.Replacement` 改為不還原時，隱藏的視窗無法以這個方法還原。`ExecutablePath` 需指向 App 自己的執行檔，不可為 `dotnet.exe`。還原後等待第二個處理序結束的時間不計入時限，最多約 10 秒，無法確認它已結束時擲出 `InvalidOperationException`。
+- 縮到系統匣啟動、視窗尚未顯示過時，`MainWindow`、`WaitForElement`、`GetDialogTexts` 與 `CaptureWindow` 立即擲出 `InvalidOperationException`。視窗隱藏時 `CloseAndWaitForExit` 立即回傳 `false`，`Dispose` 直接結束處理序。
+
 ## 測試檔案寫入衝突
 
 App 以 `ExpectedSha256` 偵測「讀取之後檔案被別人改動」時，測試在讀取與寫入之間改寫檔案即可重現，不需要替換 `AtomicFileStore`。

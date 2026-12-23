@@ -3,7 +3,7 @@ using CloudyWing.DesktopKit.Core;
 namespace CloudyWing.DesktopKit.Testing.Desktop;
 
 /// <summary>
-/// 以 <see cref="DesktopAppSession.Launch" /> 啟動受測 App 的選項。
+/// 以 <see cref="DesktopAppSession.Launch" /> 或 <see cref="DesktopAppSession.LaunchMinimized" /> 啟動受測 App 的選項。
 /// </summary>
 public sealed class DesktopAppLaunchOptions {
     // System.Threading.Timer、CancellationTokenSource 與 Task.Delay 的時間上限為 uint.MaxValue - 1 毫秒（約 49.7 天）。
@@ -51,7 +51,9 @@ public sealed class DesktopAppLaunchOptions {
     public string StartupMarkerVariable { get; set; } = DesktopKitEnvironmentVariables.StartupMarker;
 
     /// <summary>
-    /// 取得或設定等待啟動完成標記與主視窗的逾時時間。
+    /// 取得或設定啟動的逾時時間：<see cref="DesktopAppSession.Launch" /> 等待啟動完成標記與主視窗，
+    /// <see cref="DesktopAppSession.LaunchMinimized" /> 等待初次顯示完成訊號；
+    /// 也是 <see cref="DesktopAppSession.RestoreMainWindow" /> 的預設逾時時間。
     /// </summary>
     /// <value>預設為 60 秒。必須大於零，且不得超過約 49.7 天。</value>
     public TimeSpan StartupTimeout { get; set; } = TimeSpan.FromSeconds(60);

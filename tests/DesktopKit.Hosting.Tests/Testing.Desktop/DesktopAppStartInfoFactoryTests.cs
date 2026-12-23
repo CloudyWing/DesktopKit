@@ -63,6 +63,25 @@ internal sealed class DesktopAppStartInfoFactoryTests {
     }
 
     [Test]
+    public void CreateForActivation_Always_KeepsExecutableAndEnvironmentWithoutArguments() {
+        DesktopAppLaunchOptions options = new() { ExecutablePath = Executable, Arguments = ["--start-minimized"] };
+        options.EnvironmentVariables["EXTRA"] = "1";
+        System.Diagnostics.ProcessStartInfo source = DesktopAppStartInfoFactory.Create(options, @"C:\data", @"C:\marker.json");
+
+        System.Diagnostics.ProcessStartInfo result = DesktopAppStartInfoFactory.CreateForActivation(source);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result.ArgumentList, Is.Empty);
+            Assert.That(result.Arguments, Is.Empty);
+            Assert.That(result.FileName, Is.EqualTo(source.FileName));
+            Assert.That(result.WorkingDirectory, Is.EqualTo(source.WorkingDirectory));
+            Assert.That(result.UseShellExecute, Is.False);
+            Assert.That(result.Environment, Is.EquivalentTo(source.Environment));
+            Assert.That(source.ArgumentList, Is.EqualTo(new[] { "--start-minimized" }));
+        }
+    }
+
+    [Test]
     public void DefaultVariableNames_MatchHostingDefaults() {
         DesktopAppLaunchOptions launch = new() { ExecutablePath = Executable };
         DesktopAppTestSupportOptions hosting = new();

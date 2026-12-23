@@ -212,7 +212,7 @@ Generic Host 由入口建立，沒有預設的設定來源、記錄提供者與�
 | `DESKTOPKIT_USER_DATA_DIRECTORY` | 把使用者資料目錄導向到指定位置，語意見「[原子設定儲存與資料目錄](storage-and-security.md#原子設定儲存與資料目錄)」 |
 | `DESKTOPKIT_STARTUP_MARKER` | 啟動後第一次畫面繪製完成時，在指定路徑寫入一個 JSON 標記檔，每個處理序只寫一次，WebView 重建不會再寫 |
 
-標記檔內容含 `schema`（`desktopkit.startup-marker.v1`）、`processId`、`rootComponent`（根元件型別全名）與 `writtenAtUtc`。標記代表根元件已完成第一次繪製，不代表畫面像素已經繪出，需要確認畫面時另外截圖。寫入失敗時只記錄警告，App 照常執行。
+標記檔內容含 `schema`（`desktopkit.startup-marker.v1`）、`processId`、`rootComponent`（根元件型別全名）與 `writtenAtUtc`。標記代表根元件已完成第一次繪製，不代表畫面像素已經繪出，需要確認畫面時另外截圖。寫入失敗時只記錄警告，App 照常執行。啟用標記時，入口另在初次顯示完成後於同一位置寫入檔名加上 `.presented` 的檔案，供 `DesktopAppSession.LaunchMinimized` 判斷 App 是否以最小化啟動，內容不屬公開格式。
 
 ## 註冊服務
 

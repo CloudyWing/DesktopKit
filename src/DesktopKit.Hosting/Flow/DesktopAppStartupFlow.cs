@@ -78,6 +78,12 @@ internal sealed class DesktopAppStartupFlow {
             runtime.SubscribeActivation(app, OnActivationRequested);
         }
 
+        // 寫在訂閱啟用要求之後，測試端收到訊號時第二個執行個體即可要求還原視窗。
+        // 只在啟動標記啟用時寫入；已進入結束流程時視窗可能已釋放，不寫。
+        if (app.IsStartupMarkerEnabled && !app.ShutdownFlow.IsExiting) {
+            runtime.WritePresentationSignal(app);
+        }
+
         if (options.OnStarted is not null) {
             await options.OnStarted(app);
         }
