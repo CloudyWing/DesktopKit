@@ -5,6 +5,7 @@
     <NoWarn>$(NoWarn);RS0041</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="MudBlazor" Version="9.17.0" />
     <ProjectReference Include="..\DesktopKit.Updates\DesktopKit.Updates.csproj" />
     <ProjectReference Include="..\DesktopKit.MudBlazor\DesktopKit.MudBlazor.csproj" />
   </ItemGroup>
