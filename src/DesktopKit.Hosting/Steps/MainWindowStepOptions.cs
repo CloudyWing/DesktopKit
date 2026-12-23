@@ -19,6 +19,33 @@ public sealed class MainWindowStepOptions {
     public string? Title { get; set; }
 
     /// <summary>
+    /// 取得或設定預設視窗圖示的 pack URI，為 <see langword="null" /> 時維持 WPF 的預設圖示。只套用於預設視窗。
+    /// </summary>
+    /// <remarks>
+    /// 只支援 pack URI 與本機檔案 URI，不支援網路位址。相對 URI 視為應用程式資源，與系統匣圖示的寫法一致。<c>.ico</c> 內的多個尺寸都會保留，由 WPF 依用途挑選。
+    /// 載入失敗時記錄警告並以預設圖示繼續啟動。
+    /// 系統匣圖示由 <see cref="TrayIconOptions.IconUri" /> 另行指定，兩者互不影響。
+    /// </remarks>
+    public Uri? IconUri { get; set; }
+
+    /// <summary>
+    /// 取得或設定預設視窗第一次顯示時的位置。只套用於預設視窗。
+    /// </summary>
+    /// <value>預設為 <see cref="WindowStartupLocation.Manual" />，即 WPF 的預設。</value>
+    /// <remarks>
+    /// <para>
+    /// 啟用視窗位置記憶且有可套用的記憶位置時，以記憶的位置為準。
+    /// </para>
+    /// <para>
+    /// 預設視窗沒有設定 <see cref="Window.Owner" />，不應使用 <see cref="WindowStartupLocation.CenterOwner" />；要置中時使用
+    /// <see cref="WindowStartupLocation.CenterScreen" />。
+    /// 停用視窗位置記憶且最小化啟動到工作列時，<see cref="WindowStartupLocation.CenterScreen" /> 不會置中；
+    /// 隱藏到系統匣啟動的視窗在第一次顯示時仍會置中。
+    /// </para>
+    /// </remarks>
+    public WindowStartupLocation StartupLocation { get; set; } = WindowStartupLocation.Manual;
+
+    /// <summary>
     /// 取得或設定預設視窗的寬度。
     /// </summary>
     /// <value>預設為 1000。</value>

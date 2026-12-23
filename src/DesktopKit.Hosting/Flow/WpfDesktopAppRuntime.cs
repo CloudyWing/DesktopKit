@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using CloudyWing.DesktopKit.Core;
 using CloudyWing.DesktopKit.MudBlazor;
 using CloudyWing.DesktopKit.Updates;
@@ -353,16 +354,38 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
         return RenderFailureShutdownState.None;
     }
 
-    private static Window CreateDefaultWindow(DesktopApp app) {
+    internal Window CreateDefaultWindow(DesktopApp app) {
         MainWindowStepOptions options = app.Options.MainWindow;
-        return new Window {
+        Window window = new() {
             Title = options.Title ?? app.Options.EffectiveDisplayName,
             Width = options.Width,
             Height = options.Height,
             MinWidth = options.MinWidth,
             MinHeight = options.MinHeight,
+            WindowStartupLocation = options.StartupLocation,
             Content = new Grid()
         };
+        ApplyWindowIcon(window, options.IconUri);
+        return window;
+    }
+
+    private void ApplyWindowIcon(Window window, Uri? iconUri) {
+        if (iconUri is null) {
+            return;
+        }
+
+        try {
+            // OnLoad 讓讀取與解碼的失敗在這裡發生，不延後到視窗顯示時；
+            // 直接指派解碼器的影格，WPF 才能從同一個解碼器挑選各種尺寸。
+            window.Icon = BitmapFrame.Create(ResolveIconUri(iconUri), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        } catch (Exception exception) {
+            LogWindowIconLoadFailed(exception);
+        }
+    }
+
+    // 系統匣圖示接受相對的資源 URI；BitmapFrame 會把相對 URI 當成目前磁碟上的檔案路徑，因此先補上應用程式資源的基底。
+    internal static Uri ResolveIconUri(Uri iconUri) {
+        return iconUri.IsAbsoluteUri ? iconUri : new Uri(new Uri("pack://application:,,,/"), iconUri);
     }
 
     private static Panel ResolveContainer(Window window) {
@@ -466,6 +489,9 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
 
     [LoggerMessage(Level = LogLevel.Error, Message = "關閉流程的步驟 {Step} 失敗，已略過並繼續後續步驟。")]
     private partial void LogStepFailed(DesktopAppStep step, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "無法載入主視窗圖示，使用預設圖示並繼續啟動。")]
+    private partial void LogWindowIconLoadFailed(Exception exception);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "啟動更新服務失敗，已略過並繼續啟動。")]
     private partial void LogUpdateServiceStartFailed(Exception exception);

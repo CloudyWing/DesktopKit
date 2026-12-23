@@ -1,1 +1,5 @@
 #nullable enable
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.IconUri.get -> System.Uri?
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.IconUri.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.StartupLocation.get -> System.Windows.WindowStartupLocation
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.StartupLocation.set -> void
