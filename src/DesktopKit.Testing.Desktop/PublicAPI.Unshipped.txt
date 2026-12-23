@@ -1,1 +1,2 @@
 #nullable enable
+CloudyWing.DesktopKit.Testing.Desktop.DesktopAppSession.CaptureWindow(string! name) -> string!

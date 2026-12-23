@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
@@ -26,6 +28,7 @@ public sealed class DesktopAppSession : IDisposable {
 
     private readonly DesktopAppLaunchOptions options;
     private readonly Process process;
+    private readonly nint mainWindowHandle;
     private int isDisposed;
 
     private DesktopAppSession(
@@ -46,6 +49,8 @@ public sealed class DesktopAppSession : IDisposable {
         Application = application;
         Automation = automation;
         MainWindow = mainWindow;
+        // 透過 UIA 讀取控制代碼需要視窗回應，UI 執行緒停住時會一直等待，因此在啟動完成時先取得。
+        mainWindowHandle = mainWindow.Properties.NativeWindowHandle.ValueOrDefault;
     }
 
     /// <summary>
@@ -272,16 +277,54 @@ public sealed class DesktopAppSession : IDisposable {
     /// <summary>
     /// 擷取整個畫面並存成 PNG。
     /// </summary>
+    /// <remarks>
+    /// 影像包含畫面上的所有內容，其中可能有使用者其他視窗的資料，保存或上傳截圖（例如 CI 產出物）可能外洩隱私。
+    /// 只需要受測 App 的畫面時，改用 <see cref="CaptureWindow" />。
+    /// </remarks>
     /// <param name="name">截圖名稱，不合法的檔名字元會換成底線。</param>
     /// <returns>PNG 的完整路徑。</returns>
     /// <exception cref="ArgumentException"><paramref name="name" /> 為 <see langword="null" /> 或空白。</exception>
     public string CaptureScreen(string name) {
-        string directory = options.ScreenshotDirectory
-            ?? Path.Combine(Path.GetTempPath(), options.TemporaryRootName, "screenshots");
-        string path = ScreenshotPaths.Create(directory, name, DateTimeOffset.Now);
-        Directory.CreateDirectory(directory);
+        string path = CreateScreenshotPath(name);
         using CaptureImage image = Capture.Screen();
         image.ToFile(path);
+        return path;
+    }
+
+    /// <summary>
+    /// 只擷取受測 App 的主視窗並存成 PNG。
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// 影像取自主視窗自己的內容（含 WebView2），蓋在上面的其他視窗不會出現在影像中。看不見的調整大小邊框與系統繪製的外框線
+    /// 依系統提供的資訊裁切，取不到資訊時保留；Windows 11 之前影像邊緣可能保留外框線。尺寸為實際像素。存放位置與檔名規則與 <see cref="CaptureScreen" /> 相同。
+    /// </para>
+    /// <para>
+    /// 只涵蓋主視窗；原生檔案對話框、訊息方塊等獨立的視窗不在影像內。
+    /// </para>
+    /// <para>
+    /// 受測 App 應宣告每螢幕 DPI 感知（PerMonitorV2），否則所在螢幕的縮放與系統 DPI 不同時，影像可能不完整。
+    /// </para>
+    /// </remarks>
+    /// <param name="name">截圖名稱，不合法的檔名字元會換成底線。</param>
+    /// <returns>PNG 的完整路徑。</returns>
+    /// <exception cref="ArgumentException"><paramref name="name" /> 為 <see langword="null" /> 或空白。</exception>
+    /// <exception cref="InvalidOperationException">
+    /// 受測處理序已結束或工作階段已釋放，啟動時沒有取得主視窗的控制代碼，主視窗已關閉、隱藏、最小化或在 5 秒內沒有回應，或系統無法取得視窗內容。
+    /// </exception>
+    public string CaptureWindow(string name) {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (Volatile.Read(ref isDisposed) == 1 || process.HasExited) {
+            throw new InvalidOperationException("受測處理序已結束或工作階段已釋放，無法擷取主視窗。");
+        }
+
+        if (mainWindowHandle == 0) {
+            throw new InvalidOperationException("啟動時沒有取得主視窗的控制代碼，無法擷取。");
+        }
+
+        using Bitmap image = WindowCapture.Capture(mainWindowHandle, process.Id);
+        string path = CreateScreenshotPath(name);
+        image.Save(path, ImageFormat.Png);
         return path;
     }
 
@@ -302,6 +345,14 @@ public sealed class DesktopAppSession : IDisposable {
         }
 
         Cleanup(process, Application, Automation, WorkingRoot);
+    }
+
+    private string CreateScreenshotPath(string name) {
+        string directory = options.ScreenshotDirectory
+            ?? Path.Combine(Path.GetTempPath(), options.TemporaryRootName, "screenshots");
+        string path = ScreenshotPaths.Create(directory, name, DateTimeOffset.Now);
+        Directory.CreateDirectory(directory);
+        return path;
     }
 
     private static void Cleanup(Process? process, FlaUI.Core.Application? application, UIA3Automation? automation, string workingRoot) {

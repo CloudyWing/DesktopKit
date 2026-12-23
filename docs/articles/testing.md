@@ -61,7 +61,7 @@ using DesktopAppSession session = DesktopAppSession.Launch(options);
 
 session.WaitForElement("設定", ControlType.Button).AsButton().Invoke();
 IReadOnlyList<string> texts = session.GetDialogTexts("確認儲存");
-string screenshot = session.CaptureScreen("settings");
+string screenshot = session.CaptureWindow("settings");
 
 bool exited = session.CloseAndWaitForExit();
 ```
@@ -79,8 +79,10 @@ bool exited = session.CloseAndWaitForExit();
   擲出前已結束處理序並清理目錄。
 - `WaitForElement` 依名稱與控制項型別等待元素，預設等 20 秒，逾時擲出 `TimeoutException`。
 - `GetDialogTexts` 找名稱為標題的元素，往上找第一個含確認按鈕（預設名稱「確定」，對應繁體中文介面）的容器，其他語系的 App 以 `confirmButtonName` 傳入實際的按鈕名稱（英文介面為 "OK"），回傳容器內的文字，找不到時回傳空集合。
-- `CaptureScreen` 把畫面存成 `<yyyyMMdd-HHmmss-fff>-<名稱>.png`，預設放在 `%TEMP%\<TemporaryRootName>\screenshots`，可由 `ScreenshotDirectory` 指定，截圖不隨工作階段刪除。
+- `CaptureWindow` 只擷取受測 App 的主視窗，蓋在上面的其他視窗不會出現在影像中。原生檔案對話框與訊息方塊等獨立視窗不在影像內。主視窗已關閉、隱藏、最小化或沒有回應時擲出 `InvalidOperationException`。受測 App 的資訊清單應宣告 `PerMonitorV2`（專案範本已宣告），否則所在螢幕的縮放與系統 DPI 不同時，影像可能不完整。Windows 11 之前的影像邊緣可能保留外框線。
+- `CaptureScreen` 擷取整個畫面，影像可能含使用者其他視窗的資料，保存或上傳前需留意隱私。
+- 兩者都把影像存成 `<yyyyMMdd-HHmmss-fff>-<名稱>.png`，預設放在 `%TEMP%\<TemporaryRootName>\screenshots`，可由 `ScreenshotDirectory` 指定，截圖不隨工作階段刪除。
 - 變數名稱可由 `UserDataDirectoryVariable` 與 `StartupMarkerVariable` 改掉，需要與 App 端 `DesktopAppOptions.TestSupport` 一致。`EnvironmentVariables` 可再加入其他變數。
 - 導向涵蓋的範圍，以及開機自動啟動與記錄檔不受導向影響的說明，見「[原子設定儲存與資料目錄](storage-and-security.md#原子設定儲存與資料目錄)」。
-- 標記只代表根元件完成第一次繪製，需要檢查畫面內容時搭配 `CaptureScreen`。
+- 標記只代表根元件完成第一次繪製，需要檢查畫面內容時搭配 `CaptureWindow`。
 - `DirectoryCleanup.TryDelete` 可單獨使用，目錄不存在回傳 `true`，遇到 `IOException` 或 `UnauthorizedAccessException` 時重試，全部失敗回傳 `false`。
