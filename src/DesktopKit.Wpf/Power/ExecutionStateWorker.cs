@@ -105,12 +105,12 @@ internal sealed partial class ExecutionStateWorker : IDisposable {
         }
     }
 
-    [LoggerMessage(EventId = 4881, Level = LogLevel.Information, Message = "已要求系統不進入睡眠。")]
+    [LoggerMessage(EventId = 4941, Level = LogLevel.Information, Message = "已要求系統不進入睡眠。")]
     private partial void LogPrevented();
 
-    [LoggerMessage(EventId = 4882, Level = LogLevel.Information, Message = "已解除不進入睡眠的要求。")]
+    [LoggerMessage(EventId = 4942, Level = LogLevel.Information, Message = "已解除不進入睡眠的要求。")]
     private partial void LogReleased();
 
-    [LoggerMessage(EventId = 4883, Level = LogLevel.Warning, Message = "設定系統睡眠需求失敗，下次狀態改變時重試。")]
+    [LoggerMessage(EventId = 4943, Level = LogLevel.Warning, Message = "設定系統睡眠需求失敗，下次狀態改變時重試。")]
     private partial void LogSetFailed();
 }

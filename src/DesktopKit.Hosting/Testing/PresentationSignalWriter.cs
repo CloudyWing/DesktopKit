@@ -87,7 +87,7 @@ internal sealed partial class PresentationSignalWriter {
         return window.WindowState == WindowState.Minimized ? "minimized" : "shown";
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "無法寫入初次顯示完成訊號檔，已放棄。")]
+    [LoggerMessage(EventId = 4955, Level = LogLevel.Warning, Message = "無法寫入初次顯示完成訊號檔，已放棄。")]
     private partial void LogWriteFailed(Exception exception);
 
     // 訊號檔由外部測試程序讀取，鍵名固定，不隨成員名稱或混淆改變。

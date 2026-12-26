@@ -86,6 +86,6 @@ public sealed partial class StartupTaskRegistration : IStartupRegistration {
         };
     }
 
-    [LoggerMessage(EventId = 4851, Level = LogLevel.Warning, Message = "無法讀取或變更 StartupTask，可能是 manifest 未宣告該識別碼。")]
+    [LoggerMessage(EventId = 4853, Level = LogLevel.Warning, Message = "無法讀取或變更 StartupTask，可能是 manifest 未宣告該識別碼。")]
     private partial void LogFailed(Exception exception);
 }

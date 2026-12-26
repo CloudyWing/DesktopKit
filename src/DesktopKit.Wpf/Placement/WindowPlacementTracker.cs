@@ -465,7 +465,7 @@ public sealed partial class WindowPlacementTracker : IDisposable {
     [LoggerMessage(EventId = 4876, Level = LogLevel.Debug, Message = "沒有記憶的視窗位置，最小化啟動後第一次還原時已置中。")]
     private partial void LogCentered();
 
-    [LoggerMessage(EventId = 4873, Level = LogLevel.Warning, Message = "視窗位置儲存失敗或逾時，已放棄。")]
+    [LoggerMessage(EventId = 4877, Level = LogLevel.Warning, Message = "視窗位置儲存失敗或逾時，已放棄。")]
     private partial void LogSaveFailed(Exception? exception);
 
     [LoggerMessage(EventId = 4875, Level = LogLevel.Warning, Message = "無法套用記憶的視窗位置，使用預設位置。")]

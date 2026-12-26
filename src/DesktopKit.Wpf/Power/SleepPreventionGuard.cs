@@ -122,6 +122,6 @@ public sealed partial class SleepPreventionGuard : IDisposable {
         }
     }
 
-    [LoggerMessage(EventId = 4884, Level = LogLevel.Warning, Message = "讀取作業鍵狀態時擲出例外，維持前一個狀態。")]
+    [LoggerMessage(EventId = 4944, Level = LogLevel.Warning, Message = "讀取作業鍵狀態時擲出例外，維持前一個狀態。")]
     private partial void LogReadFailed(Exception exception);
 }

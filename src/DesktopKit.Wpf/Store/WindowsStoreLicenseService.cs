@@ -103,7 +103,7 @@ public sealed partial class WindowsStoreLicenseService : IStoreLicenseService {
         }
     }
 
-    [LoggerMessage(EventId = 4862, Level = LogLevel.Error, Message = "要求 Store 購買失敗，HRESULT=0x{HResult:X8}。")]
+    [LoggerMessage(EventId = 4867, Level = LogLevel.Error, Message = "要求 Store 購買失敗，HRESULT=0x{HResult:X8}。")]
     private partial void LogPurchaseFailed(Exception exception, int hResult);
 
     [LoggerMessage(EventId = 4863, Level = LogLevel.Warning, Message = "Store 回傳無法辨識的購買狀態 {Status}，視為失敗。")]
