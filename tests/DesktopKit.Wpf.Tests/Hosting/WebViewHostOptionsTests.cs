@@ -15,6 +15,7 @@ public sealed class WebViewHostOptionsTests {
             Assert.That(sut.UserDataFolder, Is.Null);
             Assert.That(sut.RootComponentType, Is.Null);
             Assert.That(sut.Recovery, Is.Not.Null);
+            Assert.That(sut.IsFrameRecoveryEnabled, Is.True);
         }
     }
 

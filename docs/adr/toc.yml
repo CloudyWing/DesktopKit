@@ -20,3 +20,5 @@
   href: 0010-file-drop-received-by-wpf.md
 - name: ADR-0011 MSIX 主控台預設共用執行環境，檔案衝突時停止打包
   href: 0011-msix-console-shares-runtime.md
+- name: ADR-0012 偵測遺失的影格後重畫，不更換 WebView 控制項
+  href: 0012-webview-lost-frame-recovery.md

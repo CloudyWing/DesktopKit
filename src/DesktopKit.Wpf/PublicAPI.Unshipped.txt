@@ -4,3 +4,5 @@ CloudyWing.DesktopKit.Wpf.ExternalLauncherOptions.AllowedFileExtensions.set -> v
 CloudyWing.DesktopKit.Wpf.ShellExternalLauncher.OpenFileAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.ExternalLaunchStatus>!
 CloudyWing.DesktopKit.Wpf.ShellExternalLauncher.ShowInFolderAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.ExternalLaunchStatus>!
 CloudyWing.DesktopKit.Wpf.WpfFileDialogService.PickFilesAsync(CloudyWing.DesktopKit.Core.FilePickerOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.IsFrameRecoveryEnabled.get -> bool
+CloudyWing.DesktopKit.Wpf.WebViewHostOptions.IsFrameRecoveryEnabled.set -> void

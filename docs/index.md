@@ -19,8 +19,8 @@ DesktopKit 是 WPF Blazor Hybrid 桌面 App 的共用套件，適用以 BlazorWe
 | `CloudyWing.DesktopKit.Updates` | Velopack 包裝、更新狀態機（含自動下載與手動下載兩種模式、版本說明）、套用前檢查與 Hook、啟動檢查、選用的定時檢查與關閉時套用、檔案型的更新偏好儲存、以忙碌狀態協調器判定的更新套用閘門、MSIX 版交由 Microsoft Store 更新的狀態。不依賴 Blazor 與 WPF |
 | `CloudyWing.DesktopKit.MudBlazor` | 共用調色盤（主色可由 App 覆寫）、選用的繁體中文字型、繁體中文與英文兩種語系的介面文字、主題模式偏好與檔案型儲存、主題選擇元件與 AppBar 主題選單、基底 CSS、App 外殼、版面骨架（`AppLayout`、`PageHeading`）、設定區塊（外觀、關閉行為、開機自動啟動）、忙碌指示與作業進度清單、檔案拖放區、關於與診斷區塊、確認對話框橋接元件與錯誤畫面元件 |
 | `CloudyWing.DesktopKit.Updates.MudBlazor` | 更新設定面板（含更新模式選擇與版本說明）、AppBar「可套用」更新提示與啟動觸發元件 |
-| `CloudyWing.DesktopKit.Wpf` | WPF 的 BlazorWebView 宿主、視窗與關閉流程，以及檔案對話框、剪貼簿、系統匣、開機自動啟動（含 MSIX 的 StartupTask）、資源回收筒與 Store 授權等系統服務實作，見「[WPF 宿主](articles/wpf-host.md)」與「[系統服務](articles/system-services.md)」。只支援 Windows |
 | `CloudyWing.DesktopKit.Store` | 不依賴 WPF 的 MSIX 套件身分偵測與 Store 授權、商品查詢（尚未用真實 Store 驗證），主控台程式也可以使用，見「[系統服務](articles/system-services.md#store-授權)」。只支援 Windows |
+| `CloudyWing.DesktopKit.Wpf` | WPF 的 BlazorWebView 宿主（含檔案拖放接收，以及畫面停在舊內容時的自動補畫）、視窗與關閉流程，以及檔案對話框、剪貼簿、系統匣、開機自動啟動（含 MSIX 的 StartupTask）、資源回收筒與 Store 授權等系統服務實作，見「[WPF 宿主](articles/wpf-host.md)」與「[系統服務](articles/system-services.md)」。只支援 Windows |
 | `CloudyWing.DesktopKit.Hosting` | 以 `DesktopApp` 依固定順序組裝 App 的啟動與關閉流程，見「[啟動流程組裝](articles/getting-started.md#啟動流程組裝)」。只支援 Windows |
 | `CloudyWing.DesktopKit.Testing.Components` | bUnit 元件測試支援：`ComponentTestBase`（內容建立、MudBlazor 服務與 Provider 繪製）、`ElementQueries`（依文字或標籤查詢按鈕、下拉選單、單選、核取方塊與選單項目）與 `TemporaryDirectory`。不依賴特定測試框架 |
 | `CloudyWing.DesktopKit.Testing.Desktop` | FlaUI 桌面 UI 測試支援：以暫存資料目錄啟動 App、等待啟動完成標記、依名稱與型別等待元素、讀取 WebView 內對話框文字、關閉並等待處理序結束、主視窗或整個畫面的截圖與可重試的暫存目錄清理。不依賴特定測試框架。只支援 Windows |
@@ -70,6 +70,7 @@ DesktopKit 是 WPF Blazor Hybrid 桌面 App 的共用套件，適用以 BlazorWe
 - [ADR-0009 Store 查詢放在不含 WPF 的獨立套件](adr/0009-store-query-in-separate-package.md)
 - [ADR-0010 檔案拖放由 WPF 接收，由頁面判斷落點](adr/0010-file-drop-received-by-wpf.md)
 - [ADR-0011 MSIX 主控台預設共用執行環境，檔案衝突時停止打包](adr/0011-msix-console-shares-runtime.md)
+- [ADR-0012 偵測遺失的影格後重畫，不更換 WebView 控制項](adr/0012-webview-lost-frame-recovery.md)
 
 ## 版本與相容性
 

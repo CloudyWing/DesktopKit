@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using CloudyWing.DesktopKit.Core;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebView;
@@ -44,6 +45,8 @@ public sealed partial class BlazorWebViewHost : IDisposable {
     private WebViewRecoverySources? recoverySources;
     private WindowRestoreRebuildTrigger? restoreTrigger;
     private int started;
+    private bool isWatchingFrameWindowEvents;
+    private bool isFrameRecoveryUnsupportedLogged;
     private volatile bool disposed;
     private volatile bool ownerClosed;
     private volatile bool isAttachDeferred;
@@ -142,6 +145,10 @@ public sealed partial class BlazorWebViewHost : IDisposable {
             logger
         );
         SubscribeWindowRestore();
+        if (options.IsFrameRecoveryEnabled) {
+            SubscribeFrameRecoveryWindowEvents();
+        }
+
         if (ownerWindow is { IsVisible: true, WindowState: WindowState.Minimized }) {
             // 視窗已顯示且已最小化，沒有第一次顯示的事件可等；控制項在最小化狀態下 Loaded 會失敗，因此先不加入容器。
             view = CreateView();
@@ -252,6 +259,41 @@ public sealed partial class BlazorWebViewHost : IDisposable {
     /// </summary>
     internal bool IsReceivingFileDrop => fileDropReceiver?.IsAttached ?? false;
 
+    /// <summary>
+    /// 為控制項建立畫面遺失的監看器。
+    /// </summary>
+    /// <param name="control">承載 WebView2 畫面的控制項。</param>
+    /// <returns>
+    /// 監看器；<see cref="WebViewHostOptions.IsFrameRecoveryEnabled" /> 為 <see langword="false" /> 或控制項不支援時為 <see langword="null" />。
+    /// </returns>
+    internal FrameLossMonitor? CreateFrameMonitor(FrameworkElement control) {
+        if (!options.IsFrameRecoveryEnabled || ownerClosed) {
+            return null;
+        }
+
+        CompositionFrameSource? source = CompositionFrameSource.TryCreate(
+            control,
+            () => ownerWindow?.WindowState != WindowState.Minimized
+        );
+        if (source is null) {
+            // 每次重建都會再遇到同一個控制項版本，只記錄一次。
+            if (!isFrameRecoveryUnsupportedLogged) {
+                isFrameRecoveryUnsupportedLogged = true;
+                LogFrameRecoveryUnsupported(control.GetType().Assembly.GetName().Version?.ToString() ?? "未知");
+            }
+
+            return null;
+        }
+
+        SubscribeFrameRecoveryWindowEvents();
+        return new FrameLossMonitor(
+            source,
+            TimeProvider.System,
+            action => container.Dispatcher.BeginInvoke(DispatcherPriority.Background, action),
+            logger
+        );
+    }
+
     /// <inheritdoc />
     public void Dispose() {
         if (disposed) {
@@ -270,6 +312,8 @@ public sealed partial class BlazorWebViewHost : IDisposable {
                 ownerWindow.IsVisibleChanged -= OnOwnerVisibleChanged;
             }
         }
+
+        StopFrameRecovery();
 
         foreach (BlazorWebView hooked in hooks.Keys.ToArray()) {
             Unhook(hooked);
@@ -436,6 +480,49 @@ public sealed partial class BlazorWebViewHost : IDisposable {
     private void OnOwnerClosed(object? sender, EventArgs e) {
         ownerClosed = true;
         scheduler.Stop();
+        StopFrameRecovery();
+    }
+
+    private void SubscribeFrameRecoveryWindowEvents() {
+        if (isWatchingFrameWindowEvents || ownerWindow is null) {
+            return;
+        }
+
+        isWatchingFrameWindowEvents = true;
+        ownerWindow.StateChanged += OnOwnerStateChangedForFrames;
+        ownerWindow.IsVisibleChanged += OnOwnerVisibleChangedForFrames;
+        ownerWindow.Activated += OnOwnerActivatedForFrames;
+    }
+
+    private void StopFrameRecovery() {
+        if (isWatchingFrameWindowEvents && ownerWindow is not null) {
+            isWatchingFrameWindowEvents = false;
+            ownerWindow.StateChanged -= OnOwnerStateChangedForFrames;
+            ownerWindow.IsVisibleChanged -= OnOwnerVisibleChangedForFrames;
+            ownerWindow.Activated -= OnOwnerActivatedForFrames;
+        }
+
+        foreach (ViewHooks viewHooks in hooks.Values) {
+            viewHooks.FrameMonitor?.Dispose();
+        }
+    }
+
+    private void OnOwnerStateChangedForFrames(object? sender, EventArgs e) {
+        RecheckFrames();
+    }
+
+    private void OnOwnerVisibleChangedForFrames(object sender, DependencyPropertyChangedEventArgs e) {
+        RecheckFrames();
+    }
+
+    private void OnOwnerActivatedForFrames(object? sender, EventArgs e) {
+        RecheckFrames();
+    }
+
+    private void RecheckFrames() {
+        foreach (ViewHooks viewHooks in hooks.Values) {
+            viewHooks.FrameMonitor?.Recheck();
+        }
     }
 
     private void OnUrlLoading(object? sender, UrlLoadingEventArgs e) {
@@ -481,7 +568,8 @@ public sealed partial class BlazorWebViewHost : IDisposable {
                 }
             },
             (_, args) => OnProcessFailed(source, args.ProcessFailedKind),
-            OnPermissionRequested
+            OnPermissionRequested,
+            CreateFrameMonitor(e.WebView)
         );
         hooks[source] = viewHooks;
         core.NavigationCompleted += viewHooks.NavigationCompleted;
@@ -513,6 +601,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
             return;
         }
 
+        viewHooks.FrameMonitor?.Dispose();
         try {
             viewHooks.Core.NavigationCompleted -= viewHooks.NavigationCompleted;
             viewHooks.Core.ProcessFailed -= viewHooks.ProcessFailed;
@@ -550,6 +639,9 @@ public sealed partial class BlazorWebViewHost : IDisposable {
     [LoggerMessage(EventId = 4011, Level = LogLevel.Information, Message = "視窗為最小化，WebView 延後到視窗第一次離開最小化才加入。")]
     private partial void LogAttachDeferred();
 
+    [LoggerMessage(EventId = 4926, Level = LogLevel.Warning, Message = "目前的 WebView2 控制項（版本 {Version}）不支援自動補畫，畫面停在舊內容時不會自動恢復。")]
+    private partial void LogFrameRecoveryUnsupported(string version);
+
     [LoggerMessage(EventId = 4007, Level = LogLevel.Information, Message = "已導覽到 {Path}。")]
     private partial void LogNavigationCompleted(string path);
 
@@ -560,7 +652,8 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         CoreWebView2 Core,
         EventHandler<CoreWebView2NavigationCompletedEventArgs> NavigationCompleted,
         EventHandler<CoreWebView2ProcessFailedEventArgs> ProcessFailed,
-        EventHandler<CoreWebView2PermissionRequestedEventArgs> PermissionRequested
+        EventHandler<CoreWebView2PermissionRequestedEventArgs> PermissionRequested,
+        FrameLossMonitor? FrameMonitor
     );
 
     private sealed class Surface : IWebViewSurface<BlazorWebView> {

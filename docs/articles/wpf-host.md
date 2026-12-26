@@ -251,6 +251,23 @@ options.Recovery.IsBusy = () => operations.HasRunning;   // 協調器以外的�
 - 單次重建失敗只寫入記錄，不會讓程式結束，之後的觸發仍可重建。視窗已關閉時不重建。
 - 記錄一律交給 `ILogger`，套件不寫自己的記錄檔。重建相關的時間設定在建構 `BlazorWebViewHost` 時讀取。
 
+## 畫面停在舊內容時的自動補畫
+
+`WebView2CompositionControl` 偶爾會丟棄收到的影格。頁面之後沒有變化時不再有新的影格，畫面停在舊內容，例如啟動時的載入文字。`BlazorWebViewHost` 偵測到最新的影格沒有呈現時，要求 WebView2 重新產生一個影格。
+
+此功能預設啟用，App 不需要任何操作。要關閉時設定 `WebViewHostOptions.IsFrameRecoveryEnabled`，使用 `DesktopApp` 的 App 在 `MainWindow.ConfigureWebView` 設定。
+
+```csharp
+options.IsFrameRecoveryEnabled = false;
+```
+
+- 補畫不重建 WebView、不執行指令碼，也不修改頁面，元件狀態、捲動位置與焦點不受影響。
+- 確認最新的影格已呈現後不再補畫，畫面靜止時沒有計時器與輪詢。無法確認時（例如鎖定畫面後恢復）會補畫一次，畫面內容不變。
+- 此功能讀取 WebView2 控制項的內部狀態。使用的 WebView2 版本不支援時自動停用，寫入一次警告（EventId 4926，含控制項版本），畫面停在舊內容的情況可能再出現。
+- 重試 8 次仍無法確認畫面為最新內容時寫入警告（EventId 4922，每個 WebView 只寫一次），等下一個影格或視窗狀態改變再檢查。連續 3 輪補畫都沒有成功時，停用該 WebView 的補畫（EventId 4923）。檢查擲出例外時同樣停用（EventId 4924）。WebView 重建後重新啟用。
+- 只涵蓋整個影格被丟棄的情況。影格已呈現但內容不完整時不會補畫。
+- 只適用於 `BlazorWebViewHost` 建立的 WebView。
+
 ## 系統匣與關閉流程
 
 `TrayIconService` 提供系統匣圖示，`WindowCloseController` 決定按下視窗關閉鈕時的行為。兩者各自獨立，App 可以只使用其中一個。
