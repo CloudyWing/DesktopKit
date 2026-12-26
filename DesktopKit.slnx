@@ -28,6 +28,7 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/DesktopKit.Sample/DesktopKit.Sample.csproj" />
+    <Project Path="samples/DesktopKit.Sample.Cli/DesktopKit.Sample.Cli.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DesktopKit.Tests/DesktopKit.Tests.csproj" />

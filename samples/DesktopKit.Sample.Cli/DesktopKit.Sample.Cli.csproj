@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <Description>DesktopKit 的主控台示範程式，示範不依賴 WPF 的 Store 查詢、套件身分判定與標準輸入輸出。</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DesktopKit.Core\DesktopKit.Core.csproj" />
+    <ProjectReference Include="..\..\src\DesktopKit.Store\DesktopKit.Store.csproj" />
+  </ItemGroup>
+</Project>

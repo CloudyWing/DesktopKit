@@ -11,6 +11,9 @@
     未指定 GenerateMsix=true 時此檔不影響建置與發佈。
     manifest 範本以 $IdentityName$、$Publisher$、$PublisherDisplayName$、$Version$、$Executable$、$DisplayName$ 為代入記號。
     MsixLanguages 以分號分隔語言標記（例如 zh-Hant;en-us），取代 manifest 內的 <Resource Language="en-us" />；未指定時不處理。
+    MsixConsoleProject 指定一併打包的主控台專案（相對於專案目錄或絕對路徑），以 MsixConsoleAlias 為指令名稱（預設為主控台的組件名稱）。
+    MsixConsoleRuntime 為 Shared（預設，與主程式同一目錄共用執行環境）或 Separate（放在 Console 子資料夾）。未指定 MsixConsoleProject 時三者都不生效。
+    兩種配置的主控台檔案與主程式檔案落在套件內同一路徑時，內容相同保留一份，內容不同則停止發佈並列出檔名。Shared 模式例外：主程式的檔案來自 Windows Desktop 執行環境套件時，保留主程式的版本。
   -->
   <PropertyGroup>
     <MsixManifestTemplate Condition="'$(MsixManifestTemplate)' == ''">$(MSBuildProjectDirectory)\Packaging\AppxManifest.xml</MsixManifestTemplate>
@@ -82,6 +85,15 @@
     <Error Condition="'$(MsixCertificatePath)' != '' and '$(MsixCertificatePassword)' != '' and ('$(MsixCertificatePassword.Contains(`&quot;`))' == 'True' or '$(MsixCertificatePassword.EndsWith(`\`))' == 'True')"
            Text="MsixCertificatePassword 不可含雙引號，也不可以反斜線結尾。" />
 
+    <PropertyGroup Condition="'$(MsixConsoleProject)' != ''">
+      <MsixConsoleRuntime Condition="'$(MsixConsoleRuntime)' == ''">Shared</MsixConsoleRuntime>
+      <_MsixConsoleProjectPath>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(MsixConsoleProject)'))</_MsixConsoleProjectPath>
+    </PropertyGroup>
+    <Error Condition="'$(MsixConsoleProject)' != '' and !Exists('$(_MsixConsoleProjectPath)')"
+           Text="找不到 MsixConsoleProject 指定的專案檔：'$(_MsixConsoleProjectPath)'。" />
+    <Error Condition="'$(MsixConsoleProject)' != '' and '$(MsixConsoleRuntime)' != 'Shared' and '$(MsixConsoleRuntime)' != 'Separate'"
+           Text="MsixConsoleRuntime 必須是 Shared 或 Separate，目前是 '$(MsixConsoleRuntime)'。" />
+
     <PropertyGroup>
       <_MsixExecutable>$(AssemblyName).exe</_MsixExecutable>
       <_MsixSignPasswordArgument Condition="'$(MsixCertificatePassword)' != ''">/p &quot;%25DESKTOPKIT_MSIX_SIGN_PASSWORD%25&quot;</_MsixSignPasswordArgument>
@@ -140,6 +152,100 @@
     </ItemGroup>
     <Copy SourceFiles="@(_MsixPublishedFile)" DestinationFiles="@(_MsixPublishedFile->'$(_MsixLayoutDirectory)%(RecursiveDir)%(Filename)%(Extension)')" />
     <Copy SourceFiles="@(_MsixAssetFile)" DestinationFiles="@(_MsixAssetFile->'$(_MsixLayoutDirectory)Assets\%(RecursiveDir)%(Filename)%(Extension)')" />
+
+    <!-- 附帶主控台程式：另外發佈該專案，放進配置目錄，並以 App Execution Alias 讓使用者以指令名稱啟動。 -->
+    <PropertyGroup Condition="'$(MsixConsoleProject)' != ''">
+      <_MsixConsoleDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'msix-console'))</_MsixConsoleDirectory>
+      <_MsixConsoleProperties>Configuration=$(Configuration);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained)</_MsixConsoleProperties>
+      <!-- RemoveProperties 也會移除同名的 Properties，發佈時的清單不可含 PublishDir。 -->
+      <_MsixConsoleRemoveProperties>GenerateMsix;MsixOutputDirectory;TargetFramework</_MsixConsoleRemoveProperties>
+      <_MsixConsoleRestoreSession>$([System.Guid]::NewGuid())</_MsixConsoleRestoreSession>
+    </PropertyGroup>
+    <RemoveDir Condition="'$(MsixConsoleProject)' != ''" Directories="$(_MsixConsoleDirectory)" />
+    <MSBuild Condition="'$(MsixConsoleProject)' != ''"
+             Projects="$(_MsixConsoleProjectPath)"
+             Targets="Restore"
+             Properties="$(_MsixConsoleProperties);MSBuildRestoreSessionId=$(_MsixConsoleRestoreSession)"
+             RemoveProperties="PublishDir;$(_MsixConsoleRemoveProperties)" />
+    <MSBuild Condition="'$(MsixConsoleProject)' != ''"
+             Projects="$(_MsixConsoleProjectPath)"
+             Targets="Publish"
+             Properties="$(_MsixConsoleProperties);PublishDir=$(_MsixConsoleDirectory)"
+             RemoveProperties="$(_MsixConsoleRemoveProperties)" />
+    <MSBuild Condition="'$(MsixConsoleProject)' != ''"
+             Projects="$(_MsixConsoleProjectPath)"
+             Targets="GetTargetPath"
+             Properties="$(_MsixConsoleProperties)"
+             RemoveProperties="PublishDir;$(_MsixConsoleRemoveProperties)">
+      <Output TaskParameter="TargetOutputs" ItemName="_MsixConsoleTarget" />
+    </MSBuild>
+
+    <PropertyGroup Condition="'$(MsixConsoleProject)' != ''">
+      <_MsixConsoleName>@(_MsixConsoleTarget->'%(Filename)')</_MsixConsoleName>
+      <_MsixConsoleAliasName>$(MsixConsoleAlias)</_MsixConsoleAliasName>
+      <_MsixConsoleAliasName Condition="'$(_MsixConsoleAliasName)' == ''">$(_MsixConsoleName)</_MsixConsoleAliasName>
+      <_MsixConsoleAliasName Condition="!$(_MsixConsoleAliasName.EndsWith('.exe', System.StringComparison.OrdinalIgnoreCase))">$(_MsixConsoleAliasName).exe</_MsixConsoleAliasName>
+      <_MsixConsoleExecutable>$(_MsixConsoleName).exe</_MsixConsoleExecutable>
+      <_MsixConsoleExecutable Condition="'$(MsixConsoleRuntime)' == 'Separate'">Console\$(_MsixConsoleName).exe</_MsixConsoleExecutable>
+      <_MsixExtensionsCount>$([System.Text.RegularExpressions.Regex]::Matches('$(_MsixManifestText)', '&lt;/Extensions&gt;').Count)</_MsixExtensionsCount>
+    </PropertyGroup>
+    <Error Condition="'$(MsixConsoleProject)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_MsixConsoleAliasName)', '^[^&lt;&gt;:&quot;/\\|?*]{1,252}\.[eE][xX][eE]$'))"
+           Text="MsixConsoleAlias 不合法：'$(_MsixConsoleAliasName)'。長度最多 256 個字元，且不可包含 &lt; &gt; : &quot; / \ | ? *。" />
+    <Error Condition="'$(MsixConsoleProject)' != '' and '$(_MsixExtensionsCount)' != '1'"
+           Text="manifest 範本必須恰好有一個 &lt;/Extensions&gt; 才能加入別名宣告，目前有 $(_MsixExtensionsCount) 個。請確認 '$(MsixManifestTemplate)'。" />
+
+    <ItemGroup Condition="'$(MsixConsoleProject)' != ''">
+      <_MsixConsoleFile Include="$(_MsixConsoleDirectory)**\*" />
+    </ItemGroup>
+    <!-- 套件內的相對路徑存成自訂中繼資料（Separate 模式含 Console\ 前綴），之後的轉換與雜湊工作都會保留它。 -->
+    <PropertyGroup Condition="'$(MsixConsoleProject)' != '' and '$(MsixConsoleRuntime)' == 'Separate'">
+      <_MsixConsolePrefix>Console\</_MsixConsolePrefix>
+    </PropertyGroup>
+    <ItemGroup Condition="'@(_MsixConsoleFile)' != ''">
+      <_MsixConsoleFile>
+        <RelativePath>$(_MsixConsolePrefix)%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
+      </_MsixConsoleFile>
+    </ItemGroup>
+    <Error Condition="'$(MsixConsoleProject)' != '' and !Exists('$(_MsixConsoleDirectory)$(_MsixConsoleName).exe')"
+           Text="主控台專案的發佈輸出沒有 $(_MsixConsoleName).exe。請確認該專案的 OutputType 為 Exe 且產生 apphost。" />
+
+    <!-- 套件內相同路徑的檔案內容相同時保留一份。Shared 模式中，內容不同而主程式的版本來自 Windows Desktop 執行環境套件時保留主程式版本。 -->
+    <ItemGroup Condition="'$(MsixConsoleProject)' != ''">
+      <_MsixConsoleShared Include="@(_MsixConsoleFile)" Condition="Exists('$(_MsixLayoutDirectory)%(RelativePath)')" />
+      <_MsixConsoleOnly Include="@(_MsixConsoleFile)" Condition="!Exists('$(_MsixLayoutDirectory)%(RelativePath)')" />
+      <_MsixLayoutShared Include="@(_MsixConsoleShared->'$(_MsixLayoutDirectory)%(RelativePath)')" />
+    </ItemGroup>
+    <GetFileHash Condition="'@(_MsixConsoleShared)' != ''" Files="@(_MsixConsoleShared)">
+      <Output TaskParameter="Items" ItemName="_MsixConsoleSharedHash" />
+    </GetFileHash>
+    <GetFileHash Condition="'@(_MsixLayoutShared)' != ''" Files="@(_MsixLayoutShared)">
+      <Output TaskParameter="Items" ItemName="_MsixLayoutSharedHash" />
+    </GetFileHash>
+    <ItemGroup Condition="'@(_MsixConsoleShared)' != ''">
+      <_MsixConsoleKey Include="@(_MsixConsoleSharedHash->'%(RelativePath)|%(FileHash)')" />
+      <_MsixLayoutKey Include="@(_MsixLayoutSharedHash->'%(RelativePath)|%(FileHash)')" />
+      <_MsixDifferentKey Include="@(_MsixConsoleKey)" Exclude="@(_MsixLayoutKey)" />
+      <!-- 轉換運算式內不會執行屬性函式，改以批次逐筆取出相對路徑。 -->
+      <_MsixDifferentFile Condition="'%(_MsixDifferentKey.Identity)' != ''" Include="$([System.String]::Copy('%(_MsixDifferentKey.Identity)').Split('|')[0])" />
+      <_MsixDesktopRuntimeFile Include="@(ResolvedFileToPublish->'%(RelativePath)')"
+                               Condition="'$(MsixConsoleRuntime)' == 'Shared' and '%(ResolvedFileToPublish.NuGetPackageId)' == 'Microsoft.WindowsDesktop.App.Runtime.$(RuntimeIdentifier)'" />
+      <_MsixConflictFile Include="@(_MsixDifferentFile)" Exclude="@(_MsixDesktopRuntimeFile)" />
+    </ItemGroup>
+    <Error Condition="'@(_MsixConflictFile)' != '' and '$(MsixConsoleRuntime)' == 'Shared'"
+           Text="主程式與主控台程式有內容不同的同名檔案：@(_MsixConflictFile, '、')。請對齊兩個專案的套件版本與發佈設定，或指定 MsixConsoleRuntime=Separate。" />
+    <Error Condition="'@(_MsixConflictFile)' != '' and '$(MsixConsoleRuntime)' == 'Separate'"
+           Text="主程式發佈的檔案與主控台程式有內容不同的同名檔案：@(_MsixConflictFile, '、')。套件的 Console 子資料夾固定放主控台程式，請移除主程式發佈到該資料夾的這些檔案，或改放到其他路徑。" />
+    <Copy Condition="'@(_MsixConsoleOnly)' != ''"
+          SourceFiles="@(_MsixConsoleOnly)"
+          DestinationFiles="@(_MsixConsoleOnly->'$(_MsixLayoutDirectory)%(RelativePath)')" />
+
+    <PropertyGroup Condition="'$(MsixConsoleProject)' != ''">
+      <_MsixConsoleExecutableXml>$(_MsixConsoleExecutable.Replace(`&amp;`, `&amp;amp;`))</_MsixConsoleExecutableXml>
+      <_MsixConsoleAliasXml>$(_MsixConsoleAliasName.Replace(`&amp;`, `&amp;amp;`))</_MsixConsoleAliasXml>
+      <_MsixAliasExtension>&lt;uap3:Extension xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3" xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10" Category="windows.appExecutionAlias" Executable="$(_MsixConsoleExecutableXml)" EntryPoint="Windows.FullTrustApplication"&gt;&lt;uap3:AppExecutionAlias&gt;&lt;desktop:ExecutionAlias Alias="$(_MsixConsoleAliasXml)" /&gt;&lt;/uap3:AppExecutionAlias&gt;&lt;/uap3:Extension&gt;</_MsixAliasExtension>
+      <_MsixExtensionsEnd>&lt;/Extensions&gt;</_MsixExtensionsEnd>
+      <_MsixManifestText>$(_MsixManifestText.Replace('$(_MsixExtensionsEnd)', '$(_MsixAliasExtension)$(_MsixExtensionsEnd)'))</_MsixManifestText>
+    </PropertyGroup>
 
     <!-- WriteLinesToFile 會把 ; 當成分隔，把 % 當成跳脫字元，先轉成跳脫形式才會原樣寫入。 -->
     <PropertyGroup>

@@ -93,6 +93,9 @@ dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:GenerateMsix=true 
 | `MsixIdentityName`、`MsixPublisherDisplayName`、`MsixDisplayName` | 組件名稱 | 寫入 manifest 的套件識別、發行者顯示與應用程式顯示名稱，送交 Store 時以合作夥伴中心提供的值指定 |
 | `MsixPublisher` | `CN=` 加組件名稱 | 寫入 manifest 的發行者，送交 Store 時以合作夥伴中心提供的值指定 |
 | `MsixLanguages` | 未設定（manifest 內的 `en-us`） | 以分號分隔的語言標記，例如 `zh-Hant;en-us`，依序寫入 manifest 的 `Resources`。命令列指定時分號寫成 `%3B`。格式不合法、重複，或 manifest 範本沒有 `<Resource Language="en-us" />` 時發佈失敗 |
+| `MsixConsoleProject` | 未設定 | 一併打包的主控台專案路徑，相對於主專案目錄或絕對路徑，見「[附帶主控台程式](#附帶主控台程式)」。未指定時 `MsixConsoleAlias` 與 `MsixConsoleRuntime` 不生效 |
+| `MsixConsoleAlias` | 主控台專案的組件名稱 | 安裝後啟動主控台程式的指令名稱，可含或省略 `.exe` |
+| `MsixConsoleRuntime` | `Shared` | `Shared` 或 `Separate` |
 | `MsixOutputDirectory` | `bin\<組態>\<TFM>\win-x64\msix\` | `.msix` 的輸出資料夾，可為相對（以專案目錄為基準）或絕對路徑，結尾的分隔字元可省略 |
 | `MsixCertificatePath`、`MsixCertificatePassword` | 未設定 | 指定時以該憑證簽署套件，未指定時不簽署。密碼經環境變數傳給 `signtool`，簽署命令不寫入建置日誌；密碼不可含雙引號，也不可以反斜線結尾 |
 | `MakeAppxPath`、`SignToolPath` | 在 Windows SDK 的 `bin\10.*\x64` 內搜尋，取目錄名稱排序最後的一份；版本目錄的位數不同時，排序最後的不一定是最新版本 | 找不到工具時指定完整路徑 |
@@ -112,6 +115,36 @@ dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:GenerateMsix=true 
 更新 DesktopKit 套件不會改動已產生的專案。以舊版範本產生的專案，專案檔的 `MsixIdentityName`、`MsixPublisher` 與 `MsixPublisherDisplayName` 可能不會生效，也沒有 `MsixLanguages`、`MsixConsoleProject`、`MsixConsoleAlias` 與 `MsixConsoleRuntime`。以新版範本的 `Packaging\Msix.targets` 取代專案內的同名檔案即可。
 
 打包後的 App 具有套件身分，更新改由 Microsoft Store 負責（見「[軟體更新](updates.md#msix-版由-microsoft-store-更新)」），資料目錄改放在套件的 `LocalCache`（見「[設定儲存、記錄與機密保護](storage-and-security.md#原子設定儲存與資料目錄)」），開機自動啟動改用 StartupTask（見「[開機自動啟動、啟動時最小化與工作目錄](system-services.md#開機自動啟動啟動時最小化與工作目錄)」）。
+
+#### 附帶主控台程式
+
+MSIX 可以一併打包一個主控台專案，安裝後以指令名稱啟動。主控台程式可讀寫標準輸入與輸出，並具有套件身分。在主程式的專案檔指定即可。
+
+```xml
+<PropertyGroup>
+  <MsixConsoleProject>..\MyApp.Cli\MyApp.Cli.csproj</MsixConsoleProject>
+  <MsixConsoleAlias>myapp</MsixConsoleAlias>
+</PropertyGroup>
+```
+
+- 主控台專案的 `OutputType` 為 `Exe`，放在主程式專案資料夾之外，目標框架的 .NET 版本與主程式相同。它以主程式的 `Configuration`、`RuntimeIdentifier` 與 `SelfContained` 發佈。
+- 主控台程式在開始功能表沒有項目。安裝後在終端機輸入指令名稱（上例為 `myapp`）啟動。一個套件只能附帶一個主控台程式與一個指令名稱。
+- 指令名稱含 `.exe` 最多 256 個字元，不可包含 `< > : " / \ | ? *`。manifest 範本必須恰好有一個 `</Extensions>`。
+- 主控台程式需要查詢 Store 授權時參考 `CloudyWing.DesktopKit.Store`，專案的目標框架須為 `net10.0-windows10.0.17763.0` 或更高的 Windows 版本，見「[系統服務](system-services.md#store-授權)」。Store 查詢尚未用真實 Store 驗證。
+- 需要透過重新導向傳遞中文時，由主控台程式把 `Console.InputEncoding` 與 `Console.OutputEncoding` 設為 UTF-8。
+
+兩種配置的差異如下。
+
+| `MsixConsoleRuntime` | 檔案位置 | 套件大小 | 適用情況 |
+| --- | --- | --- | --- |
+| `Shared` | 與主程式同一資料夾，共用執行環境 | 只多出主控台程式本身的檔案 | 兩個專案的套件版本一致 |
+| `Separate` | `Console\` 子資料夾，自帶一份執行環境 | 自含式發佈時另多一份執行環境 | 兩個專案需要不同版本的套件 |
+
+兩種配置都會比對主控台檔案在套件內的路徑。主程式的發佈輸出在同一路徑已有檔案時，內容相同保留一份，內容不同則發佈失敗並列出檔名。
+
+`Shared` 配置下，比對範圍是兩份輸出的同名檔案，只有 Windows Desktop 執行環境提供的檔案例外，保留主程式的版本。發佈失敗的常見原因是兩個專案引用不同版本的套件、目標的 .NET 版本不同，或只有一方啟用 ReadyToRun 或裁剪。對齊兩個專案的設定，或改用 `Separate`。
+
+`Separate` 配置下，只有主程式自己發佈到 `Console\` 子資料夾的檔案會與主控台程式衝突，此時移除該檔案或改放到其他路徑。
 
 ## 啟動流程組裝
 

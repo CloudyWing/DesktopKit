@@ -18,3 +18,5 @@
   href: 0009-store-query-in-separate-package.md
 - name: ADR-0010 檔案拖放由 WPF 接收，由頁面判斷落點
   href: 0010-file-drop-received-by-wpf.md
+- name: ADR-0011 MSIX 主控台預設共用執行環境，檔案衝突時停止打包
+  href: 0011-msix-console-shares-runtime.md

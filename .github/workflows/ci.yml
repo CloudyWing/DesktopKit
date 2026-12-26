@@ -109,7 +109,8 @@ jobs:
           artifacts-path: ./artifacts-templates
           pack-only: 'true'
 
-  # 以打包後的範本產生 App，確認 MSIX 打包規則可用：產出的 .msix 存在，且 manifest 的版本為四段。
+  # 以打包後的範本產生 App，確認 MSIX 打包規則可用：產出的 .msix 存在、manifest 的版本為四段、
+  # 可指定多個語言，以及附帶主控台程式時有別名宣告且可執行。
   template-msix:
     runs-on: windows-latest
     env:
@@ -181,7 +182,33 @@ jobs:
             $manifest = [xml](Get-Content -LiteralPath (Join-Path $unpacked 'AppxManifest.xml') -Raw)
             $identityVersion = $manifest.Package.Identity.Version
             if ($identityVersion -notmatch '^[0-9]+(\.[0-9]+){3}$') { throw "Identity 版本不是四段：$identityVersion" }
+            if ($manifest.OuterXml -match 'appExecutionAlias') { throw '未指定 MsixConsoleProject 時不應有別名宣告。' }
             Write-Host "MSIX 驗證通過：$($msix.Name)，版本 $identityVersion"
+
+            # 主控台專案放在 App 專案資料夾之外，避免被 App 專案的預設項目納入。
+            $console = Join-Path $env:RUNNER_TEMP 'MsixProbeCli'
+            dotnet new console -n MsixProbeCli -o $console --framework net10.0
+            if ($LASTEXITCODE -ne 0) { throw 'dotnet new console 失敗。' }
+            Set-Content -LiteralPath (Join-Path $console 'Program.cs') -Value 'System.Console.WriteLine(System.Console.ReadLine());' -Encoding utf8
+            $consoleProject = Join-Path $console 'MsixProbeCli.csproj'
+
+            dotnet publish -c Release -r win-x64 --self-contained -p:GenerateMsix=true "-p:MsixLanguages=zh-Hant%3Ben-us" "-p:MsixConsoleProject=$consoleProject" -p:MsixConsoleAlias=msix-probe
+            if ($LASTEXITCODE -ne 0) { throw '附帶主控台的 dotnet publish 失敗。' }
+
+            $msix = Get-ChildItem -Recurse -Filter '*.msix' | Select-Object -First 1
+            & $makeappx.FullName unpack /p $msix.FullName /d $unpacked /o
+            if ($LASTEXITCODE -ne 0) { throw 'makeappx unpack 失敗。' }
+
+            $manifest = [xml](Get-Content -LiteralPath (Join-Path $unpacked 'AppxManifest.xml') -Raw)
+            $languages = @($manifest.Package.Resources.Resource | ForEach-Object { $_.Language }) -join ';'
+            if ($languages -cne 'zh-Hant;en-us') { throw "manifest 的語言順序不符：$languages" }
+
+            $alias = @($manifest.SelectNodes("//*[local-name()='ExecutionAlias']"))
+            if ($alias.Count -ne 1 -or $alias[0].Alias -cne 'msix-probe.exe') { throw '別名宣告不符。' }
+
+            $echoed = 'hi' | & (Join-Path $unpacked 'MsixProbeCli.exe')
+            if ($LASTEXITCODE -ne 0 -or $echoed -cne 'hi') { throw "主控台程式的輸出不符：$echoed" }
+            Write-Host '語言與主控台驗證通過。'
           } finally {
             Pop-Location
           }
