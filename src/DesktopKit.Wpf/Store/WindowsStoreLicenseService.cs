@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using CloudyWing.DesktopKit.Core;
+using CloudyWing.DesktopKit.Store;
 using WinRtPurchaseStatus = global::Windows.Services.Store.StorePurchaseStatus;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -7,16 +8,18 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CloudyWing.DesktopKit.Wpf;
 
 /// <summary>
-/// 以 Windows 的 <c>StoreContext</c> 查詢 Store 授權並要求購買 Add-on。
+/// 以 Windows 的 <c>StoreContext</c> 查詢 Store 授權並要求購買 Add-on。查詢不需要主視窗，購買需要。
 /// </summary>
 /// <remarks>
 /// 一律以 <see cref="WindowsPackageIdentity.Current" /> 判定套件身分，不使用相依性注入的 <see cref="IPackageIdentity" />，
 /// 因為 <c>StoreContext</c> 需要真實的套件身分。沒有套件身分時回傳 <see cref="StoreServiceStatus.Unavailable" />，不建立 <c>StoreContext</c>。
+/// 授權查詢由 <see cref="WindowsStoreQueryService" /> 執行；有 WPF 主視窗時綁定該視窗。
 /// 任何 COM 或 WinRT 例外都回傳 <see cref="StoreServiceStatus.Failed" /> 或 <see cref="StorePurchaseStatus.Failed" />，不重試。
 /// </remarks>
 public sealed partial class WindowsStoreLicenseService : IStoreLicenseService {
     private readonly IPackageIdentity packageIdentity;
-    private readonly IStoreContextGateway gateway;
+    private readonly IStoreQueryService query;
+    private readonly IStoreContextGateway purchaseGateway;
     private readonly ILogger logger;
 
     /// <summary>
@@ -24,19 +27,27 @@ public sealed partial class WindowsStoreLicenseService : IStoreLicenseService {
     /// </summary>
     /// <param name="logger">記錄器；未傳入時不記錄。</param>
     public WindowsStoreLicenseService(ILogger<WindowsStoreLicenseService>? logger = null)
-        : this(WindowsPackageIdentity.Current, new StoreContextGateway(logger), logger) {
+        : this(
+            WindowsPackageIdentity.Current,
+            new WindowsStoreQueryService(StoreOwnerWindow.GetHandleAsync, logger),
+            new StoreContextGateway(logger),
+            logger
+        ) {
     }
 
     internal WindowsStoreLicenseService(
         IPackageIdentity packageIdentity,
-        IStoreContextGateway gateway,
+        IStoreQueryService query,
+        IStoreContextGateway purchaseGateway,
         ILogger<WindowsStoreLicenseService>? logger = null
     ) {
         ArgumentNullException.ThrowIfNull(packageIdentity);
-        ArgumentNullException.ThrowIfNull(gateway);
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(purchaseGateway);
 
         this.packageIdentity = packageIdentity;
-        this.gateway = gateway;
+        this.query = query;
+        this.purchaseGateway = purchaseGateway;
         this.logger = logger ?? NullLogger<WindowsStoreLicenseService>.Instance;
     }
 
@@ -46,28 +57,7 @@ public sealed partial class WindowsStoreLicenseService : IStoreLicenseService {
             return Create(StoreServiceStatus.Unavailable);
         }
 
-        try {
-            StoreLicenseSnapshot snapshot = await gateway.GetAppLicenseAsync(cancellationToken).ConfigureAwait(false);
-            List<StoreAddOnLicense> addOns = [];
-            foreach (StoreAddOnSnapshot addOn in snapshot.AddOns.OrderBy(item => item.SkuStoreId, StringComparer.Ordinal)) {
-                DateTimeOffset? expiration = addOn.ExpirationDate == DateTimeOffset.MaxValue ? null : addOn.ExpirationDate;
-                addOns.Add(new StoreAddOnLicense {
-                    SkuStoreId = addOn.SkuStoreId,
-                    IsActive = addOn.IsActive,
-                    ExpirationDate = expiration
-                });
-            }
-
-            return new StoreAppLicenseResult {
-                Status = StoreServiceStatus.Available,
-                IsActive = snapshot.IsActive,
-                IsTrial = snapshot.IsTrial,
-                AddOnLicenses = addOns
-            };
-        } catch (Exception exception) when (exception is not OperationCanceledException) {
-            LogLicenseFailed(exception, GetHResult(exception));
-            return Create(StoreServiceStatus.Failed);
-        }
+        return await query.GetAppLicenseAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -79,7 +69,7 @@ public sealed partial class WindowsStoreLicenseService : IStoreLicenseService {
         }
 
         try {
-            WinRtPurchaseStatus status = await gateway.RequestPurchaseAsync(storeId, cancellationToken).ConfigureAwait(false);
+            WinRtPurchaseStatus status = await purchaseGateway.RequestPurchaseAsync(storeId, cancellationToken).ConfigureAwait(false);
             return new StorePurchaseResult { Status = MapPurchaseStatus(status) };
         } catch (Exception exception) when (exception is not OperationCanceledException) {
             LogPurchaseFailed(exception, GetHResult(exception));
@@ -112,9 +102,6 @@ public sealed partial class WindowsStoreLicenseService : IStoreLicenseService {
                 return StorePurchaseStatus.Failed;
         }
     }
-
-    [LoggerMessage(EventId = 4861, Level = LogLevel.Error, Message = "讀取 Store 授權失敗，HRESULT=0x{HResult:X8}。")]
-    private partial void LogLicenseFailed(Exception exception, int hResult);
 
     [LoggerMessage(EventId = 4862, Level = LogLevel.Error, Message = "要求 Store 購買失敗，HRESULT=0x{HResult:X8}。")]
     private partial void LogPurchaseFailed(Exception exception, int hResult);

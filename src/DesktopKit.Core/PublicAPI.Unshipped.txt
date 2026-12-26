@@ -31,14 +31,52 @@ CloudyWing.DesktopKit.Core.IFileLauncher.OpenFileAsync(string! path, System.Thre
 CloudyWing.DesktopKit.Core.IFileLauncher.ShowInFolderAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.ExternalLaunchStatus>!
 CloudyWing.DesktopKit.Core.IMultiFileDialogService
 CloudyWing.DesktopKit.Core.IMultiFileDialogService.PickFilesAsync(CloudyWing.DesktopKit.Core.FilePickerOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+CloudyWing.DesktopKit.Core.IStoreQueryService
+CloudyWing.DesktopKit.Core.IStoreQueryService.GetAppLicenseAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.StoreAppLicenseResult!>!
+CloudyWing.DesktopKit.Core.IStoreQueryService.GetProductInfoAsync(string! storeId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.StoreProductInfoResult!>!
+CloudyWing.DesktopKit.Core.StoreProductInfo
+CloudyWing.DesktopKit.Core.StoreProductInfo.<Clone>$() -> CloudyWing.DesktopKit.Core.StoreProductInfo!
+CloudyWing.DesktopKit.Core.StoreProductInfo.Description.get -> string!
+CloudyWing.DesktopKit.Core.StoreProductInfo.Description.init -> void
+CloudyWing.DesktopKit.Core.StoreProductInfo.Equals(CloudyWing.DesktopKit.Core.StoreProductInfo? other) -> bool
+CloudyWing.DesktopKit.Core.StoreProductInfo.FormattedPrice.get -> string!
+CloudyWing.DesktopKit.Core.StoreProductInfo.FormattedPrice.init -> void
+CloudyWing.DesktopKit.Core.StoreProductInfo.StoreId.get -> string!
+CloudyWing.DesktopKit.Core.StoreProductInfo.StoreId.init -> void
+CloudyWing.DesktopKit.Core.StoreProductInfo.StoreProductInfo() -> void
+CloudyWing.DesktopKit.Core.StoreProductInfo.Title.get -> string!
+CloudyWing.DesktopKit.Core.StoreProductInfo.Title.init -> void
+CloudyWing.DesktopKit.Core.StoreProductInfoResult
+CloudyWing.DesktopKit.Core.StoreProductInfoResult.<Clone>$() -> CloudyWing.DesktopKit.Core.StoreProductInfoResult!
+CloudyWing.DesktopKit.Core.StoreProductInfoResult.Equals(CloudyWing.DesktopKit.Core.StoreProductInfoResult? other) -> bool
+CloudyWing.DesktopKit.Core.StoreProductInfoResult.Product.get -> CloudyWing.DesktopKit.Core.StoreProductInfo?
+CloudyWing.DesktopKit.Core.StoreProductInfoResult.Product.init -> void
+CloudyWing.DesktopKit.Core.StoreProductInfoResult.Status.get -> CloudyWing.DesktopKit.Core.StoreProductInfoStatus
+CloudyWing.DesktopKit.Core.StoreProductInfoResult.Status.init -> void
+CloudyWing.DesktopKit.Core.StoreProductInfoResult.StoreProductInfoResult() -> void
+CloudyWing.DesktopKit.Core.StoreProductInfoStatus
+CloudyWing.DesktopKit.Core.StoreProductInfoStatus.Available = 0 -> CloudyWing.DesktopKit.Core.StoreProductInfoStatus
+CloudyWing.DesktopKit.Core.StoreProductInfoStatus.Failed = 3 -> CloudyWing.DesktopKit.Core.StoreProductInfoStatus
+CloudyWing.DesktopKit.Core.StoreProductInfoStatus.NotFound = 2 -> CloudyWing.DesktopKit.Core.StoreProductInfoStatus
+CloudyWing.DesktopKit.Core.StoreProductInfoStatus.Unavailable = 1 -> CloudyWing.DesktopKit.Core.StoreProductInfoStatus
 override CloudyWing.DesktopKit.Core.FileDropData.Equals(object? obj) -> bool
 override CloudyWing.DesktopKit.Core.FileDropData.GetHashCode() -> int
 override CloudyWing.DesktopKit.Core.FileDropData.ToString() -> string!
 override CloudyWing.DesktopKit.Core.FileDropItem.Equals(object? obj) -> bool
 override CloudyWing.DesktopKit.Core.FileDropItem.GetHashCode() -> int
 override CloudyWing.DesktopKit.Core.FileDropItem.ToString() -> string!
+override CloudyWing.DesktopKit.Core.StoreProductInfo.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.StoreProductInfo.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.StoreProductInfo.ToString() -> string!
+override CloudyWing.DesktopKit.Core.StoreProductInfoResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.StoreProductInfoResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.StoreProductInfoResult.ToString() -> string!
 static CloudyWing.DesktopKit.Core.CoreServiceCollectionExtensions.AddDesktopKitFileDrop(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static CloudyWing.DesktopKit.Core.FileDropData.operator !=(CloudyWing.DesktopKit.Core.FileDropData? left, CloudyWing.DesktopKit.Core.FileDropData? right) -> bool
 static CloudyWing.DesktopKit.Core.FileDropData.operator ==(CloudyWing.DesktopKit.Core.FileDropData? left, CloudyWing.DesktopKit.Core.FileDropData? right) -> bool
 static CloudyWing.DesktopKit.Core.FileDropItem.operator !=(CloudyWing.DesktopKit.Core.FileDropItem? left, CloudyWing.DesktopKit.Core.FileDropItem? right) -> bool
 static CloudyWing.DesktopKit.Core.FileDropItem.operator ==(CloudyWing.DesktopKit.Core.FileDropItem? left, CloudyWing.DesktopKit.Core.FileDropItem? right) -> bool
+static CloudyWing.DesktopKit.Core.StoreProductInfo.operator !=(CloudyWing.DesktopKit.Core.StoreProductInfo? left, CloudyWing.DesktopKit.Core.StoreProductInfo? right) -> bool
+static CloudyWing.DesktopKit.Core.StoreProductInfo.operator ==(CloudyWing.DesktopKit.Core.StoreProductInfo? left, CloudyWing.DesktopKit.Core.StoreProductInfo? right) -> bool
+static CloudyWing.DesktopKit.Core.StoreProductInfoResult.operator !=(CloudyWing.DesktopKit.Core.StoreProductInfoResult? left, CloudyWing.DesktopKit.Core.StoreProductInfoResult? right) -> bool
+static CloudyWing.DesktopKit.Core.StoreProductInfoResult.operator ==(CloudyWing.DesktopKit.Core.StoreProductInfoResult? left, CloudyWing.DesktopKit.Core.StoreProductInfoResult? right) -> bool

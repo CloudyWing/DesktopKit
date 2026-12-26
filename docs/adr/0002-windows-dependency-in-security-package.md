@@ -1,6 +1,7 @@
 ---
 status: accepted
 date: 2026-12-03
+partially-superseded-by: 0009
 ---
 
 # ADR-0002：Windows 專屬相依獨立於 Security 套件

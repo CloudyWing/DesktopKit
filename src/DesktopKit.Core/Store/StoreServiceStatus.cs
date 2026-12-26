@@ -15,7 +15,7 @@ public enum StoreServiceStatus {
     Unavailable,
 
     /// <summary>
-    /// 呼叫 Store 失敗，例如無法取得主視窗、網路錯誤或系統例外。
+    /// 呼叫 Store 失敗，例如網路錯誤、逾時或系統例外。
     /// </summary>
     Failed
 }

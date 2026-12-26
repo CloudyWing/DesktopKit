@@ -1,5 +1,7 @@
 using System.Runtime.InteropServices;
 using CloudyWing.DesktopKit.Core;
+using CloudyWing.DesktopKit.Store;
+using CloudyWing.DesktopKit.Tests.Support;
 using NSubstitute;
 using NUnit.Framework;
 using WinRtPurchaseStatus = global::Windows.Services.Store.StorePurchaseStatus;
@@ -9,20 +11,22 @@ namespace CloudyWing.DesktopKit.Wpf.Tests.Store;
 [TestFixture]
 public sealed class WindowsStoreLicenseServiceTests {
     private FakeGateway gateway = null!;
+    private IStoreQueryService query = null!;
     private IPackageIdentity identity = null!;
     private WindowsStoreLicenseService sut = null!;
 
     [SetUp]
     public void SetUp() {
         gateway = new FakeGateway();
+        query = Substitute.For<IStoreQueryService>();
         identity = Substitute.For<IPackageIdentity>();
         identity.HasIdentity.Returns(true);
-        sut = new WindowsStoreLicenseService(identity, gateway);
+        sut = new WindowsStoreLicenseService(identity, query, gateway);
     }
 
     [Test]
     public async Task GetAppLicenseAsync_NoIdentity_ReturnsUnavailableWithoutCallingGatewayAsync() {
-        sut = new WindowsStoreLicenseService(NoPackageIdentity.Instance, gateway);
+        sut = new WindowsStoreLicenseService(NoPackageIdentity.Instance, query, gateway);
 
         StoreAppLicenseResult result = await sut.GetAppLicenseAsync();
 
@@ -31,13 +35,13 @@ public sealed class WindowsStoreLicenseServiceTests {
             Assert.That(result.IsActive, Is.False);
             Assert.That(result.IsTrial, Is.False);
             Assert.That(result.AddOnLicenses, Is.Empty);
-            Assert.That(gateway.CallCount, Is.Zero);
+            Assert.That(query.ReceivedCalls(), Is.Empty);
         }
     }
 
     [Test]
     public async Task RequestPurchaseAsync_NoIdentity_ReturnsUnavailableWithoutCallingGatewayAsync() {
-        sut = new WindowsStoreLicenseService(NoPackageIdentity.Instance, gateway);
+        sut = new WindowsStoreLicenseService(NoPackageIdentity.Instance, query, gateway);
 
         StorePurchaseResult result = await sut.RequestPurchaseAsync("9ABC");
 
@@ -48,59 +52,38 @@ public sealed class WindowsStoreLicenseServiceTests {
     }
 
     [Test]
-    public async Task GetAppLicenseAsync_Trial_MapsTrialAndActiveAsync() {
-        gateway.License = new StoreLicenseSnapshot(true, true, []);
+    public async Task GetAppLicenseAsync_HasIdentity_ReturnsQueryResultAsync() {
+        StoreAppLicenseResult expected = new() {
+            Status = StoreServiceStatus.Available,
+            IsActive = true,
+            IsTrial = true,
+            AddOnLicenses = []
+        };
+        query.GetAppLicenseAsync(Arg.Any<CancellationToken>()).Returns(expected);
 
         StoreAppLicenseResult result = await sut.GetAppLicenseAsync();
 
-        using (Assert.EnterMultipleScope()) {
-            Assert.That(result.Status, Is.EqualTo(StoreServiceStatus.Available));
-            Assert.That(result.IsActive, Is.True);
-            Assert.That(result.IsTrial, Is.True);
-            Assert.That(result.AddOnLicenses, Is.Empty);
-        }
+        Assert.That(result, Is.SameAs(expected));
     }
 
     [Test]
-    public async Task GetAppLicenseAsync_AddOns_MapsExpirationAndSortsBySkuAsync() {
-        DateTimeOffset expiration = new(2030, 1, 2, 3, 4, 5, TimeSpan.Zero);
-        gateway.License = new StoreLicenseSnapshot(
-            true,
-            false,
-            [
-                new StoreAddOnSnapshot("B-sku", true, DateTimeOffset.MaxValue),
-                new StoreAddOnSnapshot("A-sku", false, expiration)
-            ]
-        );
+    public async Task RequestPurchaseAsync_NoMainWindow_ReturnsFailedAsync() {
+        gateway.Failure = new InvalidOperationException("無法取得主視窗 handle");
 
-        StoreAppLicenseResult result = await sut.GetAppLicenseAsync();
+        StorePurchaseResult result = await sut.RequestPurchaseAsync("9ABC");
 
-        using (Assert.EnterMultipleScope()) {
-            Assert.That(result.AddOnLicenses.Select(item => item.SkuStoreId), Is.EqualTo(new[] { "A-sku", "B-sku" }));
-            Assert.That(result.AddOnLicenses[0].ExpirationDate, Is.EqualTo(expiration));
-            Assert.That(result.AddOnLicenses[0].IsActive, Is.False);
-            Assert.That(result.AddOnLicenses[1].ExpirationDate, Is.Null);
-            Assert.That(result.AddOnLicenses[1].IsActive, Is.True);
-        }
+        Assert.That(result.Status, Is.EqualTo(StorePurchaseStatus.Failed));
     }
 
     [Test]
-    public async Task GetAppLicenseAsync_GatewayThrowsComException_ReturnsFailedAsync() {
+    public async Task RequestPurchaseAsync_GatewayThrowsComException_LogsEventId4867Async() {
+        ListLogger<WindowsStoreLicenseService> logger = new();
+        sut = new WindowsStoreLicenseService(identity, query, gateway, logger);
         gateway.Failure = new COMException("store down", unchecked((int)0x80070490));
 
-        StoreAppLicenseResult result = await sut.GetAppLicenseAsync();
+        await sut.RequestPurchaseAsync("9ABC");
 
-        using (Assert.EnterMultipleScope()) {
-            Assert.That(result.Status, Is.EqualTo(StoreServiceStatus.Failed));
-            Assert.That(result.AddOnLicenses, Is.Empty);
-        }
-    }
-
-    [Test]
-    public async Task GetAppLicenseAsync_MainWindowUnavailable_ReturnsFailedAsync() {
-        gateway.Failure = new InvalidOperationException("no window");
-
-        Assert.That((await sut.GetAppLicenseAsync()).Status, Is.EqualTo(StoreServiceStatus.Failed));
+        Assert.That(logger.Entries.Select(entry => entry.EventId.Id), Is.EqualTo(new[] { 4867 }));
     }
 
     [TestCase(WinRtPurchaseStatus.Succeeded, StorePurchaseStatus.Succeeded)]
@@ -135,15 +118,13 @@ public sealed class WindowsStoreLicenseServiceTests {
     }
 
     [Test]
-    public async Task GetAppLicenseAsync_Canceled_PropagatesOperationCanceledExceptionAsync() {
+    public async Task RequestPurchaseAsync_Canceled_PropagatesOperationCanceledExceptionAsync() {
         gateway.Failure = new OperationCanceledException();
 
-        await Assert.ThatAsync(async () => await sut.GetAppLicenseAsync(), Throws.InstanceOf<OperationCanceledException>());
+        await Assert.ThatAsync(async () => await sut.RequestPurchaseAsync("9ABC"), Throws.InstanceOf<OperationCanceledException>());
     }
 
     private sealed class FakeGateway : IStoreContextGateway {
-        public StoreLicenseSnapshot License { get; set; } = new(false, false, []);
-
         public WinRtPurchaseStatus Purchase { get; set; }
 
         public Exception? Failure { get; set; }
@@ -151,11 +132,6 @@ public sealed class WindowsStoreLicenseServiceTests {
         public int CallCount { get; private set; }
 
         public string? LastStoreId { get; private set; }
-
-        public Task<StoreLicenseSnapshot> GetAppLicenseAsync(CancellationToken cancellationToken) {
-            CallCount++;
-            return Failure is null ? Task.FromResult(License) : Task.FromException<StoreLicenseSnapshot>(Failure);
-        }
 
         public Task<WinRtPurchaseStatus> RequestPurchaseAsync(string storeId, CancellationToken cancellationToken) {
             CallCount++;

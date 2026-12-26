@@ -8,6 +8,7 @@
 dotnet add package CloudyWing.DesktopKit.Core
 dotnet add package CloudyWing.DesktopKit.Security
 dotnet add package CloudyWing.DesktopKit.Updates
+dotnet add package CloudyWing.DesktopKit.Store
 dotnet add package CloudyWing.DesktopKit.MudBlazor
 dotnet add package CloudyWing.DesktopKit.Updates.MudBlazor
 dotnet add package CloudyWing.DesktopKit.Wpf
@@ -24,8 +25,9 @@ dotnet add package CloudyWing.DesktopKit.Testing.Desktop
 - 使用 MudBlazor 介面的 App 安裝 `CloudyWing.DesktopKit.Updates.MudBlazor`，它會一併帶入 `Updates`、`MudBlazor` 與 `Core`。
 - 只需要主題與介面元件、不需要更新功能的 App 安裝 `CloudyWing.DesktopKit.MudBlazor`，它會一併帶入 `Core`。
 - 需要機密保護的 App 另外安裝 `CloudyWing.DesktopKit.Security`，其他套件都不會帶入它。
-- 需要 WPF 宿主功能的 App 安裝 `CloudyWing.DesktopKit.Wpf`，它會一併帶入 `Core`，不依賴 MudBlazor 與 Velopack。
-- 要用 `DesktopApp` 組裝啟動流程的 App 安裝 `CloudyWing.DesktopKit.Hosting`，它會一併帶入 `Wpf`、`Updates`、`MudBlazor`、`Core` 與 `Microsoft.Extensions.Hosting`。
+- 主控台或背景程式只需要 Store 查詢與套件身分判定時安裝 `CloudyWing.DesktopKit.Store`，它會一併帶入 `Core`，不依賴 WPF。
+- 需要 WPF 宿主功能的 App 安裝 `CloudyWing.DesktopKit.Wpf`，它會一併帶入 `Core` 與 `Store`，不依賴 MudBlazor 與 Velopack。
+- 要用 `DesktopApp` 組裝啟動流程的 App 安裝 `CloudyWing.DesktopKit.Hosting`，它會一併帶入 `Wpf`、`Store`、`Updates`、`MudBlazor`、`Core` 與 `Microsoft.Extensions.Hosting`。
 - 測試專案安裝 `CloudyWing.DesktopKit.Testing.Components`（bUnit 元件測試，會帶入 `bunit` 與 `MudBlazor`）或 `CloudyWing.DesktopKit.Testing.Desktop`（FlaUI 桌面 UI 測試，會帶入 `Core` 與 `FlaUI.UIA3`），兩者都不帶入測試框架。
 
 ### 套件與命名空間
@@ -37,6 +39,7 @@ dotnet add package CloudyWing.DesktopKit.Testing.Desktop
 | `CloudyWing.DesktopKit.Core` | `CloudyWing.DesktopKit.Core` |
 | `CloudyWing.DesktopKit.Security` | `CloudyWing.DesktopKit.Security` |
 | `CloudyWing.DesktopKit.Updates` | `CloudyWing.DesktopKit.Updates` |
+| `CloudyWing.DesktopKit.Store` | `CloudyWing.DesktopKit.Store` |
 | `CloudyWing.DesktopKit.MudBlazor` | `CloudyWing.DesktopKit.MudBlazor` |
 | `CloudyWing.DesktopKit.Updates.MudBlazor` | `CloudyWing.DesktopKit.Updates.MudBlazor` |
 | `CloudyWing.DesktopKit.Wpf` | `CloudyWing.DesktopKit.Wpf` |

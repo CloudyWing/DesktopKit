@@ -1,5 +1,7 @@
 using CloudyWing.DesktopKit.Core;
+using CloudyWing.DesktopKit.Store;
 using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 using NUnit.Framework;
 
 namespace CloudyWing.DesktopKit.Wpf.Tests.Hosting;
@@ -20,6 +22,50 @@ public sealed class WpfSystemServiceCollectionExtensionsTests {
             AssertSingleton<IFileLauncher, ShellExternalLauncher>(services);
             Assert.That(services.Any(descriptor => descriptor.ServiceType == typeof(IUserNotificationService)), Is.False);
         }
+    }
+
+    [Test]
+    public void AddDesktopKitWpfSystemServices_StoreServices_ResolveWithWindowsPackageIdentity() {
+        ServiceCollection services = new();
+
+        services.AddDesktopKitWpfSystemServices();
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(provider.GetRequiredService<IPackageIdentity>(), Is.SameAs(WindowsPackageIdentity.Current));
+            Assert.That(provider.GetRequiredService<IStoreQueryService>(), Is.TypeOf<WindowsStoreQueryService>());
+            Assert.That(provider.GetRequiredService<IStoreLicenseService>(), Is.TypeOf<WindowsStoreLicenseService>());
+        }
+    }
+
+    [Test]
+    public void AddDesktopKitStore_EmptyCollection_ResolvesIdentityAndQueryService() {
+        ServiceCollection services = new();
+
+        services.AddDesktopKitStore();
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(provider.GetRequiredService<IPackageIdentity>(), Is.SameAs(MsixPackageIdentity.Current));
+            Assert.That(provider.GetRequiredService<IStoreQueryService>(), Is.TypeOf<WindowsStoreQueryService>());
+        }
+    }
+
+    [Test]
+    public void AddDesktopKitStore_QueryServiceRegisteredFirst_IsNotOverridden() {
+        ServiceCollection services = new();
+        IStoreQueryService appService = Substitute.For<IStoreQueryService>();
+        services.AddSingleton(appService);
+
+        services.AddDesktopKitStore();
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        Assert.That(provider.GetRequiredService<IStoreQueryService>(), Is.SameAs(appService));
+    }
+
+    [Test]
+    public void AddDesktopKitStore_NullServices_ThrowsArgumentNullException() {
+        Assert.Throws<ArgumentNullException>(() => StoreServiceCollectionExtensions.AddDesktopKitStore(null!));
     }
 
     [Test]

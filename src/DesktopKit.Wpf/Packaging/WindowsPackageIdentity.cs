@@ -1,7 +1,5 @@
-using System.Diagnostics;
-using System.IO;
-using System.Runtime.InteropServices;
 using CloudyWing.DesktopKit.Core;
+using CloudyWing.DesktopKit.Store;
 
 namespace CloudyWing.DesktopKit.Wpf;
 
@@ -9,35 +7,18 @@ namespace CloudyWing.DesktopKit.Wpf;
 /// 以 Win32 套件 API 偵測目前程序的 MSIX 套件身分。
 /// </summary>
 /// <remarks>
-/// 沒有套件身分時不會讀取 <c>ApplicationData</c> 的目前執行個體與 <c>Package</c> 的目前套件，兩者在無身分時會擲出例外。
-/// 偵測發生在 DI 建立之前，失敗時以 <see cref="Trace" /> 寫入警告。
+/// 偵測由 <see cref="MsixPackageIdentity" /> 執行，兩者回傳的值相同。不需要 WPF 的程式可以直接使用 <see cref="MsixPackageIdentity" />。
 /// </remarks>
-public sealed unsafe partial class WindowsPackageIdentity : IPackageIdentity {
-    private const int AppModelErrorNoPackage = 15700;
-    private const int ErrorInsufficientBuffer = 122;
-    private const int ErrorSuccess = 0;
-
+public sealed class WindowsPackageIdentity : IPackageIdentity {
     private static readonly Lazy<WindowsPackageIdentity> CurrentLazy = new(
-        () => new WindowsPackageIdentity(),
+        () => new WindowsPackageIdentity(MsixPackageIdentity.Current),
         LazyThreadSafetyMode.ExecutionAndPublication
     );
 
-    private readonly Lazy<string?> localApplicationDataPath;
+    private readonly MsixPackageIdentity identity;
 
-    private WindowsPackageIdentity() {
-        if (OperatingSystem.IsWindows()) {
-            string? fullName = TryGetName(false, out bool failed);
-            if (fullName is not null && !failed) {
-                HasIdentity = true;
-                PackageFullName = fullName;
-                PackageFamilyName = TryGetName(true, out _);
-            }
-        }
-
-        localApplicationDataPath = new Lazy<string?>(
-            () => HasIdentity ? ReadLocalApplicationDataPath() : null,
-            LazyThreadSafetyMode.ExecutionAndPublication
-        );
+    private WindowsPackageIdentity(MsixPackageIdentity identity) {
+        this.identity = identity;
     }
 
     /// <summary>
@@ -46,58 +27,14 @@ public sealed unsafe partial class WindowsPackageIdentity : IPackageIdentity {
     public static WindowsPackageIdentity Current => CurrentLazy.Value;
 
     /// <inheritdoc />
-    public bool HasIdentity { get; }
+    public bool HasIdentity => identity.HasIdentity;
 
     /// <inheritdoc />
-    public string? PackageFamilyName { get; }
+    public string? PackageFamilyName => identity.PackageFamilyName;
 
     /// <inheritdoc />
-    public string? PackageFullName { get; }
+    public string? PackageFullName => identity.PackageFullName;
 
     /// <inheritdoc />
-    public string? LocalApplicationDataPath => localApplicationDataPath.Value;
-
-    private static string? ReadLocalApplicationDataPath() {
-        try {
-            string cache = global::Windows.Storage.ApplicationData.Current.LocalCacheFolder.Path;
-            return string.IsNullOrWhiteSpace(cache) ? null : Path.Combine(cache, "Local");
-        } catch (Exception ex) {
-            Trace.TraceWarning($"無法取得套件的 LocalCacheFolder，資料目錄退回傳統路徑：{ex.Message}");
-            return null;
-        }
-    }
-
-    private static string? TryGetName(bool family, out bool failed) {
-        failed = false;
-        uint length = 0;
-        int result = family ? GetCurrentPackageFamilyName(&length, null) : GetCurrentPackageFullName(&length, null);
-        if (result == AppModelErrorNoPackage) {
-            return null;
-        }
-
-        if (result != ErrorInsufficientBuffer) {
-            failed = true;
-            Trace.TraceWarning($"套件身分偵測失敗，視為沒有套件身分，錯誤碼 {result}。");
-            return null;
-        }
-
-        char[] buffer = new char[length];
-        fixed (char* pointer = buffer) {
-            result = family ? GetCurrentPackageFamilyName(&length, pointer) : GetCurrentPackageFullName(&length, pointer);
-        }
-
-        if (result != ErrorSuccess) {
-            failed = true;
-            Trace.TraceWarning($"套件身分偵測失敗，視為沒有套件身分，錯誤碼 {result}。");
-            return null;
-        }
-
-        return new string(buffer, 0, (int)Math.Max(length, 1) - 1);
-    }
-
-    [LibraryImport("kernel32.dll")]
-    private static partial int GetCurrentPackageFullName(uint* packageFullNameLength, char* packageFullName);
-
-    [LibraryImport("kernel32.dll")]
-    private static partial int GetCurrentPackageFamilyName(uint* packageFamilyNameLength, char* packageFamilyName);
+    public string? LocalApplicationDataPath => identity.LocalApplicationDataPath;
 }

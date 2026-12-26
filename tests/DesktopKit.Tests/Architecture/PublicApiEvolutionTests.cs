@@ -89,6 +89,8 @@ public sealed class PublicApiEvolutionTests {
     [TestCase(typeof(StoreAppLicenseResult))]
     [TestCase(typeof(StoreAddOnLicense))]
     [TestCase(typeof(StorePurchaseResult))]
+    [TestCase(typeof(StoreProductInfo))]
+    [TestCase(typeof(StoreProductInfoResult))]
     [TestCase(typeof(FileOperationGroup))]
     [TestCase(typeof(FileOperationEntry))]
     [TestCase(typeof(FileUndoResult))]

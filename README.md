@@ -16,6 +16,7 @@ DesktopKit 是 WPF Blazor Hybrid 桌面 App 的共用套件，適用以 BlazorWe
 | `CloudyWing.DesktopKit.MudBlazor` | 主題、App 外殼、版面骨架、設定區塊、檔案拖放區、對話框與錯誤畫面元件 |
 | `CloudyWing.DesktopKit.Updates.MudBlazor` | 更新設定面板與 AppBar 更新提示 |
 | `CloudyWing.DesktopKit.Wpf` | BlazorWebView 宿主、單一執行個體、系統匣、關閉流程，以及含 MSIX StartupTask、資源回收筒與 Store 授權的 Windows 系統服務實作 |
+| `CloudyWing.DesktopKit.Store` | 不依賴 WPF 的 MSIX 套件身分偵測與 Store 授權、商品查詢（尚未用真實 Store 驗證），主控台程式也可以使用 |
 | `CloudyWing.DesktopKit.Hosting` | 啟動與關閉流程的組裝入口 `DesktopApp` |
 | `CloudyWing.DesktopKit.Testing.Components` | bUnit 元件測試支援 |
 | `CloudyWing.DesktopKit.Testing.Desktop` | FlaUI 桌面 UI 測試支援 |

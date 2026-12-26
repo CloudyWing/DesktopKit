@@ -15,6 +15,7 @@
     <Project Path="src/DesktopKit.Core/DesktopKit.Core.csproj" />
     <Project Path="src/DesktopKit.Security/DesktopKit.Security.csproj" />
     <Project Path="src/DesktopKit.Updates/DesktopKit.Updates.csproj" />
+    <Project Path="src/DesktopKit.Store/DesktopKit.Store.csproj" />
     <Project Path="src/DesktopKit.MudBlazor/DesktopKit.MudBlazor.csproj" />
     <Project Path="src/DesktopKit.Updates.MudBlazor/DesktopKit.Updates.MudBlazor.csproj" />
     <Project Path="src/DesktopKit.Wpf/DesktopKit.Wpf.csproj" />

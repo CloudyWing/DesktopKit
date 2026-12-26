@@ -48,7 +48,7 @@ jobs:
       - name: Test
         run: dotnet test tests/DesktopKit.Tests/DesktopKit.Tests.csproj --configuration Release
 
-  # 打包後檢查十個套件的相依清單符合套件邊界。
+  # 打包後檢查各套件的相依清單符合套件邊界。
   package-dependencies:
     runs-on: windows-latest
     env:

@@ -17,22 +17,6 @@ internal sealed partial class StoreContextGateway : IStoreContextGateway {
         this.logger = logger ?? NullLogger.Instance;
     }
 
-    public Task<StoreLicenseSnapshot> GetAppLicenseAsync(CancellationToken cancellationToken) {
-        return RunOnUiThreadAsync(
-            async () => {
-                StoreContext context = CreateContext();
-                StoreAppLicense license = await context.GetAppLicenseAsync();
-                List<StoreAddOnSnapshot> addOns = [];
-                foreach (KeyValuePair<string, StoreLicense> pair in license.AddOnLicenses) {
-                    addOns.Add(new StoreAddOnSnapshot(pair.Value.SkuStoreId, pair.Value.IsActive, pair.Value.ExpirationDate));
-                }
-
-                return new StoreLicenseSnapshot(license.IsActive, license.IsTrial, addOns);
-            },
-            cancellationToken
-        );
-    }
-
     public Task<WinRtPurchaseStatus> RequestPurchaseAsync(string storeId, CancellationToken cancellationToken) {
         return RunOnUiThreadAsync(
             async () => {

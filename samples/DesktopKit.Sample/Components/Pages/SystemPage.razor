@@ -5,6 +5,7 @@
 @inject SampleSystemServices Services
 @inject SampleDistributionSimulation Distribution
 @inject IStoreLicenseService StoreLicense
+@inject IStoreQueryService StoreQuery
 
 <MudStack Spacing="4" Class="page-stack">
     <PageHeading Title="系統服務" Description="示範檔案對話框、檔案拖放、剪貼簿、通知、外部啟動與作業期間不睡眠。" />
@@ -141,6 +142,34 @@
             @if (!string.IsNullOrEmpty(purchaseText)) {
                 <MudText Typo="Typo.body2">@purchaseText</MudText>
             }
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" Disabled="@(!HasStoreIdentity || isProductLoading)"
+                           OnClick="@QueryProductAsync">查詢商品</MudButton>
+                @if (!HasStoreIdentity) {
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">僅 MSIX 版可查詢。</MudText>
+                }
+            </MudStack>
+            @if (isProductLoading) {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+            }
+            @if (productResult?.Product is StoreProductInfo product) {
+                <dl class="dk-detail-list">
+                    <div>
+                        <dt>商品名稱</dt>
+                        <dd>@product.Title</dd>
+                    </div>
+                    <div>
+                        <dt>說明</dt>
+                        <dd>@product.Description</dd>
+                    </div>
+                    <div>
+                        <dt>售價</dt>
+                        <dd>@product.FormattedPrice</dd>
+                    </div>
+                </dl>
+            } else if (productResult is not null) {
+                <MudText Typo="Typo.body2">@ProductStatusText(productResult.Status)</MudText>
+            }
             <MudSwitch T="bool" Color="Color.Primary" Label="模擬 MSIX 版" Value="@Distribution.SimulatePackaged"
                        ValueChanged="@(value => Distribution.SimulatePackaged = value)" />
             <MudText Typo="Typo.caption" Class="mud-text-secondary">開啟後到「更新」頁按檢查，可看到 MSIX 版的更新狀態。</MudText>
@@ -172,8 +201,12 @@
     private bool isLicenseLoading;
     private bool isPurchasing;
     private string? purchaseText;
+    private bool isProductLoading;
+    private StoreProductInfoResult? productResult;
 
     private bool IsStoreAvailable => license?.Status == StoreServiceStatus.Available;
+
+    private static bool HasStoreIdentity => WindowsPackageIdentity.Current.HasIdentity;
 
     private bool LicenseFailed => license?.Status == StoreServiceStatus.Failed;
 
@@ -226,6 +259,12 @@
         _ => "取不到檔案路徑，請先存到電腦再拖曳。"
     };
 
+    private static string ProductStatusText(StoreProductInfoStatus status) => status switch {
+        StoreProductInfoStatus.NotFound => "查無此商品。",
+        StoreProductInfoStatus.Unavailable => "僅 MSIX 版可查詢。",
+        _ => "無法取得商品資訊，請稍後再試。"
+    };
+
     protected override async Task OnInitializedAsync() {
         Services.Changed += OnServicesChanged;
         Distribution.Changed += OnServicesChanged;
@@ -256,6 +295,16 @@
             license = await StoreLicense.GetAppLicenseAsync();
         } finally {
             isPurchasing = false;
+        }
+    }
+
+    private async Task QueryProductAsync() {
+        isProductLoading = true;
+        productResult = null;
+        try {
+            productResult = await StoreQuery.GetProductInfoAsync(SampleStoreIds.DemoAddOn);
+        } finally {
+            isProductLoading = false;
         }
     }
 

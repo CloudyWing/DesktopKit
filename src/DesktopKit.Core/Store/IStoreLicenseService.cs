@@ -5,6 +5,7 @@ namespace CloudyWing.DesktopKit.Core;
 /// </summary>
 /// <remarks>
 /// 只有具備套件身分的 MSIX 版可以使用；其他情況回傳 <see cref="StoreServiceStatus.Unavailable" />，不擲出例外。
+/// 查詢授權不需要主視窗，要求購買需要。只要查詢授權的主控台程式可以使用 <see cref="IStoreQueryService" />。
 /// </remarks>
 public interface IStoreLicenseService {
     /// <summary>

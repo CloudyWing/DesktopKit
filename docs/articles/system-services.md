@@ -10,7 +10,7 @@
 services.AddDesktopKitWpfSystemServices();
 ```
 
-`AddDesktopKitWpfSystemServices` 以 TryAdd 註冊六個服務（`IPackageIdentity`、`IFileDialogService`、`IClipboardService`、`IExternalLauncher`、`IStoreLicenseService` 與 `IRecycleBin`），App 先註冊者優先；註冊時不做任何 I/O，`Application` 在實際使用服務時才需要存在。不註冊 `IUserNotificationService`，見「[通知](prompts-and-errors.md#通知)」。
+`AddDesktopKitWpfSystemServices` 以 TryAdd 註冊九個服務（`IPackageIdentity`、`IFileDialogService`、`IMultiFileDialogService`、`IClipboardService`、`IExternalLauncher`、`IFileLauncher`、`IStoreLicenseService`、`IStoreQueryService` 與 `IRecycleBin`），App 先註冊者優先；註冊時不做任何 I/O，`Application` 在實際使用服務時才需要存在。不註冊 `IUserNotificationService`，見「[通知](prompts-and-errors.md#通知)」。
 
 這個方法沒有設定選項的參數。需要調整 `ExternalLauncherOptions` 或 `WpfClipboardOptions` 時，在呼叫它之前先以 `AddSingleton` 註冊選項的執行個體，`ShellExternalLauncher` 與 `WpfClipboardService` 的建構函式直接接收這兩個具體型別，由容器注入：
 
@@ -284,7 +284,9 @@ sleepGuard.Dispose();
 
 ## Store 授權
 
-`IStoreLicenseService` 查詢 Microsoft Store 的 App 授權與 Add-on 授權，並發起 Add-on 購買。Wpf 套件的 `WindowsStoreLicenseService` 由 `AddDesktopKitWpfSystemServices` 註冊，只在 MSIX 套件身分下可用。
+`IStoreLicenseService` 查詢 Microsoft Store 的 App 授權與 Add-on 授權，並發起 Add-on 購買。`IStoreQueryService` 查詢授權與商品資訊。Wpf 套件的 `WindowsStoreLicenseService` 由 `AddDesktopKitWpfSystemServices` 註冊，只在 MSIX 套件身分下可用。查詢授權不需要主視窗，要求購買則需要主視窗。
+
+> 授權查詢、商品查詢與 Add-on 購買尚未用真實 Store 驗證。上架前請以 Store 的測試商品確認實際結果。
 
 ```csharp
 StoreAppLicenseResult license = await storeLicense.GetAppLicenseAsync(cancellationToken);
@@ -299,6 +301,44 @@ StorePurchaseResult purchase = await storeLicense.RequestPurchaseAsync("9XXXXXXX
 - `GetAppLicenseAsync` 的 `Status` 為 `Available` 時才有授權資料，`Unavailable` 表示沒有套件身分，`Failed` 表示呼叫 Store 失敗。`AddOnLicenses` 依 SKU Store ID 排序，`ExpirationDate` 為 `null` 代表永久授權。
 - `RequestPurchaseAsync` 的 `storeId` 是 Add-on SKU 的 Store ID，會開啟 Store 的購買對話框。結果為 `Succeeded`、`AlreadyPurchased`、`NotPurchased`（使用者取消或未完成）、`NetworkError`、`ServerError`、`Unavailable`（沒有套件身分）或 `Failed`。
 - 授權查詢與購買不寫入使用者資料，App 依結果自行決定開放的功能。沒有套件身分（例如 Velopack 版或開發時）時一律為 `Unavailable`。
+
+### 不依賴 WPF 的查詢
+
+只需要查詢授權或商品資訊的主控台或背景程式安裝 `CloudyWing.DesktopKit.Store`，它只相依 `CloudyWing.DesktopKit.Core` 與 Microsoft.Extensions 的抽象套件，不會帶入 WPF。`IStoreQueryService` 與 `IStoreLicenseService` 的 `GetAppLicenseAsync` 回傳相同型別。
+
+```csharp
+IStoreQueryService store = new WindowsStoreQueryService();
+StoreAppLicenseResult license = await store.GetAppLicenseAsync(cancellationToken);
+```
+
+使用相依性注入時呼叫 `AddDesktopKitStore`，它以 TryAdd 註冊 `IPackageIdentity`（`MsixPackageIdentity.Current`）與 `IStoreQueryService`。只判定套件身分時直接使用 `MsixPackageIdentity.Current`，具有套件身分時可由 `PackageFamilyName` 與 `PackageFullName` 取得套件名稱。
+
+- 查詢取消時擲出 `OperationCanceledException`，其他失敗回傳 `Failed`，不重試。`AddDesktopKitStore` 註冊的查詢會把失敗寫入記錄；自行建立 `WindowsStoreQueryService` 時，傳入 `logger` 才會寫入。
+- `WindowsStoreQueryService` 可傳入 `ownerWindowProvider` 回傳擁有者視窗代碼，回傳 0 表示沒有視窗。`AddDesktopKitWpfSystemServices` 註冊的查詢在有主視窗時綁定主視窗。WPF App 不需要另外呼叫 `AddDesktopKitStore`；先呼叫 `AddDesktopKitStore` 時，後續的 `AddDesktopKitWpfSystemServices` 不會取代已註冊的查詢，查詢不綁定主視窗。
+- 專案的目標框架須為 `net10.0-windows10.0.17763.0` 或更高的 Windows 版本，`net10.0` 無法安裝這個套件。
+- 主控台程式要具有套件身分，必須隨 MSIX 安裝並從套件啟動。
+
+### 商品資訊
+
+`IStoreQueryService.GetProductInfoAsync` 以 Store ID 查詢與目前 App 關聯的商品（App 本身與其 Add-on），取得名稱、說明與目前售價，無法查詢其他 App 的商品。WPF App 的 `IStoreQueryService` 由 `AddDesktopKitWpfSystemServices` 註冊。
+
+```csharp
+StoreProductInfoResult result = await storeQuery.GetProductInfoAsync("9XXXXXXXXXXX", cancellationToken);
+if (result.Status == StoreProductInfoStatus.Available) {
+    string label = $"{result.Product!.Title} {result.Product.FormattedPrice}";
+}
+```
+
+| `Status` | 意義 | `Product` |
+| --- | --- | --- |
+| `Available` | 已取得商品資訊 | 有值 |
+| `Unavailable` | 沒有套件身分 | `null` |
+| `NotFound` | 查詢成功，但沒有這個 Store ID 的商品 | `null` |
+| `Failed` | 呼叫 Store 失敗，例如離線或逾時 | `null` |
+
+- `FormattedPrice` 是 Store 依使用者市場格式化的目前售價，只供顯示，不要解析為數值。
+- Store ID 不分大小寫。空白時擲出 `ArgumentException`，查詢取消時擲出 `OperationCanceledException`。
+- 商品查詢尚未用真實 Store 驗證。
 
 ## 可復原檔案操作
 

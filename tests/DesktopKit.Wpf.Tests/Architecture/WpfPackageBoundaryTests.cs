@@ -23,6 +23,11 @@ public sealed class WpfPackageBoundaryTests {
     }
 
     [Test]
+    public void WpfAssembly_References_ContainStorePackage() {
+        Assert.That(GetReferenceNames(), Has.One.EqualTo("CloudyWing.DesktopKit.Store"));
+    }
+
+    [Test]
     public void WpfAssembly_References_DoNotContainHostingOrTestingPackages() {
         string[] referenceNames = GetReferenceNames();
 
