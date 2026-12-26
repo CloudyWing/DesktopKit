@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.4.0
+
+### New Features
+
+- 新增 `FileDropZone` 元件，接收從檔案總管拖入的檔案與資料夾並回報完整路徑，可限制副檔名或停用。以系統管理員身分執行的 App 無法接收檔案總管的拖放，這是 Windows 的限制。
+- 新增 `IMultiFileDialogService.PickFilesAsync`，可一次選取多個檔案。
+- 新增 `IFileLauncher`，以系統預設程式開啟檔案，或在檔案總管中選取檔案。可開啟的副檔名以 `ExternalLauncherOptions.AllowedFileExtensions` 設定，預設全部拒絕。
+- `SaveFilePickerOptions.IsOverwritePromptEnabled` 設為 `false` 時，另存新檔選到既有檔案不詢問是否取代。預設仍會詢問。
+- 新增 `CloudyWing.DesktopKit.Store` 套件，不依賴 WPF，主控台程式也能查詢 Store 授權與商品的名稱、說明、目前售價。`CloudyWing.DesktopKit.Wpf` 會一併帶入此套件。授權與商品查詢尚未用真實 Store 驗證。
+- 範本的 MSIX 打包可用 `MsixLanguages` 指定多個語言，並可用 `MsixConsoleProject` 附帶一個主控台程式，安裝後以指令名稱啟動。安裝後的指令與檔案拖放尚未實際安裝驗證。
+
+### Changes
+
+- 沒有主視窗時也會實際查詢 Store 授權，不再直接回傳失敗。購買 Add-on 仍需要主視窗。
+- 開啟網址或資料夾失敗的記錄只寫例外類型與錯誤碼，不再包含網址與路徑。
+- 下列記錄改用新的事件編號，依編號篩選記錄的 App 需一併更新。訊息與等級不變。
+
+  | 記錄 | 舊編號 | 新編號 |
+  | --- | --- | --- |
+  | 讀取 Store 授權失敗 | 4861 | 4865 |
+  | 要求 Store 購買失敗 | 4862 | 4867 |
+  | 檔案操作與操作紀錄 | 4871 至 4876 | 4931 至 4936 |
+  | 視窗位置儲存失敗或逾時 | 4873 | 4877 |
+  | 防止睡眠的要求與解除 | 4881 至 4884 | 4941 至 4944 |
+  | 無法讀取或變更 StartupTask | 4851 | 4853 |
+  | `CloudyWing.DesktopKit.Hosting` 的啟動與關閉 | 自動產生 | 4951 至 4956 |
+
+### Bug Fixes
+
+- 修正 App 啟動後可能一直顯示「正在啟動…」，調整視窗大小才恢復。偵測到畫面停在舊內容時會自動補畫，可用 `WebViewHostOptions.IsFrameRecoveryEnabled` 關閉。
+- 修正關閉螢幕再喚醒時頁面重新載入，未儲存的輸入遺失。螢幕配置沒變且畫面正常時不再重建 WebView。畫面已失效的視窗改為最後一次螢幕變更後 10 秒才重建，恢復前的空白時間比先前長。從睡眠喚醒與解除鎖定仍會重建。
+- 修正引用套件樣式時，日期選擇器每列只排 6 天而與星期標題錯位，以及標籤的關閉鈕、開關與輸入欄位清除鈕的錯位。曾自行加寬日曆容器的 App 請移除該樣式，否則每列會變成 8 天。
+- 修正永久的 Add-on 授權回傳 9999 年的到期時間，改為 `null`。
+- 修正以範本產生專案後，在專案檔修改 `MsixIdentityName`、`MsixPublisher` 與 `MsixPublisherDisplayName` 沒有生效。既有專案需以新版範本的 `Packaging/Msix.targets` 取代原檔。
+
 ## v0.3.0
 
 ### New Features
