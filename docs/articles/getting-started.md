@@ -92,6 +92,7 @@ dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:GenerateMsix=true 
 | `MsixVersion` | 由 `Version` 補齊為四段 | 直接指定套件版本，必須是四段數字（例如 `1.2.3.0`）；指定時不檢查 `Version`，專案版本含預發行尾碼時以這個屬性指定套件版本 |
 | `MsixIdentityName`、`MsixPublisherDisplayName`、`MsixDisplayName` | 組件名稱 | 寫入 manifest 的套件識別、發行者顯示與應用程式顯示名稱，送交 Store 時以合作夥伴中心提供的值指定 |
 | `MsixPublisher` | `CN=` 加組件名稱 | 寫入 manifest 的發行者，送交 Store 時以合作夥伴中心提供的值指定 |
+| `MsixLanguages` | 未設定（manifest 內的 `en-us`） | 以分號分隔的語言標記，例如 `zh-Hant;en-us`，依序寫入 manifest 的 `Resources`。命令列指定時分號寫成 `%3B`。格式不合法、重複，或 manifest 範本沒有 `<Resource Language="en-us" />` 時發佈失敗 |
 | `MsixOutputDirectory` | `bin\<組態>\<TFM>\win-x64\msix\` | `.msix` 的輸出資料夾，可為相對（以專案目錄為基準）或絕對路徑，結尾的分隔字元可省略 |
 | `MsixCertificatePath`、`MsixCertificatePassword` | 未設定 | 指定時以該憑證簽署套件，未指定時不簽署。密碼經環境變數傳給 `signtool`，簽署命令不寫入建置日誌；密碼不可含雙引號，也不可以反斜線結尾 |
 | `MakeAppxPath`、`SignToolPath` | 在 Windows SDK 的 `bin\10.*\x64` 內搜尋，取目錄名稱排序最後的一份；版本目錄的位數不同時，排序最後的不一定是最新版本 | 找不到工具時指定完整路徑 |
@@ -99,6 +100,16 @@ dotnet publish -c Release -r win-x64 -p:SelfContained=true -p:GenerateMsix=true 
 以 `-p:MsixCertificatePassword=...` 傳入的密碼仍會出現在處理序的命令列，詳細度設為 `diag` 時也會出現在日誌。CI 建議把密碼放在環境變數 `MsixCertificatePassword`（MSBuild 會把環境變數讀成屬性），並避免使用 `diag` 詳細度。二進位記錄（`-bl`）會保存建置屬性，含密碼，簽署時不要產生二進位記錄，或不要把它當成建置成品公開。
 
 專案範本產生專案時，可以 `--MsixIdentityName`、`--MsixPublisher` 與 `--MsixPublisherDisplayName` 指定同名屬性的值（見「[專案範本](#專案範本)」），之後仍可在專案檔以上表的屬性覆寫。
+
+在專案檔指定多個語言的寫法如下。
+
+```xml
+<PropertyGroup>
+  <MsixLanguages>zh-Hant;en-us</MsixLanguages>
+</PropertyGroup>
+```
+
+更新 DesktopKit 套件不會改動已產生的專案。以舊版範本產生的專案，專案檔的 `MsixIdentityName`、`MsixPublisher` 與 `MsixPublisherDisplayName` 可能不會生效，也沒有 `MsixLanguages`、`MsixConsoleProject`、`MsixConsoleAlias` 與 `MsixConsoleRuntime`。以新版範本的 `Packaging\Msix.targets` 取代專案內的同名檔案即可。
 
 打包後的 App 具有套件身分，更新改由 Microsoft Store 負責（見「[軟體更新](updates.md#msix-版由-microsoft-store-更新)」），資料目錄改放在套件的 `LocalCache`（見「[設定儲存、記錄與機密保護](storage-and-security.md#原子設定儲存與資料目錄)」），開機自動啟動改用 StartupTask（見「[開機自動啟動、啟動時最小化與工作目錄](system-services.md#開機自動啟動啟動時最小化與工作目錄)」）。
 

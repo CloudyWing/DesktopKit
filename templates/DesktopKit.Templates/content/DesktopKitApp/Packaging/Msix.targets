@@ -10,6 +10,7 @@
     CI 建議改以環境變數 MsixCertificatePassword 提供（MSBuild 會把環境變數讀成屬性），並避免使用 diag 詳細度。
     未指定 GenerateMsix=true 時此檔不影響建置與發佈。
     manifest 範本以 $IdentityName$、$Publisher$、$PublisherDisplayName$、$Version$、$Executable$、$DisplayName$ 為代入記號。
+    MsixLanguages 以分號分隔語言標記（例如 zh-Hant;en-us），取代 manifest 內的 <Resource Language="en-us" />；未指定時不處理。
   -->
   <PropertyGroup>
     <MsixManifestTemplate Condition="'$(MsixManifestTemplate)' == ''">$(MSBuildProjectDirectory)\Packaging\AppxManifest.xml</MsixManifestTemplate>
@@ -97,6 +98,33 @@
       <_MsixManifestText>$(_MsixManifestText.Replace('$Version$', '$(MsixVersion)'))</_MsixManifestText>
       <_MsixManifestText>$(_MsixManifestText.Replace('$Executable$', '$(_MsixExecutable)'))</_MsixManifestText>
       <_MsixHasUnresolved>$(_MsixManifestText.Contains('$'))</_MsixHasUnresolved>
+    </PropertyGroup>
+
+    <!-- 指定 MsixLanguages 時，以各語言取代 manifest 的預設語言宣告。先檢查整串字元，避免萬用字元在建立項目時被展開。 -->
+    <PropertyGroup Condition="'$(MsixLanguages)' != ''">
+      <_MsixLanguagesText>$([MSBuild]::Unescape('$(MsixLanguages)'))</_MsixLanguagesText>
+      <_MsixDefaultLanguageElement>&lt;Resource Language="en-us" /&gt;</_MsixDefaultLanguageElement>
+    </PropertyGroup>
+    <Error Condition="'$(MsixLanguages)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_MsixLanguagesText)', '^[A-Za-z0-9;\s\-]+$'))"
+           Text="MsixLanguages 含不合法的字元：'$(_MsixLanguagesText)'。請以分號分隔語言標記，例如 zh-Hant;en-us。" />
+    <ItemGroup Condition="'$(MsixLanguages)' != ''">
+      <_MsixLanguage Include="$(_MsixLanguagesText)" />
+    </ItemGroup>
+    <Error Condition="'$(MsixLanguages)' != '' and '@(_MsixLanguage)' == ''"
+           Text="MsixLanguages 沒有任何語言標記：'$(_MsixLanguagesText)'。" />
+    <Error Condition="'@(_MsixLanguage)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('%(_MsixLanguage.Identity)', '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$'))"
+           Text="MsixLanguages 的語言標記格式不合法：'%(_MsixLanguage.Identity)'。" />
+    <PropertyGroup Condition="'$(MsixLanguages)' != ''">
+      <_MsixLanguageJoined>;@(_MsixLanguage, ';;');</_MsixLanguageJoined>
+      <_MsixLanguageJoined>$(_MsixLanguageJoined.ToLowerInvariant())</_MsixLanguageJoined>
+    </PropertyGroup>
+    <Error Condition="'$(MsixLanguages)' != '' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_MsixLanguageJoined)', ';([^;]+);.*;\1;'))"
+           Text="MsixLanguages 有重複的語言標記（不分大小寫）：'$([System.Text.RegularExpressions.Regex]::Match('$(_MsixLanguageJoined)', ';([^;]+);.*;\1;').Result('$1'))'。" />
+    <Error Condition="'$(MsixLanguages)' != '' and !$(_MsixManifestText.Contains('$(_MsixDefaultLanguageElement)'))"
+           Text="manifest 範本沒有 &lt;Resource Language=&quot;en-us&quot; /&gt;，無法套用 MsixLanguages。請移除 MsixLanguages，改在 manifest 範本手動宣告語言。" />
+    <PropertyGroup Condition="'$(MsixLanguages)' != ''">
+      <_MsixLanguageElements>@(_MsixLanguage->'&lt;Resource Language="%(Identity)" /&gt;', '%0A    ')</_MsixLanguageElements>
+      <_MsixManifestText>$(_MsixManifestText.Replace('$(_MsixDefaultLanguageElement)', '$(_MsixLanguageElements)'))</_MsixManifestText>
     </PropertyGroup>
 
     <Error Condition="'$(_MsixHasUnresolved)' == 'True'"

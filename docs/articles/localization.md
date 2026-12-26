@@ -5,6 +5,7 @@
 DesktopKit 內建元件的文字、確認對話框按鈕、診斷欄位名稱與各選項類別的預設提示都有繁體中文與英文兩套，以 `IStringLocalizer` 讀取。例外訊息與記錄訊息維持繁體中文。本文件站引用的內建介面文字（例如「重試」「找不到這個頁面。」）都是繁體中文版本，英文語系下顯示對應的英文。
 
 - 預設語言取自 `CultureInfo.CurrentUICulture`，DesktopKit 查詢文字時優先使用 `DesktopKitLocalization.UICulture`，為 `null` 時才使用 `CurrentUICulture`。`zh-TW`、`zh-Hant`、`zh-HK` 與 `zh-MO` 等繁體中文語系顯示繁體中文，其他語系（含 `zh-CN`、`zh-Hans`）顯示英文。查詢時依序嘗試目前語系、上層語系與英文的中性資源，某個語系缺少的文字退回英文。
+- 打包為 MSIX 時，套件宣告支援的語言另由 `MsixLanguages` 屬性設定，不影響 DesktopKit 介面文字使用的語系，見「[發佈為 MSIX](getting-started.md#發佈為-msix)」。
 - 使用 `DesktopApp` 時，以 `DesktopAppOptions.UICulture` 指定預設語言，`Attach` 套用的方式見「[啟動流程組裝](getting-started.md#啟動流程組裝)」。使用者在執行期選擇的語言以 `ui-culture.json` 保存在使用者資料目錄，下次啟動時優先於 `UICulture`。使用者選擇「跟隨系統」同樣會保存，之後使用 Windows 顯示語言，即使 App 設了 `UICulture`。使用者從未選擇過時，依序使用 `UICulture` 與 Windows 顯示語言。
 
 ```csharp
