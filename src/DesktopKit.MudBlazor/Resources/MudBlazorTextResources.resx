@@ -177,4 +177,7 @@
   <data name="ThemeTexts.SaveErrorMessage" xml:space="preserve">
     <value>Couldn't save the theme setting.</value>
   </data>
+  <data name="FileDropTexts.DefaultText" xml:space="preserve">
+    <value>Drop files or folders here</value>
+  </data>
 </root>

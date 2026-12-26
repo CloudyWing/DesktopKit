@@ -707,21 +707,21 @@ public sealed partial class FileOperationService : IFileOperationService {
         HistoryChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    [LoggerMessage(EventId = 4871, Level = LogLevel.Error, Message = "操作紀錄檔 {FileName} 損毀，以空紀錄啟動。")]
+    [LoggerMessage(EventId = 4931, Level = LogLevel.Error, Message = "操作紀錄檔 {FileName} 損毀，以空紀錄啟動。")]
     private partial void LogJournalCorrupt(Exception exception, string fileName);
 
-    [LoggerMessage(EventId = 4872, Level = LogLevel.Warning, Message = "操作紀錄檔 {FileName} 有 {Count} 個群組欄位缺漏或無法解析，已略過。")]
+    [LoggerMessage(EventId = 4932, Level = LogLevel.Warning, Message = "操作紀錄檔 {FileName} 有 {Count} 個群組欄位缺漏或無法解析，已略過。")]
     private partial void LogGroupsSkipped(int count, string fileName);
 
-    [LoggerMessage(EventId = 4873, Level = LogLevel.Error, Message = "無法保存損毀紀錄檔的複本 {FileName}。")]
+    [LoggerMessage(EventId = 4933, Level = LogLevel.Error, Message = "無法保存損毀紀錄檔的複本 {FileName}。")]
     private partial void LogCorruptCopyFailed(Exception exception, string fileName);
 
-    [LoggerMessage(EventId = 4874, Level = LogLevel.Error, Message = "操作紀錄寫入失敗；檔案操作已執行：{DisplayName}，成功 {Succeeded} 筆，失敗 {Failed} 筆。")]
+    [LoggerMessage(EventId = 4934, Level = LogLevel.Error, Message = "操作紀錄寫入失敗；檔案操作已執行：{DisplayName}，成功 {Succeeded} 筆，失敗 {Failed} 筆。")]
     private partial void LogJournalWriteFailed(Exception exception, string displayName, int succeeded, int failed);
 
-    [LoggerMessage(EventId = 4875, Level = LogLevel.Warning, Message = "{Kind} 操作失敗：{Path}。")]
+    [LoggerMessage(EventId = 4935, Level = LogLevel.Warning, Message = "{Kind} 操作失敗：{Path}。")]
     private partial void LogOperationFailed(Exception exception, FileOperationKind kind, string path);
 
-    [LoggerMessage(EventId = 4876, Level = LogLevel.Warning, Message = "還原 {Kind} 失敗：{Path}。")]
+    [LoggerMessage(EventId = 4936, Level = LogLevel.Warning, Message = "還原 {Kind} 失敗：{Path}。")]
     private partial void LogUndoFailed(Exception exception, FileOperationKind kind, string path);
 }

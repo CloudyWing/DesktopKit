@@ -21,14 +21,22 @@ public sealed class SampleSystemServices {
     private static readonly TimeSpan SleepOperationDuration = TimeSpan.FromSeconds(15);
 
     private readonly IFileDialogService files;
+    private readonly IMultiFileDialogService multiFiles;
+    private readonly IFileLauncher fileLauncher;
     private readonly IClipboardService clipboard;
     private readonly IExternalLauncher launcher;
     private readonly IBusyCoordinator busyCoordinator;
     private readonly UserDataDirectory dataDirectory;
     private readonly AtomicFileStore store;
     private readonly SampleDistributionSimulation distribution;
+    private readonly Lock selectionGate = new();
     private IStartupRegistration startup;
     private volatile string fileResult = "尚未操作";
+    private volatile IReadOnlyList<string> pickedFiles = [];
+    private volatile FileDropResult? dropResult;
+    private volatile bool isDropDisabled;
+    private volatile string? selectedFile;
+    private volatile string fileLaunchResult = "尚未操作";
     private volatile string clipboardResult = "尚未操作";
     private volatile string notificationResult = "尚未操作";
     private volatile string launchResult = "尚未操作";
@@ -44,6 +52,8 @@ public sealed class SampleSystemServices {
     /// 初始化 <see cref="SampleSystemServices" /> 類別的新執行個體。
     /// </summary>
     /// <param name="files">檔案對話框服務。</param>
+    /// <param name="multiFiles">多選檔案對話框服務。</param>
+    /// <param name="fileLauncher">檔案啟動服務。</param>
     /// <param name="clipboard">剪貼簿服務。</param>
     /// <param name="launcher">外部啟動服務。</param>
     /// <param name="busyCoordinator">忙碌狀態協調器。</param>
@@ -52,6 +62,8 @@ public sealed class SampleSystemServices {
     /// <param name="distribution">發行版本模擬狀態。</param>
     public SampleSystemServices(
         IFileDialogService files,
+        IMultiFileDialogService multiFiles,
+        IFileLauncher fileLauncher,
         IClipboardService clipboard,
         IExternalLauncher launcher,
         IBusyCoordinator busyCoordinator,
@@ -60,6 +72,8 @@ public sealed class SampleSystemServices {
         SampleDistributionSimulation distribution
     ) {
         this.files = files;
+        this.multiFiles = multiFiles;
+        this.fileLauncher = fileLauncher;
         this.clipboard = clipboard;
         this.launcher = launcher;
         this.busyCoordinator = busyCoordinator;
@@ -100,6 +114,37 @@ public sealed class SampleSystemServices {
     /// 取得最近一次檔案對話框的結果。
     /// </summary>
     public string FileResult => fileResult;
+
+    /// <summary>
+    /// 取得最近一次多選的檔案路徑；取消或尚未多選時為空清單。
+    /// </summary>
+    public IReadOnlyList<string> PickedFiles => pickedFiles;
+
+    /// <summary>
+    /// 取得最近一次拖放的結果；尚未拖放時為 <see langword="null" />。
+    /// </summary>
+    public FileDropResult? DropResult => dropResult;
+
+    /// <summary>
+    /// 取得或設定一個值，用以指出拖放區是否停用。
+    /// </summary>
+    public bool IsDropDisabled {
+        get => isDropDisabled;
+        set {
+            isDropDisabled = value;
+            RaiseChanged();
+        }
+    }
+
+    /// <summary>
+    /// 取得最近一次選取或拖入的檔案；取消選取時為 <see langword="null" />。
+    /// </summary>
+    public string? SelectedFile => selectedFile;
+
+    /// <summary>
+    /// 取得最近一次檔案開啟或選取的結果。
+    /// </summary>
+    public string FileLaunchResult => fileLaunchResult;
 
     /// <summary>
     /// 取得最近一次剪貼簿操作的結果。
@@ -200,7 +245,19 @@ public sealed class SampleSystemServices {
                 Extensions = []
             }]
         });
+        SelectFile(path);
         SetFileResult(path);
+    }
+
+    /// <summary>
+    /// 顯示可多選的開啟檔案對話框。
+    /// </summary>
+    public async Task PickFilesAsync() {
+        IReadOnlyList<string> paths = await multiFiles.PickFilesAsync(new FilePickerOptions { Title = "選取多個檔案" });
+        pickedFiles = paths;
+        SelectFile(paths.Count > 0 ? paths[0] : null);
+        fileResult = paths.Count == 0 ? "已取消" : $"已選取 {paths.Count} 個檔案";
+        RaiseChanged();
     }
 
     /// <summary>
@@ -213,12 +270,16 @@ public sealed class SampleSystemServices {
     /// <summary>
     /// 顯示另存新檔對話框。
     /// </summary>
-    public async Task PickSaveFileAsync() {
+    /// <param name="isOverwritePromptEnabled">
+    /// 若要在選到既有檔案時詢問是否取代，則為 <see langword="true" />；否則為 <see langword="false" />。
+    /// </param>
+    public async Task PickSaveFileAsync(bool isOverwritePromptEnabled = true) {
         SetFileResult(await files.PickSaveFileAsync(new SaveFilePickerOptions {
             Title = "另存新檔",
             Filters = [new FileTypeFilter { Description = "JSON 檔案", Extensions = [".json"] }],
             SuggestedFileName = "sample.json",
-            DefaultExtension = ".json"
+            DefaultExtension = ".json",
+            IsOverwritePromptEnabled = isOverwritePromptEnabled
         }));
     }
 
@@ -281,6 +342,24 @@ public sealed class SampleSystemServices {
     /// </summary>
     public async Task OpenProgramFolderAsync() {
         SetLaunchResult(await launcher.OpenFolderAsync(AppContext.BaseDirectory));
+    }
+
+    /// <summary>
+    /// 以系統預設程式開啟選取的檔案。
+    /// </summary>
+    public async Task OpenSelectedFileAsync() {
+        if (selectedFile is { } path) {
+            SetFileLaunchResult(path, await fileLauncher.OpenFileAsync(path), "已交給系統開啟");
+        }
+    }
+
+    /// <summary>
+    /// 在檔案總管中選取選取的檔案。
+    /// </summary>
+    public async Task ShowSelectedFileInFolderAsync() {
+        if (selectedFile is { } path) {
+            SetFileLaunchResult(path, await fileLauncher.ShowInFolderAsync(path), "已在檔案總管中選取");
+        }
     }
 
     /// <summary>
@@ -424,9 +503,32 @@ public sealed class SampleSystemServices {
 
     private sealed record StartupPreference(bool StartMinimized);
 
+    /// <summary>
+    /// 記錄拖放區回報的結果。
+    /// </summary>
+    /// <param name="result">拖放結果。</param>
+    public void SetDropResult(FileDropResult result) {
+        dropResult = result;
+        if (result.Accepted.FirstOrDefault(item => !item.IsFolder) is { } file) {
+            SelectFile(file.Path);
+        }
+
+        RaiseChanged();
+    }
+
     private void SetFileResult(string? path) {
+        pickedFiles = [];
         fileResult = path is null ? "已取消" : $"已選取：{path}";
         RaiseChanged();
+    }
+
+    private void SelectFile(string? path) {
+        lock (selectionGate) {
+            if (selectedFile != path) {
+                selectedFile = path;
+                fileLaunchResult = "尚未操作";
+            }
+        }
     }
 
     private void SetClipboardResult(string result) {
@@ -436,6 +538,24 @@ public sealed class SampleSystemServices {
 
     private void SetNotificationResult(string result) {
         notificationResult = result;
+        RaiseChanged();
+    }
+
+    private void SetFileLaunchResult(string path, ExternalLaunchStatus status, string startedText) {
+        lock (selectionGate) {
+            // 等待期間已改選其他檔案時，不把前一個檔案的結果顯示在新的路徑旁。
+            if (selectedFile != path) {
+                return;
+            }
+
+            fileLaunchResult = status switch {
+                ExternalLaunchStatus.Started => startedText,
+                ExternalLaunchStatus.Rejected => "不允許開啟這個類型的檔案。",
+                ExternalLaunchStatus.NotFound => "找不到檔案。",
+                _ => "無法開啟檔案。"
+            };
+        }
+
         RaiseChanged();
     }
 

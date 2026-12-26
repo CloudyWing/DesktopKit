@@ -177,4 +177,7 @@
   <data name="ThemeTexts.SaveErrorMessage" xml:space="preserve">
     <value>無法儲存主題設定。</value>
   </data>
+  <data name="FileDropTexts.DefaultText" xml:space="preserve">
+    <value>將檔案或資料夾拖曳到這裡</value>
+  </data>
 </root>

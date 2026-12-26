@@ -94,6 +94,7 @@ public sealed class NativeServiceContractTests {
             Assert.That(save.Filters, Is.Not.Null.And.Empty);
             Assert.That(save.SuggestedFileName, Is.Null);
             Assert.That(save.DefaultExtension, Is.Null);
+            Assert.That(save.IsOverwritePromptEnabled, Is.True);
         }
     }
 
@@ -184,6 +185,7 @@ public sealed class NativeServiceContractTests {
         };
         SaveFilePickerOptions differentFilter = first with { Filters = [] };
         SaveFilePickerOptions differentName = first with { SuggestedFileName = "b.json" };
+        SaveFilePickerOptions differentOverwritePrompt = first with { IsOverwritePromptEnabled = false };
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(first, Is.EqualTo(same));
@@ -191,6 +193,7 @@ public sealed class NativeServiceContractTests {
             Assert.That(first.GetHashCode(), Is.EqualTo(same.GetHashCode()));
             Assert.That(first, Is.Not.EqualTo(differentFilter));
             Assert.That(first, Is.Not.EqualTo(differentName));
+            Assert.That(first, Is.Not.EqualTo(differentOverwritePrompt));
         }
     }
 

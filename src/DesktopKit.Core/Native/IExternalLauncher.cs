@@ -2,6 +2,7 @@ namespace CloudyWing.DesktopKit.Core;
 
 /// <summary>
 /// 以系統預設程式開啟網址與資料夾的服務介面。實作由 <c>CloudyWing.DesktopKit.Wpf</c> 或 App 提供。
+/// 檔案的開啟與選取見 <see cref="IFileLauncher" />。
 /// </summary>
 /// <remarks>
 /// 網址與路徑常來自不受信任的來源（網頁內容、設定檔），被拒絕是預期結果，因此以 <see cref="ExternalLaunchStatus" /> 回報，

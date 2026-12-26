@@ -128,7 +128,7 @@ public sealed class ExecutionStateWorkerTests {
     }
 
     [Test]
-    public async Task Api_ReturnsFailure_LogsEvent4883AndRetriesOnNextChangeAsync() {
+    public async Task Api_ReturnsFailure_LogsEvent4943AndRetriesOnNextChangeAsync() {
         api.FailNextCalls(1);
         using ExecutionStateWorker sut = new(api, false, logger);
 
@@ -139,7 +139,7 @@ public sealed class ExecutionStateWorkerTests {
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(api.Calls, Has.Count.EqualTo(2));
-            Assert.That(logger.Of(LogLevel.Warning).Count(entry => entry.EventId.Id == 4883), Is.EqualTo(1));
+            Assert.That(logger.Of(LogLevel.Warning).Count(entry => entry.EventId.Id == 4943), Is.EqualTo(1));
         }
     }
 

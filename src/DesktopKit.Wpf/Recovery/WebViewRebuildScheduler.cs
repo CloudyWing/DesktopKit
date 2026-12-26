@@ -3,13 +3,17 @@ using Microsoft.Extensions.Logging;
 namespace CloudyWing.DesktopKit.Wpf;
 
 /// <summary>
-/// 決定何時重建 WebView：防抖、忙碌延後、丟棄與重建中的合併。
+/// 決定何時重建 WebView：防抖、忙碌延後、丟棄、重建中的合併，以及顯示設定變更是否需要重建。
 /// </summary>
 /// <remarks>
-/// <see cref="Trigger" /> 可由任何執行緒呼叫，狀態以單一鎖保護。計時器回呼不在 UI 執行緒，
+/// <see cref="Trigger(string, bool)" /> 可由任何執行緒呼叫，狀態以單一鎖保護。計時器回呼不在 UI 執行緒，
 /// 到期後經 <c>post</c> 回到 UI 執行緒再判定並重建；計時器回呼內的例外一律被攔下並記錄，不讓處理序終止。
 /// </remarks>
 internal sealed partial class WebViewRebuildScheduler {
+    // 喚醒時螢幕分批回到系統，實測間隔可超過預設防抖時間。這段期間配置可能只是暫時不同，
+    // 此時重建也可能使 WPF 繪圖執行緒失效，因此等到最後一次觸發後滿這段時間再決定。
+    private static readonly TimeSpan DisplaySettleDelay = TimeSpan.FromSeconds(10);
+
     private readonly TimeProvider timeProvider;
     private readonly TimeSpan debounceDelay;
     private readonly TimeSpan busyRecheckDelay;
@@ -18,11 +22,15 @@ internal sealed partial class WebViewRebuildScheduler {
     private readonly Func<IReadOnlyList<string>, Task> rebuild;
     private readonly Action<Action> post;
     private readonly ILogger logger;
+    private readonly Func<DisplayChangeVerdict>? evaluateDisplayChange;
+    private readonly Action? rebuildSkipped;
     private readonly Lock gate = new();
     private readonly List<string> reasons = [];
     private readonly ITimer timer;
     private long dueTimestamp;
     private long version;
+    private long lastTriggerTimestamp;
+    private bool hasUnconditionalTrigger;
     private bool isRebuilding;
     private bool isStopped;
 
@@ -34,7 +42,9 @@ internal sealed partial class WebViewRebuildScheduler {
         Func<bool> canRebuild,
         Func<IReadOnlyList<string>, Task> rebuild,
         Action<Action> post,
-        ILogger logger
+        ILogger logger,
+        Func<DisplayChangeVerdict>? evaluateDisplayChange = null,
+        Action? rebuildSkipped = null
     ) {
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(isBusy);
@@ -51,6 +61,8 @@ internal sealed partial class WebViewRebuildScheduler {
         this.rebuild = rebuild;
         this.post = post;
         this.logger = logger;
+        this.evaluateDisplayChange = evaluateDisplayChange;
+        this.rebuildSkipped = rebuildSkipped;
         timer = timeProvider.CreateTimer(OnTimer, null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
@@ -59,6 +71,14 @@ internal sealed partial class WebViewRebuildScheduler {
     /// 但仍受忙碌延後約束。重建進行中收到的觸發只加入待處理原因，重建結束後才經防抖重新排程。
     /// </summary>
     internal void Trigger(string reason, bool skipDelay = false) {
+        Trigger(reason, skipDelay, false);
+    }
+
+    /// <summary>
+    /// 登記一次重建觸發。<paramref name="isCheckRequired" /> 為 <see langword="true" /> 時，只有待處理的觸發全部如此，
+    /// 到期時才先判斷是否需要重建。
+    /// </summary>
+    internal void Trigger(string reason, bool skipDelay, bool isCheckRequired) {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
 
         TimeSpan? armDelay = null;
@@ -73,17 +93,24 @@ internal sealed partial class WebViewRebuildScheduler {
 
             // 每次觸發都使先前取得的到期判定失效，避免舊的到期回呼提早消耗這次觸發。
             version++;
-
-            if (isRebuilding) {
-                return;
+            lastTriggerTimestamp = timeProvider.GetTimestamp();
+            if (!isCheckRequired) {
+                hasUnconditionalTrigger = true;
             }
 
-            TimeSpan delay = skipDelay ? TimeSpan.Zero : debounceDelay;
-            dueTimestamp = timeProvider.GetTimestamp() + ToTimestampTicks(delay);
-            armDelay = delay;
+            if (!isRebuilding) {
+                TimeSpan delay = skipDelay ? TimeSpan.Zero : debounceDelay;
+                dueTimestamp = lastTriggerTimestamp + ToTimestampTicks(delay);
+                armDelay = delay;
+            }
         }
 
-        Arm(armDelay.Value);
+        // 先排程再記錄，記錄提供者擲出例外時，已登記的觸發仍會到期。
+        if (armDelay is not null) {
+            Arm(armDelay.Value);
+        }
+
+        LogTriggerReceived(reason);
     }
 
     /// <summary>
@@ -92,7 +119,7 @@ internal sealed partial class WebViewRebuildScheduler {
     internal void Stop() {
         lock (gate) {
             isStopped = true;
-            reasons.Clear();
+            ClearPending();
         }
 
         timer.Dispose();
@@ -162,7 +189,7 @@ internal sealed partial class WebViewRebuildScheduler {
                     return;
                 }
 
-                reasons.Clear();
+                ClearPending();
             }
 
             LogRebuildDiscarded();
@@ -184,6 +211,10 @@ internal sealed partial class WebViewRebuildScheduler {
             return;
         }
 
+        if (!IsRebuildRequired(seenVersion)) {
+            return;
+        }
+
         string[] snapshot;
         lock (gate) {
             if (isStopped || isRebuilding || reasons.Count == 0 || version != seenVersion) {
@@ -191,11 +222,82 @@ internal sealed partial class WebViewRebuildScheduler {
             }
 
             snapshot = [.. reasons];
-            reasons.Clear();
+            ClearPending();
             isRebuilding = true;
         }
 
         _ = RunRebuildAsync(snapshot);
+    }
+
+    // 回傳 false 時這次到期已處理完畢：已略過重建、改為等待配置穩定，或被新的觸發取代。
+    private bool IsRebuildRequired(long seenVersion) {
+        if (evaluateDisplayChange is null) {
+            return true;
+        }
+
+        lock (gate) {
+            if (version != seenVersion || hasUnconditionalTrigger) {
+                return true;
+            }
+        }
+
+        DisplayChangeVerdict verdict;
+        try {
+            verdict = evaluateDisplayChange();
+        } catch (Exception exception) {
+            LogDisplayCheckFailed(exception);
+            return true;
+        }
+
+        if (verdict == DisplayChangeVerdict.Presentable) {
+            string skippedReasons;
+            lock (gate) {
+                if (version != seenVersion) {
+                    return false;
+                }
+
+                skippedReasons = string.Join(", ", reasons);
+                ClearPending();
+            }
+
+            LogRebuildSkipped(skippedReasons);
+            rebuildSkipped?.Invoke();
+            return false;
+        }
+
+        // 配置讀不到時無從得知是否穩定，不等待。
+        if (verdict != DisplayChangeVerdict.ConfigurationUnknown && TryWaitForSettle(seenVersion, verdict)) {
+            return false;
+        }
+
+        LogDisplayRebuildRequired(verdict);
+        return true;
+    }
+
+    private bool TryWaitForSettle(long seenVersion, DisplayChangeVerdict verdict) {
+        lock (gate) {
+            if (version != seenVersion) {
+                return true;
+            }
+
+            long now = timeProvider.GetTimestamp();
+            long deadline = lastTriggerTimestamp + ToTimestampTicks(DisplaySettleDelay);
+            if (now >= deadline) {
+                return false;
+            }
+
+            // 與忙碌重查相同，期限與計時器在同一個鎖內設定。
+            dueTimestamp = deadline;
+            Arm(timeProvider.GetElapsedTime(now, deadline));
+        }
+
+        LogWaitingForSettle(verdict);
+        return true;
+    }
+
+    private void ClearPending() {
+        reasons.Clear();
+        hasUnconditionalTrigger = false;
     }
 
     private bool IsBusy() {
@@ -249,4 +351,19 @@ internal sealed partial class WebViewRebuildScheduler {
 
     [LoggerMessage(EventId = 4105, Level = LogLevel.Error, Message = "處理重建排程的計時器回呼時擲出例外。")]
     private partial void LogTimerCallbackFailed(Exception exception);
+
+    [LoggerMessage(EventId = 4106, Level = LogLevel.Debug, Message = "收到重建觸發：{Reason}")]
+    private partial void LogTriggerReceived(string reason);
+
+    [LoggerMessage(EventId = 4107, Level = LogLevel.Information, Message = "螢幕配置沒變且畫面可呈現，略過重建，原因：{Reasons}")]
+    private partial void LogRebuildSkipped(string reasons);
+
+    [LoggerMessage(EventId = 4108, Level = LogLevel.Debug, Message = "等待螢幕配置穩定後再判斷是否重建，目前判斷結果：{Verdict}")]
+    private partial void LogWaitingForSettle(DisplayChangeVerdict verdict);
+
+    [LoggerMessage(EventId = 4109, Level = LogLevel.Information, Message = "顯示設定變更後需要重建 WebView，判斷結果：{Verdict}")]
+    private partial void LogDisplayRebuildRequired(DisplayChangeVerdict verdict);
+
+    [LoggerMessage(EventId = 4119, Level = LogLevel.Warning, Message = "判斷顯示設定變更後是否需要重建時擲出例外，視為需要重建。")]
+    private partial void LogDisplayCheckFailed(Exception exception);
 }

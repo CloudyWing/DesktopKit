@@ -23,6 +23,11 @@ public enum RecoveryTriggers {
     /// <summary>
     /// 顯示設定變更。
     /// </summary>
+    /// <remarks>
+    /// 收到事件後不一定重建。待處理的觸發只有顯示設定變更時，到期時比對全部螢幕的邊界與 DPI：
+    /// 與 WebView 建立時相同，且控制項可見、畫面可呈現時略過重建；讀不到配置或判斷失敗時重建。
+    /// 其餘情況持續到最後一次事件後 10 秒才重建，<c>DebounceDelay</c> 超過 10 秒時以它為準。
+    /// </remarks>
     DisplaySettingsChanged = 4,
 
     /// <summary>

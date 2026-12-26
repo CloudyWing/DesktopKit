@@ -66,6 +66,16 @@ body,
     min-width: 44px;
 }
 
+/* 下列按鈕沿用 MudBlazor 的尺寸，否則日曆每列放不下 7 天、關閉鈕超出標籤、
+   開關的圓鈕偏離軌道，欄位在出現清除鈕時變高。 */
+.mud-picker-calendar .mud-day,
+.mud-chip .mud-chip-close-button,
+.mud-switch .mud-switch-base,
+.mud-input .mud-input-clear-button {
+    min-width: 0;
+    min-height: 0;
+}
+
 #blazor-error-ui {
     display: none;
     position: fixed;
@@ -198,6 +208,28 @@ body,
     border-radius: 8px;
     background: var(--mud-palette-background);
     border: 1px solid var(--mud-palette-divider);
+}
+
+.dk-file-drop {
+    display: grid;
+    gap: 0.75rem;
+    place-items: center;
+    min-height: 6rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--mud-palette-background);
+    border: 1px dashed var(--mud-palette-divider);
+    text-align: center;
+}
+
+.dk-file-drop-over {
+    border-color: var(--mud-palette-primary);
+    background: var(--mud-palette-primary-hover);
+}
+
+.dk-file-drop-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .dk-release-notes {

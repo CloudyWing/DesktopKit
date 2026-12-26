@@ -4,13 +4,14 @@
 檢查 DesktopKit 的 nupkg 相依清單是否符合套件邊界。
 
 .DESCRIPTION
-讀取目錄內的十個 nupkg，解析 nuspec 的 dependency 與 frameworkReference：
+讀取目錄內的十一個 nupkg，解析 nuspec 的 dependency 與 frameworkReference：
 - CloudyWing.DesktopKit.Core 只能相依兩個 Microsoft.Extensions 抽象套件與 Microsoft.Extensions.Localization.Abstractions，且不得有 frameworkReference。
+- CloudyWing.DesktopKit.Store 只能相依 CloudyWing.DesktopKit.Core 與兩個 Microsoft.Extensions 抽象套件，不得有 frameworkReference。
 - CloudyWing.DesktopKit.Security 只能相依 System.Security.Cryptography.ProtectedData，且不得有 frameworkReference。
 - CloudyWing.DesktopKit.Updates 只能相依 Velopack、兩個 Microsoft.Extensions 抽象套件與 CloudyWing.DesktopKit.Core，且不得有 frameworkReference。
 - CloudyWing.DesktopKit.MudBlazor 只能相依 MudBlazor 套件、Microsoft.Extensions.Validation 與 CloudyWing.DesktopKit.Core，不得相依 Velopack、CloudyWing.DesktopKit.Updates 或 CloudyWing.DesktopKit.Security。
 - CloudyWing.DesktopKit.Updates.MudBlazor 只能相依 CloudyWing.DesktopKit.MudBlazor 與 CloudyWing.DesktopKit.Updates，不得直接相依 Velopack 或 MudBlazor 套件。
-- CloudyWing.DesktopKit.Wpf 只能相依 CloudyWing.DesktopKit.Core、Microsoft.AspNetCore.Components.WebView.Wpf、Microsoft.Web.WebView2、Microsoft.Extensions.Validation 與兩個 Microsoft.Extensions 抽象套件，不得相依 MudBlazor、Velopack、CloudyWing.DesktopKit.Security 或 CloudyWing.DesktopKit.Updates。
+- CloudyWing.DesktopKit.Wpf 只能相依 CloudyWing.DesktopKit.Core、CloudyWing.DesktopKit.Store、Microsoft.AspNetCore.Components.WebView.Wpf、Microsoft.Web.WebView2、Microsoft.Extensions.Validation 與兩個 Microsoft.Extensions 抽象套件，不得相依 MudBlazor、Velopack、CloudyWing.DesktopKit.Security 或 CloudyWing.DesktopKit.Updates。
 - CloudyWing.DesktopKit.Hosting 只能相依 CloudyWing.DesktopKit.MudBlazor、CloudyWing.DesktopKit.Updates、CloudyWing.DesktopKit.Wpf 與 Microsoft.Extensions.Hosting。
 - CloudyWing.DesktopKit.Testing.Components 只能相依 bunit、MudBlazor 與 Microsoft.Extensions.Validation，不得相依任何測試框架。
 - CloudyWing.DesktopKit.Testing.Desktop 只能相依 CloudyWing.DesktopKit.Core 與 FlaUI.UIA3，不得相依任何測試框架、Hosting、Wpf 或 MudBlazor。
@@ -44,6 +45,12 @@ $rules = @(
         SatelliteCultures  = @('zh-Hant')
     },
     @{
+        Id                 = 'CloudyWing.DesktopKit.Store'
+        Dependencies       = @('CloudyWing.DesktopKit.Core', 'Microsoft.Extensions.DependencyInjection.Abstractions', 'Microsoft.Extensions.Logging.Abstractions')
+        FrameworkReference = @()
+        SatelliteCultures  = @()
+    },
+    @{
         Id                 = 'CloudyWing.DesktopKit.Security'
         Dependencies       = @('System.Security.Cryptography.ProtectedData')
         FrameworkReference = @()
@@ -69,7 +76,7 @@ $rules = @(
     },
     @{
         Id                 = 'CloudyWing.DesktopKit.Wpf'
-        Dependencies       = @('CloudyWing.DesktopKit.Core', 'Microsoft.AspNetCore.Components.WebView.Wpf', 'Microsoft.Extensions.DependencyInjection.Abstractions', 'Microsoft.Extensions.Logging.Abstractions', 'Microsoft.Extensions.Validation', 'Microsoft.Web.WebView2')
+        Dependencies       = @('CloudyWing.DesktopKit.Core', 'CloudyWing.DesktopKit.Store', 'Microsoft.AspNetCore.Components.WebView.Wpf', 'Microsoft.Extensions.DependencyInjection.Abstractions', 'Microsoft.Extensions.Logging.Abstractions', 'Microsoft.Extensions.Validation', 'Microsoft.Web.WebView2')
         FrameworkReference = @('Microsoft.WindowsDesktop.App')
         SatelliteCultures  = @('zh-Hant')
     },

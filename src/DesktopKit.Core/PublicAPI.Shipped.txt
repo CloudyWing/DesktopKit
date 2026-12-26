@@ -207,6 +207,8 @@ CloudyWing.DesktopKit.Core.FilePickerOptions.Filters.get -> System.Collections.G
 CloudyWing.DesktopKit.Core.FilePickerOptions.Filters.init -> void
 CloudyWing.DesktopKit.Core.FilePickerOptions.InitialDirectory.get -> string?
 CloudyWing.DesktopKit.Core.FilePickerOptions.InitialDirectory.init -> void
+CloudyWing.DesktopKit.Core.FilePickerOptions.SuggestedFileName.get -> string?
+CloudyWing.DesktopKit.Core.FilePickerOptions.SuggestedFileName.init -> void
 CloudyWing.DesktopKit.Core.FilePickerOptions.Title.get -> string?
 CloudyWing.DesktopKit.Core.FilePickerOptions.Title.init -> void
 CloudyWing.DesktopKit.Core.FileReadResult

@@ -1,0 +1,13 @@
+#nullable enable
+CloudyWing.DesktopKit.Store.MsixPackageIdentity
+CloudyWing.DesktopKit.Store.MsixPackageIdentity.HasIdentity.get -> bool
+CloudyWing.DesktopKit.Store.MsixPackageIdentity.LocalApplicationDataPath.get -> string?
+CloudyWing.DesktopKit.Store.MsixPackageIdentity.PackageFamilyName.get -> string?
+CloudyWing.DesktopKit.Store.MsixPackageIdentity.PackageFullName.get -> string?
+CloudyWing.DesktopKit.Store.StoreServiceCollectionExtensions
+CloudyWing.DesktopKit.Store.WindowsStoreQueryService
+CloudyWing.DesktopKit.Store.WindowsStoreQueryService.GetAppLicenseAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.StoreAppLicenseResult!>!
+CloudyWing.DesktopKit.Store.WindowsStoreQueryService.GetProductInfoAsync(string! storeId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.StoreProductInfoResult!>!
+CloudyWing.DesktopKit.Store.WindowsStoreQueryService.WindowsStoreQueryService(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<nint>!>? ownerWindowProvider = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+static CloudyWing.DesktopKit.Store.MsixPackageIdentity.Current.get -> CloudyWing.DesktopKit.Store.MsixPackageIdentity!
+static CloudyWing.DesktopKit.Store.StoreServiceCollectionExtensions.AddDesktopKitStore(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

@@ -55,7 +55,7 @@
     <value>The different update states and the checks that run before an update.</value>
   </data>
   <data name="Home.Theme.Description" xml:space="preserve">
-    <value>Switching between light and dark themes, and the ways to open external links.</value>
+    <value>Switching between light and dark themes, the ways to open external links, and input components.</value>
   </data>
   <data name="Home.Prompts.Description" xml:space="preserve">
     <value>Notifications, confirmation dialogs, and the error screen.</value>

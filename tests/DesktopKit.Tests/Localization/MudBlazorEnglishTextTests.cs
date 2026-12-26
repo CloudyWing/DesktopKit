@@ -61,6 +61,13 @@ public sealed class MudBlazorEnglishTextTests : ComponentTestFixture {
     }
 
     [Test]
+    public void FileDropZone_Default_ShowsEnglishText() {
+        IRenderedComponent<FileDropZone> cut = Context.Render<FileDropZone>();
+
+        Assert.That(cut.GetVisibleText(), Does.Contain("Drop files or folders here"));
+    }
+
+    [Test]
     public void ThemeModeSelector_Default_ShowsEnglishLabels() {
         IRenderedComponent<ThemeModeSelector> cut = Context.Render<ThemeModeSelector>();
 

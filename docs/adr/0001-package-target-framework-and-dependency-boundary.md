@@ -1,6 +1,7 @@
 ---
 status: accepted
 date: 2026-12-02
+partially-superseded-by: 0009
 ---
 
 # ADR-0001：套件目標框架與相依邊界

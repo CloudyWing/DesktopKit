@@ -183,6 +183,7 @@ public partial class App : Application {
         IServiceCollection services = builder.Services;
         services.AddLogging();
         services.AddDesktopKitBusyCoordinator();
+        services.AddSingleton(new ExternalLauncherOptions { AllowedFileExtensions = [".txt", ".xlsx"] });
         services.AddDesktopKitWpfSystemServices();
         services.AddDesktopKitFileOperations();
         services.AddSingleton<SampleSystemServices>();

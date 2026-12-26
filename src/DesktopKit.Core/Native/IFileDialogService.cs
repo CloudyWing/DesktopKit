@@ -13,7 +13,7 @@ namespace CloudyWing.DesktopKit.Core;
 /// </para>
 /// <para>
 /// <c>InitialDirectory</c> 不存在時由實作忽略，由系統決定初始位置；<c>Title</c> 與 <c>SuggestedFileName</c> 為
-/// <see langword="null" /> 時使用系統預設。介面不規範多選與覆寫提示。選項物件為 <see langword="null" /> 時，實作擲出 <see cref="ArgumentNullException" />。
+/// <see langword="null" /> 時使用系統預設。需要多選時使用 <see cref="IMultiFileDialogService" />；另存新檔是否詢問取代由 <see cref="SaveFilePickerOptions.IsOverwritePromptEnabled" /> 決定。選項物件為 <see langword="null" /> 時，實作擲出 <see cref="ArgumentNullException" />。
 /// </para>
 /// </remarks>
 public interface IFileDialogService {

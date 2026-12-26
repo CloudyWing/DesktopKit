@@ -10,6 +10,9 @@
     <MsixPublisher>CN=CloudyWing</MsixPublisher>
     <MsixPublisherDisplayName>CloudyWing</MsixPublisherDisplayName>
     <MsixDisplayName>DesktopKit Sample</MsixDisplayName>
+    <!-- 一併打包主控台示範程式，安裝後以 desktopkit-sample 啟動。 -->
+    <MsixConsoleProject>..\DesktopKit.Sample.Cli\DesktopKit.Sample.Cli.csproj</MsixConsoleProject>
+    <MsixConsoleAlias>desktopkit-sample</MsixConsoleAlias>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\DesktopKit.Core\DesktopKit.Core.csproj" />

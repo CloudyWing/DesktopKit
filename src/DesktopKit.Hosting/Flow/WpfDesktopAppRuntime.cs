@@ -493,15 +493,15 @@ internal sealed partial class WpfDesktopAppRuntime : IDesktopAppRuntime {
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "關閉流程的步驟 {Step} 失敗，已略過並繼續後續步驟。")]
+    [LoggerMessage(EventId = 4951, Level = LogLevel.Error, Message = "關閉流程的步驟 {Step} 失敗，已略過並繼續後續步驟。")]
     private partial void LogStepFailed(DesktopAppStep step, Exception exception);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "無法載入主視窗圖示，使用預設圖示並繼續啟動。")]
+    [LoggerMessage(EventId = 4952, Level = LogLevel.Warning, Message = "無法載入主視窗圖示，使用預設圖示並繼續啟動。")]
     private partial void LogWindowIconLoadFailed(Exception exception);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "啟動更新服務失敗，已略過並繼續啟動。")]
+    [LoggerMessage(EventId = 4953, Level = LogLevel.Error, Message = "啟動更新服務失敗，已略過並繼續啟動。")]
     private partial void LogUpdateServiceStartFailed(Exception exception);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "環境變數 {VariableName} 的值不是完整路徑，已忽略。")]
+    [LoggerMessage(EventId = 4954, Level = LogLevel.Warning, Message = "環境變數 {VariableName} 的值不是完整路徑，已忽略。")]
     private partial void LogInvalidTestSupportVariable(string variableName);
 }

@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using CloudyWing.DesktopKit.Core;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebView;
@@ -32,9 +33,12 @@ public sealed partial class BlazorWebViewHost : IDisposable {
     private readonly WebViewHostOptions options;
     private readonly ILogger<BlazorWebViewHost> logger;
     private readonly IPromptPresenterRegistry? promptRegistry;
+    private readonly IFileDropRegistry? fileDropRegistry;
+    private readonly WebViewFileDropReceiver? fileDropReceiver;
     private readonly WebViewGraphicsExceptionPolicy graphicsPolicy;
     private readonly WebViewRebuildScheduler scheduler;
     private readonly WebViewRouteRestorer routeRestorer;
+    private readonly DisplayChangeEvaluator displayEvaluator;
     private readonly Dictionary<BlazorWebView, ViewHooks> hooks = [];
     private volatile BlazorWebView? view;
     private BlazorWebView? pendingView;
@@ -42,6 +46,8 @@ public sealed partial class BlazorWebViewHost : IDisposable {
     private WebViewRecoverySources? recoverySources;
     private WindowRestoreRebuildTrigger? restoreTrigger;
     private int started;
+    private bool isWatchingFrameWindowEvents;
+    private bool isFrameRecoveryUnsupportedLogged;
     private volatile bool disposed;
     private volatile bool ownerClosed;
     private volatile bool isAttachDeferred;
@@ -76,6 +82,12 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         // 未使用確認對話框的 App 不會註冊，取得 null 時略過強制登出。此處屬應用程式組裝層，只在建構時解析一次。
         promptRegistry = services.GetService<IPromptPresenterRegistry>();
 
+        // 沒有註冊拖放登錄服務的 App 不接收拖放，容器的屬性與事件維持原狀。
+        fileDropRegistry = services.GetService<IFileDropRegistry>();
+        if (fileDropRegistry is not null) {
+            fileDropReceiver = new WebViewFileDropReceiver(container, () => view, fileDropRegistry, this.logger);
+        }
+
         TimeProvider timeProvider = TimeProvider.System;
         graphicsPolicy = new WebViewGraphicsExceptionPolicy(timeProvider);
         routeRestorer = new WebViewRouteRestorer(timeProvider, this.logger);
@@ -97,6 +109,13 @@ public sealed partial class BlazorWebViewHost : IDisposable {
             ],
             this.logger
         );
+        displayEvaluator = new DisplayChangeEvaluator(
+            DisplayConfiguration.TryRead,
+            () => FindCurrentCompositionControl() is { IsVisible: true },
+            () => FindCurrentCompositionControl() is { } control
+                ? CompositionFrameSource.ReadFrontBufferAvailable(control)
+                : null
+        );
         scheduler = new WebViewRebuildScheduler(
             timeProvider,
             options.Recovery.DebounceDelay,
@@ -105,7 +124,9 @@ public sealed partial class BlazorWebViewHost : IDisposable {
             CanRebuild,
             rebuilder.RebuildAsync,
             action => container.Dispatcher.BeginInvoke(action),
-            this.logger
+            this.logger,
+            displayEvaluator.Evaluate,
+            RecheckFrames
         );
     }
 
@@ -130,10 +151,14 @@ public sealed partial class BlazorWebViewHost : IDisposable {
 
         recoverySources = new WebViewRecoverySources(
             options.Recovery.Triggers,
-            reason => scheduler.Trigger(reason),
+            (reason, isCheckRequired) => scheduler.Trigger(reason, false, isCheckRequired),
             logger
         );
         SubscribeWindowRestore();
+        if (options.IsFrameRecoveryEnabled) {
+            SubscribeFrameRecoveryWindowEvents();
+        }
+
         if (ownerWindow is { IsVisible: true, WindowState: WindowState.Minimized }) {
             // 視窗已顯示且已最小化，沒有第一次顯示的事件可等；控制項在最小化狀態下 Loaded 會失敗，因此先不加入容器。
             view = CreateView();
@@ -239,6 +264,46 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         return true;
     }
 
+    /// <summary>
+    /// 取得一個值，用以指出宿主目前是否在容器上接收檔案拖放。
+    /// </summary>
+    internal bool IsReceivingFileDrop => fileDropReceiver?.IsAttached ?? false;
+
+    /// <summary>
+    /// 為控制項建立畫面遺失的監看器。
+    /// </summary>
+    /// <param name="control">承載 WebView2 畫面的控制項。</param>
+    /// <returns>
+    /// 監看器；<see cref="WebViewHostOptions.IsFrameRecoveryEnabled" /> 為 <see langword="false" /> 或控制項不支援時為 <see langword="null" />。
+    /// </returns>
+    internal FrameLossMonitor? CreateFrameMonitor(FrameworkElement control) {
+        if (!options.IsFrameRecoveryEnabled || ownerClosed) {
+            return null;
+        }
+
+        CompositionFrameSource? source = CompositionFrameSource.TryCreate(
+            control,
+            () => ownerWindow?.WindowState != WindowState.Minimized
+        );
+        if (source is null) {
+            // 每次重建都會再遇到同一個控制項版本，只記錄一次。
+            if (!isFrameRecoveryUnsupportedLogged) {
+                isFrameRecoveryUnsupportedLogged = true;
+                LogFrameRecoveryUnsupported(control.GetType().Assembly.GetName().Version?.ToString() ?? "未知");
+            }
+
+            return null;
+        }
+
+        SubscribeFrameRecoveryWindowEvents();
+        return new FrameLossMonitor(
+            source,
+            TimeProvider.System,
+            action => container.Dispatcher.BeginInvoke(DispatcherPriority.Background, action),
+            logger
+        );
+    }
+
     /// <inheritdoc />
     public void Dispose() {
         if (disposed) {
@@ -247,6 +312,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
 
         disposed = true;
         scheduler.Stop();
+        fileDropReceiver?.Dispose();
         recoverySources?.Dispose();
         if (ownerWindow is not null) {
             ownerWindow.Closed -= OnOwnerClosed;
@@ -256,6 +322,8 @@ public sealed partial class BlazorWebViewHost : IDisposable {
                 ownerWindow.IsVisibleChanged -= OnOwnerVisibleChanged;
             }
         }
+
+        StopFrameRecovery();
 
         foreach (BlazorWebView hooked in hooks.Keys.ToArray()) {
             Unhook(hooked);
@@ -288,6 +356,10 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         }
 
         return null;
+    }
+
+    private WebView2CompositionControl? FindCurrentCompositionControl() {
+        return view is { } current ? FindCompositionControl(current) : null;
     }
 
     private async Task<bool> NavigateCoreAsync(string route) {
@@ -346,6 +418,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         container.Children.Add(newView);
         view = newView;
         pendingView = null;
+        displayEvaluator.CaptureBaseline();
         return newView;
     }
 
@@ -385,7 +458,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
             return;
         }
 
-        restoreTrigger.OnVisibilityChanged(isVisible, scheduler.Trigger);
+        restoreTrigger.OnVisibilityChanged(isVisible, (reason, skipDelay) => scheduler.Trigger(reason, skipDelay));
     }
 
     // WebView2CompositionControl 在視窗最小化的狀態下 Loaded 時無法建立 Direct3D 裝置而擲出例外。
@@ -416,12 +489,56 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         isAttachDeferred = false;
         if (!disposed && !ownerClosed && view is { } deferred && !container.Children.Contains(deferred)) {
             container.Children.Add(deferred);
+            displayEvaluator.CaptureBaseline();
         }
     }
 
     private void OnOwnerClosed(object? sender, EventArgs e) {
         ownerClosed = true;
         scheduler.Stop();
+        StopFrameRecovery();
+    }
+
+    private void SubscribeFrameRecoveryWindowEvents() {
+        if (isWatchingFrameWindowEvents || ownerWindow is null) {
+            return;
+        }
+
+        isWatchingFrameWindowEvents = true;
+        ownerWindow.StateChanged += OnOwnerStateChangedForFrames;
+        ownerWindow.IsVisibleChanged += OnOwnerVisibleChangedForFrames;
+        ownerWindow.Activated += OnOwnerActivatedForFrames;
+    }
+
+    private void StopFrameRecovery() {
+        if (isWatchingFrameWindowEvents && ownerWindow is not null) {
+            isWatchingFrameWindowEvents = false;
+            ownerWindow.StateChanged -= OnOwnerStateChangedForFrames;
+            ownerWindow.IsVisibleChanged -= OnOwnerVisibleChangedForFrames;
+            ownerWindow.Activated -= OnOwnerActivatedForFrames;
+        }
+
+        foreach (ViewHooks viewHooks in hooks.Values) {
+            viewHooks.FrameMonitor?.Dispose();
+        }
+    }
+
+    private void OnOwnerStateChangedForFrames(object? sender, EventArgs e) {
+        RecheckFrames();
+    }
+
+    private void OnOwnerVisibleChangedForFrames(object sender, DependencyPropertyChangedEventArgs e) {
+        RecheckFrames();
+    }
+
+    private void OnOwnerActivatedForFrames(object? sender, EventArgs e) {
+        RecheckFrames();
+    }
+
+    private void RecheckFrames() {
+        foreach (ViewHooks viewHooks in hooks.Values) {
+            viewHooks.FrameMonitor?.Recheck();
+        }
     }
 
     private void OnUrlLoading(object? sender, UrlLoadingEventArgs e) {
@@ -467,7 +584,8 @@ public sealed partial class BlazorWebViewHost : IDisposable {
                 }
             },
             (_, args) => OnProcessFailed(source, args.ProcessFailedKind),
-            OnPermissionRequested
+            OnPermissionRequested,
+            CreateFrameMonitor(e.WebView)
         );
         hooks[source] = viewHooks;
         core.NavigationCompleted += viewHooks.NavigationCompleted;
@@ -499,6 +617,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
             return;
         }
 
+        viewHooks.FrameMonitor?.Dispose();
         try {
             viewHooks.Core.NavigationCompleted -= viewHooks.NavigationCompleted;
             viewHooks.Core.ProcessFailed -= viewHooks.ProcessFailed;
@@ -536,6 +655,9 @@ public sealed partial class BlazorWebViewHost : IDisposable {
     [LoggerMessage(EventId = 4011, Level = LogLevel.Information, Message = "視窗為最小化，WebView 延後到視窗第一次離開最小化才加入。")]
     private partial void LogAttachDeferred();
 
+    [LoggerMessage(EventId = 4926, Level = LogLevel.Warning, Message = "目前的 WebView2 控制項（版本 {Version}）不支援自動補畫，畫面停在舊內容時不會自動恢復。")]
+    private partial void LogFrameRecoveryUnsupported(string version);
+
     [LoggerMessage(EventId = 4007, Level = LogLevel.Information, Message = "已導覽到 {Path}。")]
     private partial void LogNavigationCompleted(string path);
 
@@ -546,7 +668,8 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         CoreWebView2 Core,
         EventHandler<CoreWebView2NavigationCompletedEventArgs> NavigationCompleted,
         EventHandler<CoreWebView2ProcessFailedEventArgs> ProcessFailed,
-        EventHandler<CoreWebView2PermissionRequestedEventArgs> PermissionRequested
+        EventHandler<CoreWebView2PermissionRequestedEventArgs> PermissionRequested,
+        FrameLossMonitor? FrameMonitor
     );
 
     private sealed class Surface : IWebViewSurface<BlazorWebView> {
@@ -591,6 +714,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
 
         public void DetachPrompts() {
             host.promptRegistry?.DetachAll();
+            host.fileDropRegistry?.DetachAll();
         }
 
         public ValueTask DisposeAsync(BlazorWebView target) {

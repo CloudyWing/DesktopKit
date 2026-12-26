@@ -20,7 +20,8 @@ internal sealed record SaveFileDialogRequest(
     string? Filter,
     string? InitialDirectory,
     string? SuggestedFileName,
-    string? DefaultExtension
+    string? DefaultExtension,
+    bool IsOverwritePromptEnabled
 );
 
 /// <summary>

@@ -17,6 +17,28 @@
 - `ThemeModeSelector` 是提供「跟隨系統」「淺色」「深色」三個選項的切換按鈕組，選擇後經已註冊的 `IThemePreferenceStore` 儲存。畫面上需有 `DesktopKitThemeProvider` 才會實際換色，沒有時選擇仍會儲存，但畫面色彩不變。
 - `ThemeModeMenu` 是 AppBar 上的圖示選單，圖示反映目前的主題模式，選項與 `ThemeModeSelector` 相同。`AppLayout` 已包含它，單獨使用時需要 `MudPopoverProvider`，`AppShell` 已包含。
 - `AppearanceSettingsSection`、`CloseBehaviorSettingsSection<TValue>` 與 `StartupSettingsSection` 是設定頁的區塊，不含儲存按鈕。`AppearanceSettingsSection` 內含 `ThemeModeSelector`，選擇後直接經 `ThemeService` 套用與儲存，只提供 `Title`、`Description`、`Label` 文字參數，未傳入時使用目前 UI 語系的文字。另外兩個區塊只負責畫面，變更透過 `ValueChanged` 等回呼交給 App，保存中與保存失敗以 `Saving`、`ErrorText` 傳回，接法見「[系統匣與關閉流程](wpf-host.md#系統匣與關閉流程)」與「[開機自動啟動、啟動時最小化與工作目錄](system-services.md#開機自動啟動啟動時最小化與工作目錄)」。
+- `FileDropZone` 接收從檔案總管拖進來的檔案與資料夾，以 `OnDropped` 回報完整路徑。它只回報路徑，不讀取內容，也不開啟任何項目。
+  - 需要由 `BlazorWebViewHost` 承載，容器另需 `IFileDropRegistry`（`AddDesktopKitMudBlazor` 已註冊）。一個服務容器只支援一個接收拖放的 WebView。
+  - `AllowedExtensions` 是接受的副檔名（含前置點，不分大小寫），未指定時接受任何副檔名。副檔名限制不套用到資料夾。格式不合時擲出 `ArgumentException`。`AllowFolders` 預設為 `true`。
+  - `OnDropped` 的 `FileDropResult` 分為 `Accepted` 與 `Rejected`。`Accepted` 的每一項是 `FileDropItem`，提供 `Path` 與 `IsFolder`。`Rejected` 的每一項只提供名稱 `Name` 與原因 `Reason`。原因為 `ExtensionNotAllowed`（副檔名不符）、`FolderNotAllowed`（不接受資料夾）或 `PathUnavailable`（沒有磁碟路徑，例如從壓縮檔或郵件附件直接拖出）。
+  - `Disabled` 停用拖放區。`Text` 覆寫預設文字，`ChildContent` 取代整個內容，`Class` 與 `DragOverClass` 附加樣式。
+  - 檔案拖放由宿主在 WebView 容器上接收。App 在視窗等外層以 `Preview` 事件處理並設定 `Handled` 時，宿主不再處理；宿主處理檔案拖放後會設定 `Handled`，外層的 `DragOver`、`Drop` 等非 `Preview` 事件收不到。非檔案的拖曳不設定 `Handled`，但 `Effects` 會先設為 `None`，App 要接受時在外層的事件重新設定。頁面上沒有拖放區時，容器的 `AllowDrop` 維持原狀。
+  - 以系統管理員身分執行的 App 無法接收一般權限程式（包括檔案總管）拖進來的檔案。
+  - 不使用 `FileDropZone` 而要自訂拖放區時，實作 `IFileDropTarget` 並以 `IFileDropRegistry.Attach` 登記，釋放回傳值即取消登記。
+
+  ```razor
+  <FileDropZone AllowedExtensions="@DropExtensions" OnDropped="HandleDropped" />
+
+  @code {
+      private static readonly string[] DropExtensions = [".txt", ".xlsx"];
+      private IReadOnlyList<string> paths = [];
+
+      private void HandleDropped(FileDropResult result) {
+          paths = [.. result.Accepted.Select(item => item.Path)];
+      }
+  }
+  ```
+
 - `BusyIndicator` 與 `OperationProgressList` 顯示具名作業的進度，見「[忙碌狀態協調](busy-and-operations.md#忙碌狀態協調)」。`AboutSection` 顯示版本、診斷資訊與第三方授權聲明，見「[關於與診斷](#關於與診斷)」。
 
 ## 主題

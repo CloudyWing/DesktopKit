@@ -19,7 +19,7 @@ public sealed partial class ResourceParityTests {
         (typeof(UpdatesTextResources), ["UpdateMessages."]),
         (
             typeof(MudBlazorResources),
-            ["AboutTexts.", "ErrorTexts.", "OperationTexts.", "SettingsTexts.", "ShellTexts.", "ThemeTexts."]
+            ["AboutTexts.", "ErrorTexts.", "FileDropTexts.", "OperationTexts.", "SettingsTexts.", "ShellTexts.", "ThemeTexts."]
         ),
         (typeof(UpdateComponentResources), ["UpdateTexts."])
     ];

@@ -4,13 +4,13 @@
 
 ## 原生服務介面
 
-`Core` 定義檔案對話框、剪貼簿文字與外部啟動（`IExternalLauncher`，見「[外部啟動](#外部啟動)」）的介面，介面與選項型別不含 WPF、WinForms、`System.Drawing` 或 Win32 的型別。`CloudyWing.DesktopKit.Wpf` 提供三者的實作 `WpfFileDialogService`、`WpfClipboardService` 與 `ShellExternalLauncher`，以 `AddDesktopKitWpfSystemServices` 註冊：
+`Core` 定義檔案對話框、剪貼簿文字與外部啟動（`IExternalLauncher` 與 `IFileLauncher`，見「[外部啟動](#外部啟動)」）的介面，介面與選項型別不含 WPF、WinForms、`System.Drawing` 或 Win32 的型別。`CloudyWing.DesktopKit.Wpf` 提供三者的實作 `WpfFileDialogService`（含多選介面 `IMultiFileDialogService`）、`WpfClipboardService` 與 `ShellExternalLauncher`（含 `IFileLauncher`），以 `AddDesktopKitWpfSystemServices` 註冊：
 
 ```csharp
 services.AddDesktopKitWpfSystemServices();
 ```
 
-`AddDesktopKitWpfSystemServices` 以 TryAdd 註冊六個服務（`IPackageIdentity`、`IFileDialogService`、`IClipboardService`、`IExternalLauncher`、`IStoreLicenseService` 與 `IRecycleBin`），App 先註冊者優先；註冊時不做任何 I/O，`Application` 在實際使用服務時才需要存在。不註冊 `IUserNotificationService`，見「[通知](prompts-and-errors.md#通知)」。
+`AddDesktopKitWpfSystemServices` 以 TryAdd 註冊九個服務（`IPackageIdentity`、`IFileDialogService`、`IMultiFileDialogService`、`IClipboardService`、`IExternalLauncher`、`IFileLauncher`、`IStoreLicenseService`、`IStoreQueryService` 與 `IRecycleBin`），App 先註冊者優先；註冊時不做任何 I/O，`Application` 在實際使用服務時才需要存在。不註冊 `IUserNotificationService`，見「[通知](prompts-and-errors.md#通知)」。
 
 這個方法沒有設定選項的參數。需要調整 `ExternalLauncherOptions` 或 `WpfClipboardOptions` 時，在呼叫它之前先以 `AddSingleton` 註冊選項的執行個體，`ShellExternalLauncher` 與 `WpfClipboardService` 的建構函式直接接收這兩個具體型別，由容器注入：
 
@@ -27,6 +27,10 @@ public interface IFileDialogService {
     Task<string?> PickFileAsync(FilePickerOptions options, CancellationToken cancellationToken = default);
     Task<string?> PickFolderAsync(FolderPickerOptions options, CancellationToken cancellationToken = default);
     Task<string?> PickSaveFileAsync(SaveFilePickerOptions options, CancellationToken cancellationToken = default);
+}
+
+public interface IMultiFileDialogService {
+    Task<IReadOnlyList<string>> PickFilesAsync(FilePickerOptions options, CancellationToken cancellationToken = default);
 }
 
 public interface IClipboardService {
@@ -53,11 +57,12 @@ if (path is null) {
 ```
 
 - 回傳值是所選項目的完整路徑，使用者取消時回傳 `null`，不擲出例外。
+- 一次選取多個檔案使用 `IMultiFileDialogService.PickFilesAsync`。回傳完整路徑清單，順序由系統對話框決定；使用者取消或應用程式已在關閉時回傳空清單。執行緒、owner、篩選驗證與權杖的行為同 `PickFileAsync`。
 - 所有方法可由任何執行緒呼叫，實作負責切到 UI 執行緒。權杖在對話框顯示前已取消時，回傳的工作以取消結束，`await` 時擲出 `OperationCanceledException`，顯示之後取消權杖不會中斷對話框。
 - `FileTypeFilter` 的副檔名含前置點，空清單代表所有檔案。`InitialDirectory` 不存在時由實作忽略，`Title` 與 `SuggestedFileName` 未設定時使用系統預設。
 - 開啟檔案與另存新檔都可用 `SuggestedFileName` 預先填入檔名。只填檔名，資料夾由 `InitialDirectory` 指定。欄位已有完整路徑時，以 `Path.GetDirectoryName` 與 `Path.GetFileName` 拆開後分別傳入。
 - `TrySetTextAsync` 成功回傳 `true`，剪貼簿被其他程式占用等失敗時回傳 `false`；`TryGetTextAsync` 在沒有文字或無法讀取時回傳 `null`。剪貼簿失敗不擲出例外；`text` 為 `null` 時擲出 `ArgumentNullException`，權杖取消時擲出 `OperationCanceledException`，`Application` 尚未建立時擲出 `InvalidOperationException`。
-- 介面不處理多選與覆寫提示，覆寫提示由實作使用的系統對話框決定。
+- 另存新檔選到已存在的檔案時，系統對話框預設詢問是否取代。`SaveFilePickerOptions.IsOverwritePromptEnabled` 設為 `false` 時不詢問，回傳的路徑可能指向既有檔案，由 App 決定覆寫、改用其他檔名或取消儲存。
 
 `WpfFileDialogService` 與 `WpfClipboardService` 的行為如下。
 
@@ -87,7 +92,34 @@ ExternalLaunchStatus folder = await launcher.OpenFolderAsync(Path.Combine(Enviro
 - `ExternalLauncherOptions.AllowedUrlSchemes` 只能是 `http` 與 `https` 的非空子集（不分大小寫），App 要限縮為只允許 `https` 時設為 `["https"]`。其他協定不開放，交給系統開啟任意協定有啟動任意程式的風險。空集合或含其他值時，建構 `ShellExternalLauncher` 擲出 `ArgumentException`。
 - 資料夾必須是完整路徑，且必須先確認是存在的目錄才交給系統，因為系統對檔案路徑會執行該檔案。相對路徑一律 `Rejected`。
 - 驗證與啟動在執行緒集區執行，網路路徑不會阻塞呼叫端。作業系統沿用既有處理序（例如已開啟的檔案總管）而不建立新處理序時，也視為 `Started`。
-- `url` 或 `path` 為 `null` 擲出 `ArgumentNullException`，權杖在啟動前已取消時，回傳的工作以取消結束，`await` 時擲出 `OperationCanceledException`。記錄只寫狀態與原因類別，不寫網址與路徑。
+- `url` 或 `path` 為 `null` 擲出 `ArgumentNullException`，權杖在啟動前已取消時，回傳的工作以取消結束，`await` 時擲出 `OperationCanceledException`。記錄只寫原因類別、例外類型與錯誤碼，不寫網址與路徑。
+
+### 開啟檔案與在檔案總管中選取
+
+`Core` 的 `IFileLauncher` 以系統預設程式開啟檔案，或在檔案總管開啟所在資料夾並選取項目，由 `ShellExternalLauncher` 實作。可開啟的副檔名由 App 指定，預設為空，任何檔案都不開啟：
+
+```csharp
+services.AddSingleton(new ExternalLauncherOptions { AllowedFileExtensions = [".txt", ".xlsx"] });
+services.AddDesktopKitWpfSystemServices();
+
+// fileLauncher 為從 DI 取得的 IFileLauncher
+ExternalLaunchStatus opened = await fileLauncher.OpenFileAsync(path);
+ExternalLaunchStatus shown = await fileLauncher.ShowInFolderAsync(path);
+```
+
+| 狀態 | `OpenFileAsync` | `ShowInFolderAsync` |
+| --- | --- | --- |
+| `Started` | 已交給系統開啟，不保證開啟成功 | 已要求檔案總管選取 |
+| `Rejected` | 路徑不合規則或副檔名不在允許清單 | 路徑不合規則 |
+| `NotFound` | 副檔名在允許清單內，但檔案不存在或路徑指向資料夾 | 檔案與資料夾都不存在 |
+| `Failed` | 啟動程序擲出例外，例如沒有關聯的程式 | 檔案總管回報失敗 |
+
+- `OpenFileAsync` 先檢查副檔名，再檢查檔案是否存在。副檔名不在允許清單時一律 `Rejected`，與檔案是否存在無關。
+- 路徑必須是完整路徑。裝置路徑（`\\?\`、`\\.\`、`\??\`）與替代資料流語法（磁碟機代號之後的冒號）一律 `Rejected`。
+- `AllowedFileExtensions` 每一項含前置點，比對不分大小寫。格式不合，或含可執行與腳本類副檔名（`.exe .com .scr .pif .cpl .msi .msp .msix .msixbundle .appx .appxbundle .appinstaller .application .appref-ms .settingcontent-ms .bat .cmd .ps1 .psm1 .psd1 .vbs .vbe .js .jse .wsf .wsh .hta .jar .reg .lnk .url .scf .inf .dll .msc .chm`）時，建構 `ShellExternalLauncher` 擲出 `ArgumentException`。
+- 上列清單只涵蓋已知類型。放進允許清單的其他副檔名由系統的關聯程式開啟，可能帶有巨集等可執行內容，App 要依自己的來源決定清單。
+- `ShowInFolderAsync` 不套用副檔名清單，也不執行項目。
+- 開啟檔案不附加任何命令列引數。`path` 為 `null` 擲出 `ArgumentNullException`；記錄只寫原因類別、例外類型與錯誤碼，不寫路徑。
 
 ## 開機自動啟動、啟動時最小化與工作目錄
 
@@ -252,7 +284,9 @@ sleepGuard.Dispose();
 
 ## Store 授權
 
-`IStoreLicenseService` 查詢 Microsoft Store 的 App 授權與 Add-on 授權，並發起 Add-on 購買。Wpf 套件的 `WindowsStoreLicenseService` 由 `AddDesktopKitWpfSystemServices` 註冊，只在 MSIX 套件身分下可用。
+`IStoreLicenseService` 查詢 Microsoft Store 的 App 授權與 Add-on 授權，並發起 Add-on 購買。`IStoreQueryService` 查詢授權與商品資訊。Wpf 套件的 `WindowsStoreLicenseService` 由 `AddDesktopKitWpfSystemServices` 註冊，只在 MSIX 套件身分下可用。查詢授權不需要主視窗，要求購買則需要主視窗。
+
+> 授權查詢、商品查詢與 Add-on 購買尚未用真實 Store 驗證。上架前請以 Store 的測試商品確認實際結果。
 
 ```csharp
 StoreAppLicenseResult license = await storeLicense.GetAppLicenseAsync(cancellationToken);
@@ -264,9 +298,47 @@ if (license.Status == StoreServiceStatus.Available) {
 StorePurchaseResult purchase = await storeLicense.RequestPurchaseAsync("9XXXXXXXXXXX", cancellationToken);
 ```
 
-- `GetAppLicenseAsync` 的 `Status` 為 `Available` 時才有授權資料，`Unavailable` 表示沒有套件身分，`Failed` 表示呼叫 Store 失敗。`AddOnLicenses` 依 SKU Store ID 排序，`ExpirationDate` 為 `null` 代表永久授權。
+- `GetAppLicenseAsync` 的 `Status` 為 `Available` 時才有授權資料，`Unavailable` 表示沒有套件身分，`Failed` 表示呼叫 Store 失敗（例如逾時）。離線時由 Windows 回傳裝置上快取的授權。尚未購買不是失敗，`Status` 為 `Available`、`IsActive` 為 `false`。`AddOnLicenses` 依 SKU Store ID 排序，`ExpirationDate` 為 `null` 代表永久授權。
 - `RequestPurchaseAsync` 的 `storeId` 是 Add-on SKU 的 Store ID，會開啟 Store 的購買對話框。結果為 `Succeeded`、`AlreadyPurchased`、`NotPurchased`（使用者取消或未完成）、`NetworkError`、`ServerError`、`Unavailable`（沒有套件身分）或 `Failed`。
 - 授權查詢與購買不寫入使用者資料，App 依結果自行決定開放的功能。沒有套件身分（例如 Velopack 版或開發時）時一律為 `Unavailable`。
+
+### 不依賴 WPF 的查詢
+
+只需要查詢授權或商品資訊的主控台或背景程式安裝 `CloudyWing.DesktopKit.Store`，它只相依 `CloudyWing.DesktopKit.Core` 與 Microsoft.Extensions 的抽象套件，不會帶入 WPF。`IStoreQueryService` 與 `IStoreLicenseService` 的 `GetAppLicenseAsync` 回傳相同型別。
+
+```csharp
+IStoreQueryService store = new WindowsStoreQueryService();
+StoreAppLicenseResult license = await store.GetAppLicenseAsync(cancellationToken);
+```
+
+使用相依性注入時呼叫 `AddDesktopKitStore`，它以 TryAdd 註冊 `IPackageIdentity`（`MsixPackageIdentity.Current`）與 `IStoreQueryService`。只判定套件身分時直接使用 `MsixPackageIdentity.Current`，具有套件身分時可由 `PackageFamilyName` 與 `PackageFullName` 取得套件名稱。
+
+- 查詢取消時擲出 `OperationCanceledException`，其他失敗回傳 `Failed`，不重試。`AddDesktopKitStore` 註冊的查詢會把失敗寫入記錄；自行建立 `WindowsStoreQueryService` 時，傳入 `logger` 才會寫入。
+- `WindowsStoreQueryService` 可傳入 `ownerWindowProvider` 回傳擁有者視窗代碼，回傳 0 表示沒有視窗。`AddDesktopKitWpfSystemServices` 註冊的查詢在有主視窗時綁定主視窗。WPF App 不需要另外呼叫 `AddDesktopKitStore`；先呼叫 `AddDesktopKitStore` 時，後續的 `AddDesktopKitWpfSystemServices` 不會取代已註冊的查詢，查詢不綁定主視窗。
+- 專案的目標框架須為 `net10.0-windows10.0.17763.0` 或更高的 Windows 版本，`net10.0` 無法安裝這個套件。
+- 主控台程式要具有套件身分，必須隨 MSIX 安裝並從套件啟動。
+
+### 商品資訊
+
+`IStoreQueryService.GetProductInfoAsync` 以 Store ID 查詢與目前 App 關聯的商品（App 本身與其 Add-on），取得名稱、說明與目前售價，無法查詢其他 App 的商品。WPF App 的 `IStoreQueryService` 由 `AddDesktopKitWpfSystemServices` 註冊。
+
+```csharp
+StoreProductInfoResult result = await storeQuery.GetProductInfoAsync("9XXXXXXXXXXX", cancellationToken);
+if (result.Status == StoreProductInfoStatus.Available) {
+    string label = $"{result.Product!.Title} {result.Product.FormattedPrice}";
+}
+```
+
+| `Status` | 意義 | `Product` |
+| --- | --- | --- |
+| `Available` | 已取得商品資訊 | 有值 |
+| `Unavailable` | 沒有套件身分 | `null` |
+| `NotFound` | 查詢成功，但沒有這個 Store ID 的商品 | `null` |
+| `Failed` | 呼叫 Store 失敗，例如離線或逾時 | `null` |
+
+- `FormattedPrice` 是 Store 依使用者市場格式化的目前售價，只供顯示，不要解析為數值。
+- Store ID 不分大小寫。空白時擲出 `ArgumentException`，查詢取消時擲出 `OperationCanceledException`。
+- 商品查詢尚未用真實 Store 驗證。
 
 ## 可復原檔案操作
 

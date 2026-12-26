@@ -791,7 +791,7 @@ public sealed class FileOperationServiceTests {
         using (Assert.EnterMultipleScope()) {
             Assert.That(thrown, Is.Not.Null);
             Assert.That(Directory.Exists(folder), Is.True);
-            Assert.That(logger.Of(LogLevel.Error).Select(entry => entry.EventId.Id), Is.EqualTo(new[] { 4874 }));
+            Assert.That(logger.Of(LogLevel.Error).Select(entry => entry.EventId.Id), Is.EqualTo(new[] { 4934 }));
         }
     }
 

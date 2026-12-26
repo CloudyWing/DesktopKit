@@ -55,7 +55,7 @@
     <value>更新的各種狀態與更新前的檢查。</value>
   </data>
   <data name="Home.Theme.Description" xml:space="preserve">
-    <value>深淺色主題切換與外部連結的開啟方式。</value>
+    <value>深淺色主題切換與外部連結的開啟方式，以及輸入元件。</value>
   </data>
   <data name="Home.Prompts.Description" xml:space="preserve">
     <value>通知、確認對話框與錯誤畫面。</value>

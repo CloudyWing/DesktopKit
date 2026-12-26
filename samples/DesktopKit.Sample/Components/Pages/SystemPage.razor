@@ -5,26 +5,62 @@
 @inject SampleSystemServices Services
 @inject SampleDistributionSimulation Distribution
 @inject IStoreLicenseService StoreLicense
+@inject IStoreQueryService StoreQuery
 
 <MudStack Spacing="4" Class="page-stack">
-    <PageHeading Title="系統服務" Description="示範檔案對話框、剪貼簿、通知、外部啟動與作業期間不睡眠。" />
+    <PageHeading Title="系統服務" Description="示範檔案對話框、檔案拖放、剪貼簿、通知、外部啟動與作業期間不睡眠。" />
 
     <MudPaper Elevation="0" Outlined="true" Class="pa-4">
         <MudStack Spacing="2">
             <MudText Typo="Typo.h6">檔案與剪貼簿</MudText>
-            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFileAsync())">開啟檔案</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFilesAsync())">選取多個檔案</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFolderAsync())">選資料夾</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickSaveFileAsync())">另存新檔</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickSaveFileAsync(false))">另存新檔（不詢問取代）</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFileFromBackgroundAsync())">5 秒後從背景執行緒開啟檔案</MudButton>
             </MudStack>
             <MudText Typo="Typo.body2">@Services.FileResult</MudText>
+            @foreach (string path in Services.PickedFiles.Take(MaxListedItems)) {
+                <MudText Typo="Typo.body2">@path</MudText>
+            }
+            @if (Services.PickedFiles.Count > MaxListedItems) {
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">另有 @(Services.PickedFiles.Count - MaxListedItems) 筆</MudText>
+            }
             <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.CopyTextAsync())">複製文字</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.CopyEmptyAsync())">複製空字串</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.ReadTextAsync())">讀取文字</MudButton>
             </MudStack>
             <MudText Typo="Typo.body2">@Services.ClipboardResult</MudText>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">拖放檔案</MudText>
+            <FileDropZone AllowedExtensions="@DropExtensions" Disabled="@Services.IsDropDisabled"
+                          Text="將 .txt、.xlsx 檔案或資料夾拖曳到這裡" OnDropped="Services.SetDropResult" />
+            <MudSwitch T="bool" Color="Color.Primary" Label="停用拖放區" Value="@Services.IsDropDisabled"
+                       ValueChanged="@(value => Services.IsDropDisabled = value)" />
+            @if (Services.DropResult is not { } drop) {
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">尚未放入檔案。</MudText>
+            } else {
+                <MudText Typo="Typo.body2">已接受 @drop.Accepted.Count 個，未接受 @drop.Rejected.Count 個</MudText>
+                @foreach (FileDropItem item in drop.Accepted.Take(MaxListedItems)) {
+                    <MudText Typo="Typo.body2">@item.Path</MudText>
+                }
+                @if (drop.Accepted.Count > MaxListedItems) {
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary">另有 @(drop.Accepted.Count - MaxListedItems) 筆</MudText>
+                }
+                @foreach (FileDropRejection rejection in drop.Rejected.Take(MaxListedItems)) {
+                    <MudText Typo="Typo.body2" Color="Color.Warning">@rejection.Name：@ReasonText(rejection.Reason)</MudText>
+                }
+                @if (drop.Rejected.Count > MaxListedItems) {
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary">另有 @(drop.Rejected.Count - MaxListedItems) 筆</MudText>
+                }
+            }
         </MudStack>
     </MudPaper>
 
@@ -42,6 +78,18 @@
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.OpenMissingFolderAsync())">開啟不存在的資料夾</MudButton>
             </MudStack>
             <MudText Typo="Typo.body2">@Services.LaunchResult</MudText>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" Disabled="@(Services.SelectedFile is null)"
+                           OnClick="@(() => _ = Services.OpenSelectedFileAsync())">開啟選取的檔案</MudButton>
+                <MudButton Variant="Variant.Outlined" Disabled="@(Services.SelectedFile is null)"
+                           OnClick="@(() => _ = Services.ShowSelectedFileInFolderAsync())">在檔案總管中選取</MudButton>
+            </MudStack>
+            @if (Services.SelectedFile is null) {
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">請先選取或拖入檔案。</MudText>
+            } else {
+                <MudText Typo="Typo.body2">@Services.SelectedFile</MudText>
+                <MudText Typo="Typo.body2">@Services.FileLaunchResult</MudText>
+            }
         </MudStack>
     </MudPaper>
 
@@ -95,6 +143,34 @@
             @if (!string.IsNullOrEmpty(purchaseText)) {
                 <MudText Typo="Typo.body2">@purchaseText</MudText>
             }
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" Disabled="@(!HasStoreIdentity || isProductLoading)"
+                           OnClick="@QueryProductAsync">查詢商品</MudButton>
+                @if (!HasStoreIdentity) {
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary">僅 MSIX 版可查詢。</MudText>
+                }
+            </MudStack>
+            @if (isProductLoading) {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+            }
+            @if (productResult?.Product is StoreProductInfo product) {
+                <dl class="dk-detail-list">
+                    <div>
+                        <dt>商品名稱</dt>
+                        <dd>@product.Title</dd>
+                    </div>
+                    <div>
+                        <dt>說明</dt>
+                        <dd>@product.Description</dd>
+                    </div>
+                    <div>
+                        <dt>售價</dt>
+                        <dd>@product.FormattedPrice</dd>
+                    </div>
+                </dl>
+            } else if (productResult is not null) {
+                <MudText Typo="Typo.body2">@ProductStatusText(productResult.Status)</MudText>
+            }
             <MudSwitch T="bool" Color="Color.Primary" Label="模擬 MSIX 版" Value="@Distribution.SimulatePackaged"
                        ValueChanged="@(value => Distribution.SimulatePackaged = value)" />
             <MudText Typo="Typo.caption" Class="mud-text-secondary">開啟後到「更新」頁按檢查，可看到 MSIX 版的更新狀態。</MudText>
@@ -118,12 +194,20 @@
 </MudStack>
 
 @code {
+    private const int MaxListedItems = 20;
+
+    private static readonly string[] DropExtensions = [".txt", ".xlsx"];
+
     private StoreAppLicenseResult? license;
     private bool isLicenseLoading;
     private bool isPurchasing;
     private string? purchaseText;
+    private bool isProductLoading;
+    private StoreProductInfoResult? productResult;
 
     private bool IsStoreAvailable => license?.Status == StoreServiceStatus.Available;
+
+    private static bool HasStoreIdentity => WindowsPackageIdentity.Current.HasIdentity;
 
     private bool LicenseFailed => license?.Status == StoreServiceStatus.Failed;
 
@@ -170,6 +254,18 @@
         }
     }
 
+    private static string ReasonText(FileDropRejectionReason reason) => reason switch {
+        FileDropRejectionReason.ExtensionNotAllowed => "不接受這個類型的檔案。",
+        FileDropRejectionReason.FolderNotAllowed => "不接受資料夾。",
+        _ => "取不到檔案路徑，請先存到電腦再拖曳。"
+    };
+
+    private static string ProductStatusText(StoreProductInfoStatus status) => status switch {
+        StoreProductInfoStatus.NotFound => "查無此商品。",
+        StoreProductInfoStatus.Unavailable => "僅 MSIX 版可查詢。",
+        _ => "無法取得商品資訊，請稍後再試。"
+    };
+
     protected override async Task OnInitializedAsync() {
         Services.Changed += OnServicesChanged;
         Distribution.Changed += OnServicesChanged;
@@ -200,6 +296,16 @@
             license = await StoreLicense.GetAppLicenseAsync();
         } finally {
             isPurchasing = false;
+        }
+    }
+
+    private async Task QueryProductAsync() {
+        isProductLoading = true;
+        productResult = null;
+        try {
+            productResult = await StoreQuery.GetProductInfoAsync(SampleStoreIds.DemoAddOn);
+        } finally {
+            isProductLoading = false;
         }
     }
 

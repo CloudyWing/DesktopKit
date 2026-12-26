@@ -47,6 +47,23 @@ public sealed class ExternalLaunchContractTests {
         }
     }
 
+    [Test]
+    public void IFileLauncher_Methods_TakeOnlyPathAndToken() {
+        System.Reflection.MethodInfo[] methods = typeof(IFileLauncher).GetMethods();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(methods.Select(method => method.Name), Is.EquivalentTo(new[] { "OpenFileAsync", "ShowInFolderAsync" }));
+            foreach (System.Reflection.MethodInfo method in methods) {
+                Assert.That(
+                    method.GetParameters().Select(parameter => parameter.ParameterType),
+                    Is.EqualTo(new[] { typeof(string), typeof(CancellationToken) }),
+                    method.Name
+                );
+                Assert.That(method.ReturnType, Is.EqualTo(typeof(Task<ExternalLaunchStatus>)), method.Name);
+            }
+        }
+    }
+
     private sealed class FakeExternalLauncher : IExternalLauncher {
         public Task<ExternalLaunchStatus> OpenUrlAsync(string url, CancellationToken cancellationToken = default) {
             ArgumentNullException.ThrowIfNull(url);

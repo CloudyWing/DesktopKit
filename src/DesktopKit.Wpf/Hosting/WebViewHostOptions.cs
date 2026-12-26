@@ -43,6 +43,14 @@ public sealed class WebViewHostOptions {
     public WebViewPermissions AllowedPermissions { get; set; } = WebViewPermissions.None;
 
     /// <summary>
+    /// 取得或設定一個值，用以指出 WebView2 遺失最後一個影格時是否自動補畫，預設為 <see langword="true" />。
+    /// </summary>
+    /// <remarks>
+    /// 每次建立 WebView 時讀取。設為 <see langword="false" /> 時不讀取控制項的內部狀態，也不訂閱相關事件。
+    /// </remarks>
+    public bool IsFrameRecoveryEnabled { get; set; } = true;
+
+    /// <summary>
     /// 取得 WebView 重建的選項。
     /// </summary>
     public WebViewRecoveryOptions Recovery { get; } = new();

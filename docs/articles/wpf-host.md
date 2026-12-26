@@ -31,6 +31,8 @@ host.Start();
 - 選項不合法時，建構 `BlazorWebViewHost` 會擲出例外。`Start()` 只能呼叫一次。
 - 視窗關閉時呼叫 `host.Dispose()`，會取消對系統事件的訂閱。
 
+容器註冊了 `IFileDropRegistry` 且頁面上有登記的拖放目標時，宿主在 `WebViewHost` 容器上接收檔案拖放，WebView 重建時舊的目標一併取消登記。用法見「[元件說明](shell-and-components.md#元件說明)」的 `FileDropZone`。
+
 外部連結的處理方式由 `ExternalLinkMode` 決定。App 自身網域內的導覽不受影響。
 
 | 值 | 行為 |
@@ -211,7 +213,7 @@ Mutex 與通知管道的名稱格式可由 `MutexNameFormat` 與 `PipeNameFormat
 
 ## WebView 重建與路由還原
 
-WebView2 在工作階段解鎖、系統睡眠喚醒、顯示設定變更或處理序失敗之後，畫面可能變成空白。`BlazorWebViewHost` 會在這些情況重建 WebView，並還原到重建前的路由（含 query）。取不到路由時，重建後停在首頁。
+WebView2 在工作階段解鎖、系統睡眠喚醒、顯示設定變更或處理序失敗之後，畫面可能變成空白。`BlazorWebViewHost` 會在這些情況重建 WebView，並還原到重建前的路由（含 query）。取不到路由時，重建後停在首頁。顯示設定變更會先判斷是否需要重建，螢幕配置沒變且畫面可呈現時不重建，頁面不重新載入；工作階段解鎖與系統睡眠喚醒仍會重建。
 
 觸發來源由 `WebViewHostOptions.Recovery.Triggers` 設定，沒有勾選的來源不會觸發重建。
 
@@ -219,7 +221,7 @@ WebView2 在工作階段解鎖、系統睡眠喚醒、顯示設定變更或處�
 | --- | --- | --- |
 | `SessionUnlock` | 工作階段解除鎖定 | 啟用 |
 | `PowerResume` | 系統從睡眠或休眠恢復 | 啟用 |
-| `DisplaySettingsChanged` | 顯示設定變更 | 啟用 |
+| `DisplaySettingsChanged` | 顯示設定變更（需要時才重建，條件見下方清單） | 啟用 |
 | `RenderProcessFailed` | WebView2 的 render 處理序結束或沒有回應 | 啟用 |
 | `BrowserProcessExited` | WebView2 的 browser 處理序結束 | 啟用 |
 | `GraphicsException` | 已知的 WebView2 圖形例外（見「[全域未處理例外](#全域未處理例外)」） | 啟用 |
@@ -234,6 +236,11 @@ options.Recovery.IsBusy = () => operations.HasRunning;   // 協調器以外的�
 ```
 
 - 連續觸發會合併為一次重建。每次觸發都重新計時，`DebounceDelay` 預設為 3 秒。`DebounceDelay`、`BusyRecheckDelay` 與 `ReleaseTimeout` 必須大於零且不超過約 49.7 天，不合法時建構 `BlazorWebViewHost` 會擲出 `ArgumentOutOfRangeException`。
+- 待處理的觸發只有 `DisplaySettingsChanged` 時，到期後依下列順序判斷是否重建。含其他來源時（包括 `RequestRebuild`）照一般流程重建。忙碌與最小化的延後先於這項判斷。
+  - 讀不到目前的螢幕配置，或讀不到建立 WebView 時的配置，就重建。配置指全部螢幕的邊界與 DPI，不含裝置名稱與工作區。
+  - 配置相同、WebView 控制項可見且畫面緩衝區可用時不重建；`IsFrameRecoveryEnabled` 啟用時另外檢查是否需要補畫。
+  - 判斷時擲出例外就重建。
+  - 其餘情況包括配置與建立 WebView 時不同、緩衝區不可用或讀不到，以及控制項不可見。到最後一次觸發後 10 秒會再判斷一次，仍屬這些情況才重建；`DebounceDelay` 超過 10 秒時以它為準。因此視窗隱藏時收到顯示設定變更仍會重建，畫面失效的視窗在重建前會保持空白，喚醒時螢幕分批恢復的話，空白時間從最後一次觸發起再加 10 秒。
 - `BusyCoordinator` 或 `IsBusy` 任一為忙碌時延後重建，每隔 `BusyRecheckDelay`（預設 3 秒）再檢查一次，因此協調器變為閒置後，重建最多再延遲一個 `BusyRecheckDelay`。兩者都在每次判斷時讀取，任一來源擲出例外時視為不忙碌，並寫入記錄。
 - `WindowRestoredFromHidden` 涵蓋所有讓視窗再次顯示的來源，例如系統匣、單一執行個體喚醒與直接呼叫 `Show()`。此來源略過 `DebounceDelay`，視窗還原後立即排程重建，先前累積的其他原因併入同一次重建，仍受忙碌延後約束。重建進行中收到的還原只合併原因，規則同下方 `RequestRebuild(reason, skipDelay: true)`。第一次顯示與最小化後還原都不重建。
 - `RequestRebuild(reason)` 由 App 自訂的來源觸發重建，不受 `Triggers` 過濾，仍會經過 `DebounceDelay` 的合併與忙碌延後。
@@ -248,6 +255,23 @@ options.Recovery.IsBusy = () => operations.HasRunning;   // 協調器以外的�
 - 重建後元件重新建立，元件內的狀態重設，singleton 服務的狀態保留。
 - 單次重建失敗只寫入記錄，不會讓程式結束，之後的觸發仍可重建。視窗已關閉時不重建。
 - 記錄一律交給 `ILogger`，套件不寫自己的記錄檔。重建相關的時間設定在建構 `BlazorWebViewHost` 時讀取。
+
+## 畫面停在舊內容時的自動補畫
+
+`WebView2CompositionControl` 偶爾會丟棄收到的影格。頁面之後沒有變化時不再有新的影格，畫面停在舊內容，例如啟動時的載入文字。`BlazorWebViewHost` 偵測到最新的影格沒有呈現時，要求 WebView2 重新產生一個影格。
+
+此功能預設啟用，App 不需要任何操作。要關閉時設定 `WebViewHostOptions.IsFrameRecoveryEnabled`，使用 `DesktopApp` 的 App 在 `MainWindow.ConfigureWebView` 設定。
+
+```csharp
+options.IsFrameRecoveryEnabled = false;
+```
+
+- 補畫不重建 WebView、不執行指令碼，也不修改頁面，元件狀態、捲動位置與焦點不受影響。
+- 確認最新的影格已呈現後不再補畫，畫面靜止時沒有計時器與輪詢。無法確認時（例如鎖定畫面後恢復）會補畫一次，畫面內容不變。
+- 此功能讀取 WebView2 控制項的內部狀態。使用的 WebView2 版本不支援時自動停用，寫入一次警告（EventId 4926，含控制項版本），畫面停在舊內容的情況可能再出現。
+- 重試 8 次仍無法確認畫面為最新內容時寫入警告（EventId 4922，每個 WebView 只寫一次），等下一個影格或視窗狀態改變再檢查。連續 3 輪補畫都沒有成功時，停用該 WebView 的補畫（EventId 4923）。檢查擲出例外時同樣停用（EventId 4924）。WebView 重建後重新啟用。
+- 只涵蓋整個影格被丟棄的情況。影格已呈現但內容不完整時不會補畫。
+- 只適用於 `BlazorWebViewHost` 建立的 WebView。
 
 ## 系統匣與關閉流程
 

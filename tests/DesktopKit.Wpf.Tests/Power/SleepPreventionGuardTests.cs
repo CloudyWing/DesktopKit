@@ -240,7 +240,7 @@ public sealed class SleepPreventionGuardTests {
     }
 
     [Test]
-    public async Task IsKeyActive_Throws_LogsEvent4884AndKeepsPreviousStateAsync() {
+    public async Task IsKeyActive_Throws_LogsEvent4944AndKeepsPreviousStateAsync() {
         ListLogger<SleepPreventionGuard> logger = new();
         using SleepPreventionGuard sut = new(monitor, new SleepPreventionOptions { Keys = ["export"] }, api, logger);
         monitor.Raise("export", true);
@@ -251,7 +251,7 @@ public sealed class SleepPreventionGuardTests {
 
         using (Assert.EnterMultipleScope()) {
             Assert.That(sut.IsPreventingSleep, Is.True);
-            Assert.That(logger.Of(LogLevel.Warning).Count(entry => entry.EventId.Id == 4884), Is.EqualTo(1));
+            Assert.That(logger.Of(LogLevel.Warning).Count(entry => entry.EventId.Id == 4944), Is.EqualTo(1));
         }
     }
 

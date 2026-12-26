@@ -77,7 +77,15 @@ public sealed class WpfFileDialogServiceTests {
 
         await sut.PickSaveFileAsync(options);
 
-        Assert.That(runner.SaveRequests.Single(), Is.EqualTo(new SaveFileDialogRequest("另存", "JSON|*.json", null, "a.json", "json")));
+        Assert.That(runner.SaveRequests.Single(), Is.EqualTo(new SaveFileDialogRequest("另存", "JSON|*.json", null, "a.json", "json", true)));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task PickSaveFileAsync_OverwritePromptOption_IsPassedToRunnerAsync(bool isOverwritePromptEnabled) {
+        await sut.PickSaveFileAsync(new SaveFilePickerOptions { IsOverwritePromptEnabled = isOverwritePromptEnabled });
+
+        Assert.That(runner.SaveRequests.Single().IsOverwritePromptEnabled, Is.EqualTo(isOverwritePromptEnabled));
     }
 
     [Test]
@@ -226,8 +234,99 @@ public sealed class WpfFileDialogServiceTests {
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await sut.PickFileAsync(new FilePickerOptions()));
     }
 
+    [Test]
+    public async Task PickFilesAsync_ThreeFilesPicked_ReturnsThreePathsInOrderAsync() {
+        runner.Results = [@"C:\data\報 表 一.xlsx", @"C:\data\報表,二.xlsx", @"C:\data\note three.txt"];
+
+        IReadOnlyList<string> result = await sut.PickFilesAsync(new FilePickerOptions {
+            Title = "選檔案",
+            InitialDirectory = @"C:\exists"
+        });
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.EqualTo(runner.Results));
+            Assert.That(runner.OpenFilesRequests.Single(), Is.EqualTo(new OpenFileDialogRequest("選檔案", null, @"C:\exists", null)));
+            Assert.That(runner.OpenRequests, Is.Empty);
+        }
+    }
+
+    [Test]
+    public async Task PickFilesAsync_UserCancels_ReturnsEmptyListAsync() {
+        runner.Results = null;
+
+        IReadOnlyList<string> result = await sut.PickFilesAsync(new FilePickerOptions());
+
+        Assert.That(result, Is.Empty);
+    }
+
+    [Test]
+    public async Task PickFilesAsync_ShutdownStarted_ReturnsEmptyListAndDoesNotShowDialogAsync() {
+        dispatcher.HasShutdownStarted = true;
+
+        IReadOnlyList<string> result = await sut.PickFilesAsync(new FilePickerOptions());
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.Empty);
+            Assert.That(runner.OpenFilesRequests, Is.Empty);
+        }
+    }
+
+    [Test]
+    public async Task PickFilesAsync_TokenAlreadyCancelled_ReturnsCanceledTaskAndDoesNotShowDialogAsync() {
+        using CancellationTokenSource cancellation = new();
+        await cancellation.CancelAsync();
+
+        Task<IReadOnlyList<string>> task = sut.PickFilesAsync(new FilePickerOptions(), cancellation.Token);
+
+        await Assert.CatchAsync<OperationCanceledException>(async () => await task);
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(task.IsCanceled, Is.True);
+            Assert.That(runner.OpenFilesRequests, Is.Empty);
+        }
+    }
+
+    [Test]
+    public void PickFilesAsync_InvalidFilter_ThrowsArgumentExceptionBeforeDispatching() {
+        FilePickerOptions options = new() { Filters = [new FileTypeFilter {
+            Description = "JSON",
+            Extensions = ["json"]
+        }] };
+
+        Assert.Throws<ArgumentException>(() => sut.PickFilesAsync(options));
+        Assert.That(dispatcher.InvokeCalls, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void PickFilesAsync_NullOptions_ThrowsArgumentNullException() {
+        Assert.Throws<ArgumentNullException>(() => sut.PickFilesAsync(null!));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    [Apartment(ApartmentState.STA)]
+    public void CreateOpenDialog_Multiselect_FollowsArgument(bool multiselect) {
+        Microsoft.Win32.OpenFileDialog dialog = WpfDialogRunner.CreateOpenDialog(new OpenFileDialogRequest(null, null, null, null), multiselect);
+
+        Assert.That(dialog.Multiselect, Is.EqualTo(multiselect));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    [Apartment(ApartmentState.STA)]
+    public void CreateSaveDialog_OverwritePrompt_FollowsRequest(bool isOverwritePromptEnabled) {
+        SaveFileDialogRequest request = new(null, null, null, null, null, isOverwritePromptEnabled);
+
+        Microsoft.Win32.SaveFileDialog dialog = WpfDialogRunner.CreateSaveDialog(request);
+
+        Assert.That(dialog.OverwritePrompt, Is.EqualTo(isOverwritePromptEnabled));
+    }
+
     private sealed class FakeRunner : IDialogRunner {
         public List<OpenFileDialogRequest> OpenRequests { get; } = [];
+
+        public List<OpenFileDialogRequest> OpenFilesRequests { get; } = [];
+
+        public IReadOnlyList<string>? Results { get; set; } = [@"C:\data\picked"];
 
         public List<FolderDialogRequest> FolderRequests { get; } = [];
 
@@ -244,6 +343,12 @@ public sealed class WpfFileDialogServiceTests {
         public string? ShowOpenFile(OpenFileDialogRequest request) {
             OpenRequests.Add(request);
             return Show();
+        }
+
+        public IReadOnlyList<string>? ShowOpenFiles(OpenFileDialogRequest request) {
+            OpenFilesRequests.Add(request);
+            Show();
+            return Results;
         }
 
         public string? ShowPickFolder(FolderDialogRequest request) {

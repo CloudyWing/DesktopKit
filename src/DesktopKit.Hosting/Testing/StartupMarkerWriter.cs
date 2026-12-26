@@ -59,7 +59,7 @@ internal sealed partial class StartupMarkerWriter {
         return new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(payload, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "無法寫入啟動完成標記檔，已放棄。")]
+    [LoggerMessage(EventId = 4956, Level = LogLevel.Warning, Message = "無法寫入啟動完成標記檔，已放棄。")]
     private partial void LogWriteFailed(Exception exception);
 
     // 標記檔由外部測試程序讀取，鍵名固定為 camelCase，不隨成員名稱或混淆改變。
