@@ -1,8 +1,44 @@
 #nullable enable
 CloudyWing.DesktopKit.Core.FilePickerOptions.SuggestedFileName.get -> string?
 CloudyWing.DesktopKit.Core.FilePickerOptions.SuggestedFileName.init -> void
+CloudyWing.DesktopKit.Core.FileDropData
+CloudyWing.DesktopKit.Core.FileDropData.<Clone>$() -> CloudyWing.DesktopKit.Core.FileDropData!
+CloudyWing.DesktopKit.Core.FileDropData.Equals(CloudyWing.DesktopKit.Core.FileDropData? other) -> bool
+CloudyWing.DesktopKit.Core.FileDropData.FileDropData() -> void
+CloudyWing.DesktopKit.Core.FileDropData.Items.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.FileDropItem!>!
+CloudyWing.DesktopKit.Core.FileDropData.Items.init -> void
+CloudyWing.DesktopKit.Core.FileDropData.UnresolvedNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+CloudyWing.DesktopKit.Core.FileDropData.UnresolvedNames.init -> void
+CloudyWing.DesktopKit.Core.FileDropItem
+CloudyWing.DesktopKit.Core.FileDropItem.<Clone>$() -> CloudyWing.DesktopKit.Core.FileDropItem!
+CloudyWing.DesktopKit.Core.FileDropItem.Equals(CloudyWing.DesktopKit.Core.FileDropItem? other) -> bool
+CloudyWing.DesktopKit.Core.FileDropItem.FileDropItem() -> void
+CloudyWing.DesktopKit.Core.FileDropItem.IsFolder.get -> bool
+CloudyWing.DesktopKit.Core.FileDropItem.IsFolder.init -> void
+CloudyWing.DesktopKit.Core.FileDropItem.Path.get -> string!
+CloudyWing.DesktopKit.Core.FileDropItem.Path.init -> void
+CloudyWing.DesktopKit.Core.IFileDropRegistry
+CloudyWing.DesktopKit.Core.IFileDropRegistry.Attach(CloudyWing.DesktopKit.Core.IFileDropTarget! target) -> System.IDisposable!
+CloudyWing.DesktopKit.Core.IFileDropRegistry.DetachAll() -> void
+CloudyWing.DesktopKit.Core.IFileDropRegistry.Targets.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.IFileDropTarget!>!
+CloudyWing.DesktopKit.Core.IFileDropRegistry.TargetsChanged -> System.EventHandler?
+CloudyWing.DesktopKit.Core.IFileDropTarget
+CloudyWing.DesktopKit.Core.IFileDropTarget.DropAsync(CloudyWing.DesktopKit.Core.FileDropData! data) -> System.Threading.Tasks.Task!
+CloudyWing.DesktopKit.Core.IFileDropTarget.HitTestAsync(double xRatio, double yRatio) -> System.Threading.Tasks.Task<bool>!
+CloudyWing.DesktopKit.Core.IFileDropTarget.SetDragOverAsync(bool isDragOver) -> System.Threading.Tasks.Task!
 CloudyWing.DesktopKit.Core.IFileLauncher
 CloudyWing.DesktopKit.Core.IFileLauncher.OpenFileAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.ExternalLaunchStatus>!
 CloudyWing.DesktopKit.Core.IFileLauncher.ShowInFolderAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.ExternalLaunchStatus>!
 CloudyWing.DesktopKit.Core.IMultiFileDialogService
 CloudyWing.DesktopKit.Core.IMultiFileDialogService.PickFilesAsync(CloudyWing.DesktopKit.Core.FilePickerOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+override CloudyWing.DesktopKit.Core.FileDropData.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.FileDropData.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FileDropData.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FileDropItem.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.FileDropItem.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FileDropItem.ToString() -> string!
+static CloudyWing.DesktopKit.Core.CoreServiceCollectionExtensions.AddDesktopKitFileDrop(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static CloudyWing.DesktopKit.Core.FileDropData.operator !=(CloudyWing.DesktopKit.Core.FileDropData? left, CloudyWing.DesktopKit.Core.FileDropData? right) -> bool
+static CloudyWing.DesktopKit.Core.FileDropData.operator ==(CloudyWing.DesktopKit.Core.FileDropData? left, CloudyWing.DesktopKit.Core.FileDropData? right) -> bool
+static CloudyWing.DesktopKit.Core.FileDropItem.operator !=(CloudyWing.DesktopKit.Core.FileDropItem? left, CloudyWing.DesktopKit.Core.FileDropItem? right) -> bool
+static CloudyWing.DesktopKit.Core.FileDropItem.operator ==(CloudyWing.DesktopKit.Core.FileDropItem? left, CloudyWing.DesktopKit.Core.FileDropItem? right) -> bool

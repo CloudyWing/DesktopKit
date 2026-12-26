@@ -14,3 +14,5 @@
   href: 0007-runtime-ui-culture-switching.md
 - name: ADR-0008 繪圖執行緒失效以換新程序處理，不改用軟體繪圖
   href: 0008-render-thread-failure-process-handoff.md
+- name: ADR-0010 檔案拖放由 WPF 接收，由頁面判斷落點
+  href: 0010-file-drop-received-by-wpf.md

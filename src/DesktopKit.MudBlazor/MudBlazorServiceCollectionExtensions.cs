@@ -22,6 +22,7 @@ public static class MudBlazorServiceCollectionExtensions {
         services.TryAddSingleton<IThemePreferenceStore, InMemoryThemePreferenceStore>();
         services.TryAddSingleton<ThemeService>();
         services.AddDesktopKitPrompts();
+        services.AddDesktopKitFileDrop();
         return services;
     }
 }

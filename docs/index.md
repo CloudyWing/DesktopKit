@@ -17,7 +17,7 @@ DesktopKit 是 WPF Blazor Hybrid 桌面 App 的共用套件，適用以 BlazorWe
 | `CloudyWing.DesktopKit.Core` | 原子檔案儲存（含樂觀並行、損毀判別、只在檔案不存在時寫入與取代前備份）、泛型 JSON 設定儲存（含設定檔版本遷移與出廠範本）、使用者資料目錄、輪替檔案記錄、忙碌狀態協調（含依作業鍵觀察進行中的作業，以及具名作業的進度回報與個別取消）、診斷資訊與組件版本字串、原生服務介面（檔案對話框（含多選）、剪貼簿、外部啟動與檔案開啟、檔案拖放）、使用者通知介面、畫面內通知與確認對話框的核心服務、套件身分偵測、Store 授權查詢、商品查詢與 Add-on 購買介面、可復原的檔案操作與執行期切換介面語言。不依賴 Blazor、MudBlazor 與 WPF |
 | `CloudyWing.DesktopKit.Security` | 以 Windows DPAPI 保護位元組與字串，字串格式為 `dpapi:` 加 Base64。只支援 Windows |
 | `CloudyWing.DesktopKit.Updates` | Velopack 包裝、更新狀態機（含自動下載與手動下載兩種模式、版本說明）、套用前檢查與 Hook、啟動檢查、選用的定時檢查與關閉時套用、檔案型的更新偏好儲存、以忙碌狀態協調器判定的更新套用閘門、MSIX 版交由 Microsoft Store 更新的狀態。不依賴 Blazor 與 WPF |
-| `CloudyWing.DesktopKit.MudBlazor` | 共用調色盤（主色可由 App 覆寫）、選用的繁體中文字型、繁體中文與英文兩種語系的介面文字、主題模式偏好與檔案型儲存、主題選擇元件與 AppBar 主題選單、基底 CSS、App 外殼、版面骨架（`AppLayout`、`PageHeading`）、設定區塊（外觀、關閉行為、開機自動啟動）、忙碌指示與作業進度清單、關於與診斷區塊、確認對話框橋接元件與錯誤畫面元件 |
+| `CloudyWing.DesktopKit.MudBlazor` | 共用調色盤（主色可由 App 覆寫）、選用的繁體中文字型、繁體中文與英文兩種語系的介面文字、主題模式偏好與檔案型儲存、主題選擇元件與 AppBar 主題選單、基底 CSS、App 外殼、版面骨架（`AppLayout`、`PageHeading`）、設定區塊（外觀、關閉行為、開機自動啟動）、忙碌指示與作業進度清單、檔案拖放區、關於與診斷區塊、確認對話框橋接元件與錯誤畫面元件 |
 | `CloudyWing.DesktopKit.Updates.MudBlazor` | 更新設定面板（含更新模式選擇與版本說明）、AppBar「可套用」更新提示與啟動觸發元件 |
 | `CloudyWing.DesktopKit.Wpf` | WPF 的 BlazorWebView 宿主、視窗與關閉流程，以及檔案對話框、剪貼簿、系統匣、開機自動啟動（含 MSIX 的 StartupTask）、資源回收筒與 Store 授權等系統服務實作，見「[WPF 宿主](articles/wpf-host.md)」與「[系統服務](articles/system-services.md)」。只支援 Windows |
 | `CloudyWing.DesktopKit.Hosting` | 以 `DesktopApp` 依固定順序組裝 App 的啟動與關閉流程，見「[啟動流程組裝](articles/getting-started.md#啟動流程組裝)」。只支援 Windows |
@@ -63,6 +63,7 @@ DesktopKit 是 WPF Blazor Hybrid 桌面 App 的共用套件，適用以 BlazorWe
 - [ADR-0005 Wpf 套件以 17763 為目標框架，系統匣以內部 NotifyIcon 實作](adr/0005-wpf-target-framework-and-tray-icon.md)
 - [ADR-0006 MSIX 版以 dotnet publish 加 MakeAppx 打包](adr/0006-msix-packaging-with-makeappx.md)
 - [ADR-0007 執行期切換語言以程序層級文化加重建路由子樹實作](adr/0007-runtime-ui-culture-switching.md)
+- [ADR-0010 檔案拖放由 WPF 接收，由頁面判斷落點](adr/0010-file-drop-received-by-wpf.md)
 
 ## 版本與相容性
 

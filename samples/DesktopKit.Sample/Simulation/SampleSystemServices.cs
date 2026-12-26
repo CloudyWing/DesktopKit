@@ -33,6 +33,8 @@ public sealed class SampleSystemServices {
     private IStartupRegistration startup;
     private volatile string fileResult = "尚未操作";
     private volatile IReadOnlyList<string> pickedFiles = [];
+    private volatile FileDropResult? dropResult;
+    private volatile bool isDropDisabled;
     private volatile string? selectedFile;
     private volatile string fileLaunchResult = "尚未操作";
     private volatile string clipboardResult = "尚未操作";
@@ -117,6 +119,22 @@ public sealed class SampleSystemServices {
     /// 取得最近一次多選的檔案路徑；取消或尚未多選時為空清單。
     /// </summary>
     public IReadOnlyList<string> PickedFiles => pickedFiles;
+
+    /// <summary>
+    /// 取得最近一次拖放的結果；尚未拖放時為 <see langword="null" />。
+    /// </summary>
+    public FileDropResult? DropResult => dropResult;
+
+    /// <summary>
+    /// 取得或設定一個值，用以指出拖放區是否停用。
+    /// </summary>
+    public bool IsDropDisabled {
+        get => isDropDisabled;
+        set {
+            isDropDisabled = value;
+            RaiseChanged();
+        }
+    }
 
     /// <summary>
     /// 取得最近一次選取或拖入的檔案；取消選取時為 <see langword="null" />。
@@ -480,6 +498,19 @@ public sealed class SampleSystemServices {
     }
 
     private sealed record StartupPreference(bool StartMinimized);
+
+    /// <summary>
+    /// 記錄拖放區回報的結果。
+    /// </summary>
+    /// <param name="result">拖放結果。</param>
+    public void SetDropResult(FileDropResult result) {
+        dropResult = result;
+        if (result.Accepted.FirstOrDefault(item => !item.IsFolder) is { } file) {
+            SelectFile(file.Path);
+        }
+
+        RaiseChanged();
+    }
 
     private void SetFileResult(string? path) {
         pickedFiles = [];

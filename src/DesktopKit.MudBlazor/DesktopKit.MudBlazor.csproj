@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <Description>桌面 App 的 MudBlazor 共用套件，提供共用調色盤、主題模式偏好與切換選單、基底 CSS、版面骨架與頁面標題、設定頁共用區塊（外觀、關閉行為、開機自動啟動）、關於與診斷區塊、忙碌指示與作業進度清單。</Description>
+    <Description>桌面 App 的 MudBlazor 共用套件，提供共用調色盤、主題模式偏好與切換選單、基底 CSS、版面骨架與頁面標題、設定頁共用區塊（外觀、關閉行為、開機自動啟動）、關於與診斷區塊、忙碌指示與作業進度清單，以及檔案拖放區。</Description>
     <!-- RS0041 只會回報 Razor 產生的 BuildRenderTree（產生碼不啟用 nullable），開發者撰寫的成員仍受檢查。 -->
     <NoWarn>$(NoWarn);RS0041</NoWarn>
   </PropertyGroup>

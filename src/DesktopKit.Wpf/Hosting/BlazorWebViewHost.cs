@@ -32,6 +32,8 @@ public sealed partial class BlazorWebViewHost : IDisposable {
     private readonly WebViewHostOptions options;
     private readonly ILogger<BlazorWebViewHost> logger;
     private readonly IPromptPresenterRegistry? promptRegistry;
+    private readonly IFileDropRegistry? fileDropRegistry;
+    private readonly WebViewFileDropReceiver? fileDropReceiver;
     private readonly WebViewGraphicsExceptionPolicy graphicsPolicy;
     private readonly WebViewRebuildScheduler scheduler;
     private readonly WebViewRouteRestorer routeRestorer;
@@ -75,6 +77,12 @@ public sealed partial class BlazorWebViewHost : IDisposable {
 
         // 未使用確認對話框的 App 不會註冊，取得 null 時略過強制登出。此處屬應用程式組裝層，只在建構時解析一次。
         promptRegistry = services.GetService<IPromptPresenterRegistry>();
+
+        // 沒有註冊拖放登錄服務的 App 不接收拖放，容器的屬性與事件維持原狀。
+        fileDropRegistry = services.GetService<IFileDropRegistry>();
+        if (fileDropRegistry is not null) {
+            fileDropReceiver = new WebViewFileDropReceiver(container, () => view, fileDropRegistry, this.logger);
+        }
 
         TimeProvider timeProvider = TimeProvider.System;
         graphicsPolicy = new WebViewGraphicsExceptionPolicy(timeProvider);
@@ -239,6 +247,11 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         return true;
     }
 
+    /// <summary>
+    /// 取得一個值，用以指出宿主目前是否在容器上接收檔案拖放。
+    /// </summary>
+    internal bool IsReceivingFileDrop => fileDropReceiver?.IsAttached ?? false;
+
     /// <inheritdoc />
     public void Dispose() {
         if (disposed) {
@@ -247,6 +260,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
 
         disposed = true;
         scheduler.Stop();
+        fileDropReceiver?.Dispose();
         recoverySources?.Dispose();
         if (ownerWindow is not null) {
             ownerWindow.Closed -= OnOwnerClosed;
@@ -591,6 +605,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
 
         public void DetachPrompts() {
             host.promptRegistry?.DetachAll();
+            host.fileDropRegistry?.DetachAll();
         }
 
         public ValueTask DisposeAsync(BlazorWebView target) {

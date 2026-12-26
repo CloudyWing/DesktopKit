@@ -1,1 +1,50 @@
 #nullable enable
+CloudyWing.DesktopKit.MudBlazor.FileDropRejection
+CloudyWing.DesktopKit.MudBlazor.FileDropRejection.<Clone>$() -> CloudyWing.DesktopKit.MudBlazor.FileDropRejection!
+CloudyWing.DesktopKit.MudBlazor.FileDropRejection.Equals(CloudyWing.DesktopKit.MudBlazor.FileDropRejection? other) -> bool
+CloudyWing.DesktopKit.MudBlazor.FileDropRejection.FileDropRejection() -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropRejection.Name.get -> string!
+CloudyWing.DesktopKit.MudBlazor.FileDropRejection.Name.init -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropRejection.Reason.get -> CloudyWing.DesktopKit.MudBlazor.FileDropRejectionReason
+CloudyWing.DesktopKit.MudBlazor.FileDropRejection.Reason.init -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropRejectionReason
+CloudyWing.DesktopKit.MudBlazor.FileDropRejectionReason.ExtensionNotAllowed = 0 -> CloudyWing.DesktopKit.MudBlazor.FileDropRejectionReason
+CloudyWing.DesktopKit.MudBlazor.FileDropRejectionReason.FolderNotAllowed = 1 -> CloudyWing.DesktopKit.MudBlazor.FileDropRejectionReason
+CloudyWing.DesktopKit.MudBlazor.FileDropRejectionReason.PathUnavailable = 2 -> CloudyWing.DesktopKit.MudBlazor.FileDropRejectionReason
+CloudyWing.DesktopKit.MudBlazor.FileDropResult
+CloudyWing.DesktopKit.MudBlazor.FileDropResult.<Clone>$() -> CloudyWing.DesktopKit.MudBlazor.FileDropResult!
+CloudyWing.DesktopKit.MudBlazor.FileDropResult.Accepted.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.FileDropItem!>!
+CloudyWing.DesktopKit.MudBlazor.FileDropResult.Accepted.init -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropResult.Equals(CloudyWing.DesktopKit.MudBlazor.FileDropResult? other) -> bool
+CloudyWing.DesktopKit.MudBlazor.FileDropResult.FileDropResult() -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropResult.Rejected.get -> System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.MudBlazor.FileDropRejection!>!
+CloudyWing.DesktopKit.MudBlazor.FileDropResult.Rejected.init -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropZone
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.AllowedExtensions.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.AllowedExtensions.set -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.AllowFolders.get -> bool
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.AllowFolders.set -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.ChildContent.set -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.Class.get -> string?
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.Class.set -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.Disabled.get -> bool
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.Disabled.set -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.DisposeAsync() -> System.Threading.Tasks.ValueTask
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.DragOverClass.get -> string?
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.DragOverClass.set -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.FileDropZone() -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.OnDropped.get -> Microsoft.AspNetCore.Components.EventCallback<CloudyWing.DesktopKit.MudBlazor.FileDropResult!>
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.OnDropped.set -> void
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.Text.get -> string?
+CloudyWing.DesktopKit.MudBlazor.FileDropZone.Text.set -> void
+override CloudyWing.DesktopKit.MudBlazor.FileDropRejection.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.MudBlazor.FileDropRejection.GetHashCode() -> int
+override CloudyWing.DesktopKit.MudBlazor.FileDropRejection.ToString() -> string!
+override CloudyWing.DesktopKit.MudBlazor.FileDropResult.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.MudBlazor.FileDropResult.GetHashCode() -> int
+override CloudyWing.DesktopKit.MudBlazor.FileDropResult.ToString() -> string!
+static CloudyWing.DesktopKit.MudBlazor.FileDropRejection.operator !=(CloudyWing.DesktopKit.MudBlazor.FileDropRejection? left, CloudyWing.DesktopKit.MudBlazor.FileDropRejection? right) -> bool
+static CloudyWing.DesktopKit.MudBlazor.FileDropRejection.operator ==(CloudyWing.DesktopKit.MudBlazor.FileDropRejection? left, CloudyWing.DesktopKit.MudBlazor.FileDropRejection? right) -> bool
+static CloudyWing.DesktopKit.MudBlazor.FileDropResult.operator !=(CloudyWing.DesktopKit.MudBlazor.FileDropResult? left, CloudyWing.DesktopKit.MudBlazor.FileDropResult? right) -> bool
+static CloudyWing.DesktopKit.MudBlazor.FileDropResult.operator ==(CloudyWing.DesktopKit.MudBlazor.FileDropResult? left, CloudyWing.DesktopKit.MudBlazor.FileDropResult? right) -> bool

@@ -31,6 +31,8 @@ host.Start();
 - 選項不合法時，建構 `BlazorWebViewHost` 會擲出例外。`Start()` 只能呼叫一次。
 - 視窗關閉時呼叫 `host.Dispose()`，會取消對系統事件的訂閱。
 
+容器註冊了 `IFileDropRegistry` 且頁面上有登記的拖放目標時，宿主在 `WebViewHost` 容器上接收檔案拖放，WebView 重建時舊的目標一併取消登記。用法見「[元件說明](shell-and-components.md#元件說明)」的 `FileDropZone`。
+
 外部連結的處理方式由 `ExternalLinkMode` 決定。App 自身網域內的導覽不受影響。
 
 | 值 | 行為 |

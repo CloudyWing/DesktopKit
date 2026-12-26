@@ -82,6 +82,23 @@ public static class CoreServiceCollectionExtensions {
     }
 
     /// <summary>
+    /// 註冊檔案拖放的登錄服務 <see cref="IFileDropRegistry" />。已註冊同型別的服務時不會覆蓋。
+    /// </summary>
+    /// <remarks>
+    /// 只註冊登錄服務；沒有元件登錄目標時，宿主不接收檔案拖放。UI 套件的註冊方法已包含此服務。
+    /// </remarks>
+    /// <param name="services">服務集合。</param>
+    /// <returns>服務集合。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="services" /> 為 <see langword="null" />。</exception>
+    public static IServiceCollection AddDesktopKitFileDrop(this IServiceCollection services) {
+        ArgumentNullException.ThrowIfNull(services);
+
+        services.TryAddSingleton<IFileDropRegistry, FileDropRegistry>();
+
+        return services;
+    }
+
+    /// <summary>
     /// 註冊畫面內通知與確認對話框的核心服務。已註冊同型別的服務時不會覆蓋。
     /// </summary>
     /// <remarks>

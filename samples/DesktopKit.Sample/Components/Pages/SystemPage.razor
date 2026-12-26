@@ -7,7 +7,7 @@
 @inject IStoreLicenseService StoreLicense
 
 <MudStack Spacing="4" Class="page-stack">
-    <PageHeading Title="系統服務" Description="示範檔案對話框、剪貼簿、通知、外部啟動與作業期間不睡眠。" />
+    <PageHeading Title="系統服務" Description="示範檔案對話框、檔案拖放、剪貼簿、通知、外部啟動與作業期間不睡眠。" />
 
     <MudPaper Elevation="0" Outlined="true" Class="pa-4">
         <MudStack Spacing="2">
@@ -32,6 +32,33 @@
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.ReadTextAsync())">讀取文字</MudButton>
             </MudStack>
             <MudText Typo="Typo.body2">@Services.ClipboardResult</MudText>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Elevation="0" Outlined="true" Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">拖放檔案</MudText>
+            <FileDropZone AllowedExtensions="@DropExtensions" Disabled="@Services.IsDropDisabled"
+                          Text="將 .txt、.xlsx 檔案或資料夾拖曳到這裡" OnDropped="Services.SetDropResult" />
+            <MudSwitch T="bool" Color="Color.Primary" Label="停用拖放區" Value="@Services.IsDropDisabled"
+                       ValueChanged="@(value => Services.IsDropDisabled = value)" />
+            @if (Services.DropResult is not { } drop) {
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">尚未放入檔案。</MudText>
+            } else {
+                <MudText Typo="Typo.body2">已接受 @drop.Accepted.Count 個，未接受 @drop.Rejected.Count 個</MudText>
+                @foreach (FileDropItem item in drop.Accepted.Take(MaxListedItems)) {
+                    <MudText Typo="Typo.body2">@item.Path</MudText>
+                }
+                @if (drop.Accepted.Count > MaxListedItems) {
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary">另有 @(drop.Accepted.Count - MaxListedItems) 筆</MudText>
+                }
+                @foreach (FileDropRejection rejection in drop.Rejected.Take(MaxListedItems)) {
+                    <MudText Typo="Typo.body2" Color="Color.Warning">@rejection.Name：@ReasonText(rejection.Reason)</MudText>
+                }
+                @if (drop.Rejected.Count > MaxListedItems) {
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary">另有 @(drop.Rejected.Count - MaxListedItems) 筆</MudText>
+                }
+            }
         </MudStack>
     </MudPaper>
 
@@ -139,6 +166,8 @@
 @code {
     private const int MaxListedItems = 20;
 
+    private static readonly string[] DropExtensions = [".txt", ".xlsx"];
+
     private StoreAppLicenseResult? license;
     private bool isLicenseLoading;
     private bool isPurchasing;
@@ -190,6 +219,12 @@
             return Distribution.SimulatePackaged ? "MSIX 版（模擬）" : "Velopack 版";
         }
     }
+
+    private static string ReasonText(FileDropRejectionReason reason) => reason switch {
+        FileDropRejectionReason.ExtensionNotAllowed => "不接受這個類型的檔案。",
+        FileDropRejectionReason.FolderNotAllowed => "不接受資料夾。",
+        _ => "取不到檔案路徑，請先存到電腦再拖曳。"
+    };
 
     protected override async Task OnInitializedAsync() {
         Services.Changed += OnServicesChanged;

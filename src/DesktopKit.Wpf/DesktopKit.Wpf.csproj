@@ -4,7 +4,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Description>桌面 App 的 WPF 宿主共用套件，提供 BlazorWebView 宿主、WebView 權限預設拒絕、WebView 重建、單一執行個體與啟動參數傳遞、啟動失敗處理、標題列深淺色、系統匣、關閉流程、全域未處理例外攔截，以及系統服務實作（檔案對話框、剪貼簿、外部啟動、系統匣通知）、開機啟動、啟動時最小化、工作目錄修正、視窗位置記憶與作業期間防止睡眠。只支援 Windows。</Description>
+    <Description>桌面 App 的 WPF 宿主共用套件，提供 BlazorWebView 宿主、WebView 權限預設拒絕、WebView 重建、單一執行個體與啟動參數傳遞、啟動失敗處理、標題列深淺色、系統匣、關閉流程、全域未處理例外攔截，以及系統服務實作（檔案對話框（含多選）、剪貼簿、外部啟動與開啟本機檔案、Store 授權查詢與購買、系統匣通知）、檔案拖放接收、開機啟動、啟動時最小化、工作目錄修正、視窗位置記憶與作業期間防止睡眠。只支援 Windows。</Description>
   </PropertyGroup>
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
