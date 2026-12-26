@@ -3,8 +3,6 @@
     <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Description>桌面 App 的 Microsoft Store 共用套件，提供 MSIX 套件身分偵測與 Store 授權與商品資訊查詢，不依賴 WPF，主控台程式也可以使用。Store 查詢尚未用真實 Store 驗證。只支援 Windows。</Description>
-    <!-- 0.4.0 之前沒有此套件，基準版本改為 0.4.0 以上時刪除本行 -->
-    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CloudyWing.DesktopKit.Wpf.Tests" />
