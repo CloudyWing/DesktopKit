@@ -92,7 +92,8 @@ public sealed partial class WpfFileDialogService : IFileDialogService, IMultiFil
             FileDialogFilterFormatter.Format(options.Filters),
             ExistingDirectoryOrNull(options.InitialDirectory),
             options.SuggestedFileName,
-            FileDialogFilterFormatter.NormalizeDefaultExtension(options.DefaultExtension)
+            FileDialogFilterFormatter.NormalizeDefaultExtension(options.DefaultExtension),
+            options.IsOverwritePromptEnabled
         );
         return ShowAsync(() => runner.ShowSaveFile(request), cancellationToken);
     }

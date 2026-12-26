@@ -53,7 +53,7 @@ internal sealed class WpfDialogRunner : IDialogRunner {
     internal static SaveFileDialog CreateSaveDialog(SaveFileDialogRequest request) {
         SaveFileDialog dialog = new() {
             AddExtension = true,
-            OverwritePrompt = true,
+            OverwritePrompt = request.IsOverwritePromptEnabled,
             CheckPathExists = true
         };
         ApplyCommon(dialog, request.Title, request.Filter, request.InitialDirectory);

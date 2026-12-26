@@ -77,7 +77,15 @@ public sealed class WpfFileDialogServiceTests {
 
         await sut.PickSaveFileAsync(options);
 
-        Assert.That(runner.SaveRequests.Single(), Is.EqualTo(new SaveFileDialogRequest("另存", "JSON|*.json", null, "a.json", "json")));
+        Assert.That(runner.SaveRequests.Single(), Is.EqualTo(new SaveFileDialogRequest("另存", "JSON|*.json", null, "a.json", "json", true)));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task PickSaveFileAsync_OverwritePromptOption_IsPassedToRunnerAsync(bool isOverwritePromptEnabled) {
+        await sut.PickSaveFileAsync(new SaveFilePickerOptions { IsOverwritePromptEnabled = isOverwritePromptEnabled });
+
+        Assert.That(runner.SaveRequests.Single().IsOverwritePromptEnabled, Is.EqualTo(isOverwritePromptEnabled));
     }
 
     [Test]
@@ -300,6 +308,17 @@ public sealed class WpfFileDialogServiceTests {
         Microsoft.Win32.OpenFileDialog dialog = WpfDialogRunner.CreateOpenDialog(new OpenFileDialogRequest(null, null, null, null), multiselect);
 
         Assert.That(dialog.Multiselect, Is.EqualTo(multiselect));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    [Apartment(ApartmentState.STA)]
+    public void CreateSaveDialog_OverwritePrompt_FollowsRequest(bool isOverwritePromptEnabled) {
+        SaveFileDialogRequest request = new(null, null, null, null, null, isOverwritePromptEnabled);
+
+        Microsoft.Win32.SaveFileDialog dialog = WpfDialogRunner.CreateSaveDialog(request);
+
+        Assert.That(dialog.OverwritePrompt, Is.EqualTo(isOverwritePromptEnabled));
     }
 
     private sealed class FakeRunner : IDialogRunner {

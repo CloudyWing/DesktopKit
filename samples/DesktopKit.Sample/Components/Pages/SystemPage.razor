@@ -18,6 +18,7 @@
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFilesAsync())">選取多個檔案</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFolderAsync())">選資料夾</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickSaveFileAsync())">另存新檔</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickSaveFileAsync(false))">另存新檔（不詢問取代）</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFileFromBackgroundAsync())">5 秒後從背景執行緒開啟檔案</MudButton>
             </MudStack>
             <MudText Typo="Typo.body2">@Services.FileResult</MudText>

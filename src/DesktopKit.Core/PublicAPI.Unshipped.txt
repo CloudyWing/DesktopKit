@@ -32,6 +32,8 @@ CloudyWing.DesktopKit.Core.IMultiFileDialogService.PickFilesAsync(CloudyWing.Des
 CloudyWing.DesktopKit.Core.IStoreQueryService
 CloudyWing.DesktopKit.Core.IStoreQueryService.GetAppLicenseAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.StoreAppLicenseResult!>!
 CloudyWing.DesktopKit.Core.IStoreQueryService.GetProductInfoAsync(string! storeId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.StoreProductInfoResult!>!
+CloudyWing.DesktopKit.Core.SaveFilePickerOptions.IsOverwritePromptEnabled.get -> bool
+CloudyWing.DesktopKit.Core.SaveFilePickerOptions.IsOverwritePromptEnabled.init -> void
 CloudyWing.DesktopKit.Core.StoreProductInfo
 CloudyWing.DesktopKit.Core.StoreProductInfo.<Clone>$() -> CloudyWing.DesktopKit.Core.StoreProductInfo!
 CloudyWing.DesktopKit.Core.StoreProductInfo.Description.get -> string!

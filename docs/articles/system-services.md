@@ -62,7 +62,7 @@ if (path is null) {
 - `FileTypeFilter` 的副檔名含前置點，空清單代表所有檔案。`InitialDirectory` 不存在時由實作忽略，`Title` 與 `SuggestedFileName` 未設定時使用系統預設。
 - 開啟檔案與另存新檔都可用 `SuggestedFileName` 預先填入檔名。只填檔名，資料夾由 `InitialDirectory` 指定。欄位已有完整路徑時，以 `Path.GetDirectoryName` 與 `Path.GetFileName` 拆開後分別傳入。
 - `TrySetTextAsync` 成功回傳 `true`，剪貼簿被其他程式占用等失敗時回傳 `false`；`TryGetTextAsync` 在沒有文字或無法讀取時回傳 `null`。剪貼簿失敗不擲出例外；`text` 為 `null` 時擲出 `ArgumentNullException`，權杖取消時擲出 `OperationCanceledException`，`Application` 尚未建立時擲出 `InvalidOperationException`。
-- 介面不處理多選與覆寫提示，覆寫提示由實作使用的系統對話框決定。
+- 另存新檔選到已存在的檔案時，系統對話框預設詢問是否取代。`SaveFilePickerOptions.IsOverwritePromptEnabled` 設為 `false` 時不詢問，回傳的路徑可能指向既有檔案，由 App 決定覆寫、改用其他檔名或取消儲存。
 
 `WpfFileDialogService` 與 `WpfClipboardService` 的行為如下。
 

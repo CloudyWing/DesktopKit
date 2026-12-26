@@ -270,12 +270,16 @@ public sealed class SampleSystemServices {
     /// <summary>
     /// 顯示另存新檔對話框。
     /// </summary>
-    public async Task PickSaveFileAsync() {
+    /// <param name="isOverwritePromptEnabled">
+    /// 若要在選到既有檔案時詢問是否取代，則為 <see langword="true" />；否則為 <see langword="false" />。
+    /// </param>
+    public async Task PickSaveFileAsync(bool isOverwritePromptEnabled = true) {
         SetFileResult(await files.PickSaveFileAsync(new SaveFilePickerOptions {
             Title = "另存新檔",
             Filters = [new FileTypeFilter { Description = "JSON 檔案", Extensions = [".json"] }],
             SuggestedFileName = "sample.json",
-            DefaultExtension = ".json"
+            DefaultExtension = ".json",
+            IsOverwritePromptEnabled = isOverwritePromptEnabled
         }));
     }
 

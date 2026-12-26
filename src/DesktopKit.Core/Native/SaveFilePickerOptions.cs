@@ -36,6 +36,14 @@ public sealed record SaveFilePickerOptions {
     public string? DefaultExtension { get; init; }
 
     /// <summary>
+    /// 取得一個值，用以指出選到已存在的檔案時，系統對話框是否詢問要取代。預設為 <see langword="true" />。
+    /// </summary>
+    /// <remarks>
+    /// 設為 <see langword="false" /> 時，回傳的路徑可能指向既有檔案，由呼叫端處理檔案已存在的情況。
+    /// </remarks>
+    public bool IsOverwritePromptEnabled { get; init; } = true;
+
+    /// <summary>
     /// 比較兩個選項是否相等：各屬性相同，且篩選清單的內容依序相同（不比較清單的參考）。
     /// </summary>
     /// <param name="other">要比較的選項。</param>
@@ -46,7 +54,8 @@ public sealed record SaveFilePickerOptions {
             && Filters.SequenceEqual(other.Filters)
             && string.Equals(InitialDirectory, other.InitialDirectory, StringComparison.Ordinal)
             && string.Equals(SuggestedFileName, other.SuggestedFileName, StringComparison.Ordinal)
-            && string.Equals(DefaultExtension, other.DefaultExtension, StringComparison.Ordinal);
+            && string.Equals(DefaultExtension, other.DefaultExtension, StringComparison.Ordinal)
+            && IsOverwritePromptEnabled == other.IsOverwritePromptEnabled;
     }
 
     /// <summary>
@@ -63,6 +72,7 @@ public sealed record SaveFilePickerOptions {
         hash.Add(InitialDirectory, StringComparer.Ordinal);
         hash.Add(SuggestedFileName, StringComparer.Ordinal);
         hash.Add(DefaultExtension, StringComparer.Ordinal);
+        hash.Add(IsOverwritePromptEnabled);
         return hash.ToHashCode();
     }
 }
