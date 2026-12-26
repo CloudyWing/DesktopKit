@@ -14,6 +14,8 @@ namespace CloudyWing.DesktopKit.Store;
 /// 任何 COM 或 WinRT 例外與逾時都回傳失敗狀態，不重試。實作尚未用真實 Store 驗證。
 /// </remarks>
 public sealed partial class WindowsStoreQueryService : IStoreQueryService {
+    private const int PerpetualExpirationYear = 9999;
+
     private readonly IPackageIdentity packageIdentity;
     private readonly IStoreQueryGateway gateway;
     private readonly Func<CancellationToken, Task<nint>>? ownerWindowProvider;
@@ -59,11 +61,12 @@ public sealed partial class WindowsStoreQueryService : IStoreQueryService {
             StoreLicenseSnapshot snapshot = await gateway.GetAppLicenseAsync(ownerWindow, cancellationToken).ConfigureAwait(false);
             List<StoreAddOnLicense> addOns = [];
             foreach (StoreAddOnSnapshot addOn in snapshot.AddOns.OrderBy(item => item.SkuStoreId, StringComparer.Ordinal)) {
-                DateTimeOffset? expiration = addOn.ExpirationDate == DateTimeOffset.MaxValue ? null : addOn.ExpirationDate;
+                // Store 以 9999 年 12 月 31 日表示沒有期限，時間部分不固定，因此只比較年份。
+                bool isPerpetual = addOn.ExpirationDate.UtcDateTime.Year == PerpetualExpirationYear;
                 addOns.Add(new StoreAddOnLicense {
                     SkuStoreId = addOn.SkuStoreId,
                     IsActive = addOn.IsActive,
-                    ExpirationDate = expiration
+                    ExpirationDate = isPerpetual ? null : addOn.ExpirationDate
                 });
             }
 

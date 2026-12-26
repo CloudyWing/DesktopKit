@@ -298,7 +298,7 @@ if (license.Status == StoreServiceStatus.Available) {
 StorePurchaseResult purchase = await storeLicense.RequestPurchaseAsync("9XXXXXXXXXXX", cancellationToken);
 ```
 
-- `GetAppLicenseAsync` 的 `Status` 為 `Available` 時才有授權資料，`Unavailable` 表示沒有套件身分，`Failed` 表示呼叫 Store 失敗。`AddOnLicenses` 依 SKU Store ID 排序，`ExpirationDate` 為 `null` 代表永久授權。
+- `GetAppLicenseAsync` 的 `Status` 為 `Available` 時才有授權資料，`Unavailable` 表示沒有套件身分，`Failed` 表示呼叫 Store 失敗（例如逾時）。離線時由 Windows 回傳裝置上快取的授權。尚未購買不是失敗，`Status` 為 `Available`、`IsActive` 為 `false`。`AddOnLicenses` 依 SKU Store ID 排序，`ExpirationDate` 為 `null` 代表永久授權。
 - `RequestPurchaseAsync` 的 `storeId` 是 Add-on SKU 的 Store ID，會開啟 Store 的購買對話框。結果為 `Succeeded`、`AlreadyPurchased`、`NotPurchased`（使用者取消或未完成）、`NetworkError`、`ServerError`、`Unavailable`（沒有套件身分）或 `Failed`。
 - 授權查詢與購買不寫入使用者資料，App 依結果自行決定開放的功能。沒有套件身分（例如 Velopack 版或開發時）時一律為 `Unavailable`。
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
 using CloudyWing.DesktopKit.Core;
 using CloudyWing.DesktopKit.Store;
@@ -85,6 +86,18 @@ public sealed class WindowsStoreQueryServiceTests {
             Assert.That(result.AddOnLicenses[1].ExpirationDate, Is.Null);
             Assert.That(result.AddOnLicenses[1].IsActive, Is.True);
         }
+    }
+
+    [TestCase("9999-12-31T00:00:00Z")]
+    [TestCase("9999-12-31T00:00:00+08:00")]
+    [TestCase("9999-12-31T15:59:59.9999999-08:00")]
+    public async Task GetAppLicenseAsync_PerpetualAddOn_ExpirationIsNullAsync(string expiration) {
+        DateTimeOffset value = DateTimeOffset.Parse(expiration, CultureInfo.InvariantCulture);
+        gateway.License = new StoreLicenseSnapshot(true, false, [new StoreAddOnSnapshot("A-sku", true, value)]);
+
+        StoreAppLicenseResult result = await sut.GetAppLicenseAsync();
+
+        Assert.That(result.AddOnLicenses.Single().ExpirationDate, Is.Null);
     }
 
     [Test]
