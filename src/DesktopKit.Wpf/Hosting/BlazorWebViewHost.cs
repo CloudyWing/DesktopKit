@@ -38,6 +38,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
     private readonly WebViewGraphicsExceptionPolicy graphicsPolicy;
     private readonly WebViewRebuildScheduler scheduler;
     private readonly WebViewRouteRestorer routeRestorer;
+    private readonly DisplayChangeEvaluator displayEvaluator;
     private readonly Dictionary<BlazorWebView, ViewHooks> hooks = [];
     private volatile BlazorWebView? view;
     private BlazorWebView? pendingView;
@@ -108,6 +109,13 @@ public sealed partial class BlazorWebViewHost : IDisposable {
             ],
             this.logger
         );
+        displayEvaluator = new DisplayChangeEvaluator(
+            DisplayConfiguration.TryRead,
+            () => FindCurrentCompositionControl() is { IsVisible: true },
+            () => FindCurrentCompositionControl() is { } control
+                ? CompositionFrameSource.ReadFrontBufferAvailable(control)
+                : null
+        );
         scheduler = new WebViewRebuildScheduler(
             timeProvider,
             options.Recovery.DebounceDelay,
@@ -116,7 +124,9 @@ public sealed partial class BlazorWebViewHost : IDisposable {
             CanRebuild,
             rebuilder.RebuildAsync,
             action => container.Dispatcher.BeginInvoke(action),
-            this.logger
+            this.logger,
+            displayEvaluator.Evaluate,
+            RecheckFrames
         );
     }
 
@@ -141,7 +151,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
 
         recoverySources = new WebViewRecoverySources(
             options.Recovery.Triggers,
-            reason => scheduler.Trigger(reason),
+            (reason, isCheckRequired) => scheduler.Trigger(reason, false, isCheckRequired),
             logger
         );
         SubscribeWindowRestore();
@@ -348,6 +358,10 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         return null;
     }
 
+    private WebView2CompositionControl? FindCurrentCompositionControl() {
+        return view is { } current ? FindCompositionControl(current) : null;
+    }
+
     private async Task<bool> NavigateCoreAsync(string route) {
         // 此方法的續行只記錄並回傳結果，不存取 WPF 物件；await 不加 ConfigureAwait(false)，使導覽完成後的續行與呼叫端的內容一致。
         bool navigated = await RunOnDispatcherAsync(container.Dispatcher, () => NavigateOnUiThreadAsync(route));
@@ -404,6 +418,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         container.Children.Add(newView);
         view = newView;
         pendingView = null;
+        displayEvaluator.CaptureBaseline();
         return newView;
     }
 
@@ -443,7 +458,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
             return;
         }
 
-        restoreTrigger.OnVisibilityChanged(isVisible, scheduler.Trigger);
+        restoreTrigger.OnVisibilityChanged(isVisible, (reason, skipDelay) => scheduler.Trigger(reason, skipDelay));
     }
 
     // WebView2CompositionControl 在視窗最小化的狀態下 Loaded 時無法建立 Direct3D 裝置而擲出例外。
@@ -474,6 +489,7 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         isAttachDeferred = false;
         if (!disposed && !ownerClosed && view is { } deferred && !container.Children.Contains(deferred)) {
             container.Children.Add(deferred);
+            displayEvaluator.CaptureBaseline();
         }
     }
 

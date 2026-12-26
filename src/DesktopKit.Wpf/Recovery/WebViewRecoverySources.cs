@@ -10,17 +10,18 @@ namespace CloudyWing.DesktopKit.Wpf;
 /// <remarks>
 /// <see cref="SystemEvents" /> 是靜態事件，未取消訂閱會洩漏持有處理常式的物件，因此釋放時必須取消。
 /// 事件在 UI 執行緒以外的執行緒觸發，<c>trigger</c> 必須是執行緒安全的。沒有勾選的來源完全不訂閱。
+/// <c>trigger</c> 的第二個參數指出這次觸發是否要先判斷需要重建才重建，只有顯示設定變更為 <see langword="true" />。
 /// </remarks>
 internal sealed partial class WebViewRecoverySources : IDisposable {
     private readonly RecoveryTriggers triggers;
-    private readonly Action<string> trigger;
+    private readonly Action<string, bool> trigger;
     private readonly ILogger logger;
     private readonly SessionSwitchEventHandler? sessionSwitchHandler;
     private readonly PowerModeChangedEventHandler? powerModeHandler;
     private readonly EventHandler? displaySettingsHandler;
     private int disposed;
 
-    internal WebViewRecoverySources(RecoveryTriggers triggers, Action<string> trigger, ILogger logger) {
+    internal WebViewRecoverySources(RecoveryTriggers triggers, Action<string, bool> trigger, ILogger logger) {
         ArgumentNullException.ThrowIfNull(trigger);
         ArgumentNullException.ThrowIfNull(logger);
 
@@ -62,7 +63,7 @@ internal sealed partial class WebViewRecoverySources : IDisposable {
             return;
         }
 
-        trigger("process-failed:" + kind);
+        trigger("process-failed:" + kind, false);
     }
 
     public void Dispose() {
@@ -86,19 +87,19 @@ internal sealed partial class WebViewRecoverySources : IDisposable {
     private void OnSessionSwitch(object sender, SessionSwitchEventArgs e) {
         RecoveryTriggers flag = RecoveryTriggerMap.FromSessionSwitch(e.Reason);
         if (RecoveryTriggerMap.IsEnabled(triggers, flag)) {
-            trigger(flag.ToString());
+            trigger(flag.ToString(), false);
         }
     }
 
     private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e) {
         RecoveryTriggers flag = RecoveryTriggerMap.FromPowerMode(e.Mode);
         if (RecoveryTriggerMap.IsEnabled(triggers, flag)) {
-            trigger(flag.ToString());
+            trigger(flag.ToString(), false);
         }
     }
 
-    private void OnDisplaySettingsChanged(object? sender, EventArgs e) {
-        trigger(RecoveryTriggers.DisplaySettingsChanged.ToString());
+    internal void OnDisplaySettingsChanged(object? sender, EventArgs e) {
+        trigger(RecoveryTriggers.DisplaySettingsChanged.ToString(), true);
     }
 
     [LoggerMessage(EventId = 4161, Level = LogLevel.Information, Message = "WebView2 程序失敗（{Kind}），不重建。")]

@@ -99,6 +99,15 @@ internal sealed class CompositionFrameSource : IFrameSource {
     }
 
     /// <summary>
+    /// 讀取控制項呈現用影像的前景緩衝是否可用，不需要先建立來源。
+    /// </summary>
+    /// <param name="control">承載畫面的控制項。</param>
+    /// <returns>讀不到影像欄位時為 <see langword="null" />。</returns>
+    internal static bool? ReadFrontBufferAvailable(object control) {
+        return ReadField(control, "_d3dImage") is D3DImage target ? target.IsFrontBufferAvailable : null;
+    }
+
+    /// <summary>
     /// 建立讀取影像已收到影格數的委派。
     /// </summary>
     /// <param name="image">控制項用來呈現的影像。</param>
