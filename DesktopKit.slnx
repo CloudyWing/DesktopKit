@@ -7,6 +7,7 @@
     <File Path="README.md" />
     <File Path="LICENSE.md" />
     <File Path="build/Test-PackageDependencies.ps1" />
+    <File Path="build/Test-TemplateMsixProperties.ps1" />
     <File Path=".github/workflows/ci.yml" />
     <File Path=".github/workflows/release.yml" />
     <File Path=".github/dependabot.yml" />
