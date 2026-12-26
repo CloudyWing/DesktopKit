@@ -95,11 +95,15 @@ CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Factory.get -> System.Func<C
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Factory.set -> void
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Height.get -> double
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Height.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.IconUri.get -> System.Uri?
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.IconUri.set -> void
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.MainWindowStepOptions() -> void
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.MinHeight.get -> double
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.MinHeight.set -> void
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.MinWidth.get -> double
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.MinWidth.set -> void
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.StartupLocation.get -> System.Windows.WindowStartupLocation
+CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.StartupLocation.set -> void
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Title.get -> string?
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.Title.set -> void
 CloudyWing.DesktopKit.Hosting.MainWindowStepOptions.TitleBarFollowsTheme.get -> bool

@@ -1,6 +1,4 @@
 #nullable enable
-CloudyWing.DesktopKit.Core.FilePickerOptions.SuggestedFileName.get -> string?
-CloudyWing.DesktopKit.Core.FilePickerOptions.SuggestedFileName.init -> void
 CloudyWing.DesktopKit.Core.FileDropData
 CloudyWing.DesktopKit.Core.FileDropData.<Clone>$() -> CloudyWing.DesktopKit.Core.FileDropData!
 CloudyWing.DesktopKit.Core.FileDropData.Equals(CloudyWing.DesktopKit.Core.FileDropData? other) -> bool

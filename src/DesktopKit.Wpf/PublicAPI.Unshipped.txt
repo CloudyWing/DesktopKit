@@ -1,6 +1,4 @@
 #nullable enable
-CloudyWing.DesktopKit.Wpf.WebViewPermissions.LocalNetwork = 8192 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
-CloudyWing.DesktopKit.Wpf.WebViewPermissions.LoopbackNetwork = 16384 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
 CloudyWing.DesktopKit.Wpf.ExternalLauncherOptions.AllowedFileExtensions.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
 CloudyWing.DesktopKit.Wpf.ExternalLauncherOptions.AllowedFileExtensions.set -> void
 CloudyWing.DesktopKit.Wpf.ShellExternalLauncher.OpenFileAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<CloudyWing.DesktopKit.Core.ExternalLaunchStatus>!
