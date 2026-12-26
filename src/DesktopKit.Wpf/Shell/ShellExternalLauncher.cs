@@ -220,7 +220,8 @@ public sealed partial class ShellExternalLauncher : IExternalLauncher, IFileLaun
         } catch (Exception exception) when (
             exception is Win32Exception or InvalidOperationException or PlatformNotSupportedException or FileNotFoundException
         ) {
-            LogStartFailed(exception);
+            // 例外訊息含啟動的檔名與工作目錄，只記錄類型與錯誤碼。
+            LogStartFailed(exception.GetType().Name, (exception as Win32Exception)?.NativeErrorCode ?? exception.HResult);
             return ExternalLaunchStatus.Failed;
         }
     }
@@ -231,8 +232,8 @@ public sealed partial class ShellExternalLauncher : IExternalLauncher, IFileLaun
     [LoggerMessage(EventId = 4812, Level = LogLevel.Information, Message = "要開啟的資料夾不存在。")]
     private partial void LogFolderNotFound();
 
-    [LoggerMessage(EventId = 4813, Level = LogLevel.Warning, Message = "無法啟動外部目標。")]
-    private partial void LogStartFailed(Exception exception);
+    [LoggerMessage(EventId = 4813, Level = LogLevel.Warning, Message = "無法啟動外部目標，例外類型：{ExceptionType}，錯誤碼：{ErrorCode}。")]
+    private partial void LogStartFailed(string exceptionType, int errorCode);
 
     [LoggerMessage(EventId = 4814, Level = LogLevel.Information, Message = "檔案啟動被拒絕，原因類別：{Reason}。")]
     private partial void LogFileRejected(ExternalTargetRejection reason);

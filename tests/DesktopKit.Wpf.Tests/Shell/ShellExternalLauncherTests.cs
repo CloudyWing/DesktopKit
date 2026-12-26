@@ -82,6 +82,20 @@ public sealed class ShellExternalLauncherTests {
     }
 
     [Test]
+    public async Task OpenUrlAsync_StartFails_LogHasErrorCodeWithoutTargetAsync() {
+        starter.Failure = new Win32Exception(2, "An error occurred trying to start process 'https://secret.example.com/token'.");
+
+        await sut.OpenUrlAsync("https://secret.example.com/token");
+
+        ListLogger<ShellExternalLauncher>.LogEntry entry = logger.Of(LogLevel.Warning).Single(item => item.EventId.Id == 4813);
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(entry.Exception, Is.Null);
+            Assert.That(entry.Message, Does.Contain(nameof(Win32Exception)).And.Contain("2"));
+            Assert.That(entry.Message, Does.Not.Contain("secret.example.com"));
+        }
+    }
+
+    [Test]
     public async Task OpenFolderAsync_Rejected_LogDoesNotContainPathAsync() {
         ExternalLaunchStatus result = await sut.OpenFolderAsync(@"relative\secret-dir");
 

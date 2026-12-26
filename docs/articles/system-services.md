@@ -92,7 +92,7 @@ ExternalLaunchStatus folder = await launcher.OpenFolderAsync(Path.Combine(Enviro
 - `ExternalLauncherOptions.AllowedUrlSchemes` 只能是 `http` 與 `https` 的非空子集（不分大小寫），App 要限縮為只允許 `https` 時設為 `["https"]`。其他協定不開放，交給系統開啟任意協定有啟動任意程式的風險。空集合或含其他值時，建構 `ShellExternalLauncher` 擲出 `ArgumentException`。
 - 資料夾必須是完整路徑，且必須先確認是存在的目錄才交給系統，因為系統對檔案路徑會執行該檔案。相對路徑一律 `Rejected`。
 - 驗證與啟動在執行緒集區執行，網路路徑不會阻塞呼叫端。作業系統沿用既有處理序（例如已開啟的檔案總管）而不建立新處理序時，也視為 `Started`。
-- `url` 或 `path` 為 `null` 擲出 `ArgumentNullException`，權杖在啟動前已取消時，回傳的工作以取消結束，`await` 時擲出 `OperationCanceledException`。記錄只寫狀態與原因類別，不寫網址與路徑。
+- `url` 或 `path` 為 `null` 擲出 `ArgumentNullException`，權杖在啟動前已取消時，回傳的工作以取消結束，`await` 時擲出 `OperationCanceledException`。記錄只寫原因類別、例外類型與錯誤碼，不寫網址與路徑。
 
 ### 開啟檔案與在檔案總管中選取
 
