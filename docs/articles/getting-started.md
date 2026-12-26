@@ -375,7 +375,7 @@ services.AddDesktopKitUpdates("https://github.com/your-name/your-app", options =
 套件 CSS 提供下列規則：
 
 - 版面 class：`.app-layout`、`.main-content`、`.page-container`、`.page-stack`、`.page-heading`、`.content-card` 與 `.navigation-menu`，`AppLayout`、`PageHeading` 與各設定區塊使用它們。元件專用的 class 以 `dk-` 開頭。
-- 最小點擊區：按鈕、圖示按鈕與導覽連結的最小高度為 44px，按鈕的最小寬度為 44px。
+- 最小點擊區：按鈕、圖示按鈕與導覽連結的最小高度為 44px，按鈕的最小寬度為 44px。日期選擇器的日期、可關閉標籤的關閉鈕、開關的圓鈕與輸入欄位的清除鈕沿用 MudBlazor 的尺寸。
 - 導覽圖示色：依 `DesktopKitThemeProvider` 輸出的淺色或深色外層切換，`AppLayout` 需放在 `DesktopKitThemeProvider` 內。
 - `#blazor-error-ui`：預設隱藏，顯示時固定在畫面底部，背景使用主題的錯誤色。標記由 App 放置，見「[`#blazor-error-ui` 與 CSP 範本](prompts-and-errors.md#blazor-error-ui-與-csp-範本)」。
 - 一般連結使用主色並加底線，外部連結（`http://`、`https://` 或 `target="_blank"`）另加外開圖示。含 `mud-` 類別的連結與按鈕不受影響。
