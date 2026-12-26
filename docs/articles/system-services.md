@@ -29,6 +29,10 @@ public interface IFileDialogService {
     Task<string?> PickSaveFileAsync(SaveFilePickerOptions options, CancellationToken cancellationToken = default);
 }
 
+public interface IMultiFileDialogService {
+    Task<IReadOnlyList<string>> PickFilesAsync(FilePickerOptions options, CancellationToken cancellationToken = default);
+}
+
 public interface IClipboardService {
     Task<bool> TrySetTextAsync(string text, CancellationToken cancellationToken = default);
     Task<string?> TryGetTextAsync(CancellationToken cancellationToken = default);
@@ -53,6 +57,7 @@ if (path is null) {
 ```
 
 - 回傳值是所選項目的完整路徑，使用者取消時回傳 `null`，不擲出例外。
+- 一次選取多個檔案使用 `IMultiFileDialogService.PickFilesAsync`。回傳完整路徑清單，順序由系統對話框決定；使用者取消或應用程式已在關閉時回傳空清單。執行緒、owner、篩選驗證與權杖的行為同 `PickFileAsync`。
 - 所有方法可由任何執行緒呼叫，實作負責切到 UI 執行緒。權杖在對話框顯示前已取消時，回傳的工作以取消結束，`await` 時擲出 `OperationCanceledException`，顯示之後取消權杖不會中斷對話框。
 - `FileTypeFilter` 的副檔名含前置點，空清單代表所有檔案。`InitialDirectory` 不存在時由實作忽略，`Title` 與 `SuggestedFileName` 未設定時使用系統預設。
 - 開啟檔案與另存新檔都可用 `SuggestedFileName` 預先填入檔名。只填檔名，資料夾由 `InitialDirectory` 指定。欄位已有完整路徑時，以 `Path.GetDirectoryName` 與 `Path.GetFileName` 拆開後分別傳入。

@@ -1,3 +1,4 @@
 #nullable enable
 CloudyWing.DesktopKit.Wpf.WebViewPermissions.LocalNetwork = 8192 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
 CloudyWing.DesktopKit.Wpf.WebViewPermissions.LoopbackNetwork = 16384 -> CloudyWing.DesktopKit.Wpf.WebViewPermissions
+CloudyWing.DesktopKit.Wpf.WpfFileDialogService.PickFilesAsync(CloudyWing.DesktopKit.Core.FilePickerOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!

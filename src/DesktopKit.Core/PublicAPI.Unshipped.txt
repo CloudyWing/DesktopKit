@@ -1,3 +1,5 @@
 #nullable enable
 CloudyWing.DesktopKit.Core.FilePickerOptions.SuggestedFileName.get -> string?
 CloudyWing.DesktopKit.Core.FilePickerOptions.SuggestedFileName.init -> void
+CloudyWing.DesktopKit.Core.IMultiFileDialogService
+CloudyWing.DesktopKit.Core.IMultiFileDialogService.PickFilesAsync(CloudyWing.DesktopKit.Core.FilePickerOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!

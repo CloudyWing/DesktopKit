@@ -14,6 +14,7 @@ public sealed class WpfSystemServiceCollectionExtensionsTests {
 
         using (Assert.EnterMultipleScope()) {
             AssertSingleton<IFileDialogService, WpfFileDialogService>(services);
+            AssertSingleton<IMultiFileDialogService, WpfFileDialogService>(services);
             AssertSingleton<IClipboardService, WpfClipboardService>(services);
             AssertSingleton<IExternalLauncher, ShellExternalLauncher>(services);
             Assert.That(services.Any(descriptor => descriptor.ServiceType == typeof(IUserNotificationService)), Is.False);

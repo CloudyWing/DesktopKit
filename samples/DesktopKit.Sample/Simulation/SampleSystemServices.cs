@@ -21,6 +21,7 @@ public sealed class SampleSystemServices {
     private static readonly TimeSpan SleepOperationDuration = TimeSpan.FromSeconds(15);
 
     private readonly IFileDialogService files;
+    private readonly IMultiFileDialogService multiFiles;
     private readonly IClipboardService clipboard;
     private readonly IExternalLauncher launcher;
     private readonly IBusyCoordinator busyCoordinator;
@@ -29,6 +30,7 @@ public sealed class SampleSystemServices {
     private readonly SampleDistributionSimulation distribution;
     private IStartupRegistration startup;
     private volatile string fileResult = "尚未操作";
+    private volatile IReadOnlyList<string> pickedFiles = [];
     private volatile string clipboardResult = "尚未操作";
     private volatile string notificationResult = "尚未操作";
     private volatile string launchResult = "尚未操作";
@@ -44,6 +46,7 @@ public sealed class SampleSystemServices {
     /// 初始化 <see cref="SampleSystemServices" /> 類別的新執行個體。
     /// </summary>
     /// <param name="files">檔案對話框服務。</param>
+    /// <param name="multiFiles">多選檔案對話框服務。</param>
     /// <param name="clipboard">剪貼簿服務。</param>
     /// <param name="launcher">外部啟動服務。</param>
     /// <param name="busyCoordinator">忙碌狀態協調器。</param>
@@ -52,6 +55,7 @@ public sealed class SampleSystemServices {
     /// <param name="distribution">發行版本模擬狀態。</param>
     public SampleSystemServices(
         IFileDialogService files,
+        IMultiFileDialogService multiFiles,
         IClipboardService clipboard,
         IExternalLauncher launcher,
         IBusyCoordinator busyCoordinator,
@@ -60,6 +64,7 @@ public sealed class SampleSystemServices {
         SampleDistributionSimulation distribution
     ) {
         this.files = files;
+        this.multiFiles = multiFiles;
         this.clipboard = clipboard;
         this.launcher = launcher;
         this.busyCoordinator = busyCoordinator;
@@ -100,6 +105,11 @@ public sealed class SampleSystemServices {
     /// 取得最近一次檔案對話框的結果。
     /// </summary>
     public string FileResult => fileResult;
+
+    /// <summary>
+    /// 取得最近一次多選的檔案路徑；取消或尚未多選時為空清單。
+    /// </summary>
+    public IReadOnlyList<string> PickedFiles => pickedFiles;
 
     /// <summary>
     /// 取得最近一次剪貼簿操作的結果。
@@ -201,6 +211,16 @@ public sealed class SampleSystemServices {
             }]
         });
         SetFileResult(path);
+    }
+
+    /// <summary>
+    /// 顯示可多選的開啟檔案對話框。
+    /// </summary>
+    public async Task PickFilesAsync() {
+        IReadOnlyList<string> paths = await multiFiles.PickFilesAsync(new FilePickerOptions { Title = "選取多個檔案" });
+        pickedFiles = paths;
+        fileResult = paths.Count == 0 ? "已取消" : $"已選取 {paths.Count} 個檔案";
+        RaiseChanged();
     }
 
     /// <summary>
@@ -425,6 +445,7 @@ public sealed class SampleSystemServices {
     private sealed record StartupPreference(bool StartMinimized);
 
     private void SetFileResult(string? path) {
+        pickedFiles = [];
         fileResult = path is null ? "已取消" : $"已選取：{path}";
         RaiseChanged();
     }

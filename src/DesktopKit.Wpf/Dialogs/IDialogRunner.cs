@@ -9,6 +9,8 @@ namespace CloudyWing.DesktopKit.Wpf;
 internal interface IDialogRunner {
     string? ShowOpenFile(OpenFileDialogRequest request);
 
+    IReadOnlyList<string>? ShowOpenFiles(OpenFileDialogRequest request);
+
     string? ShowPickFolder(FolderDialogRequest request);
 
     string? ShowSaveFile(SaveFileDialogRequest request);
@@ -19,17 +21,13 @@ internal interface IDialogRunner {
 /// </summary>
 internal sealed class WpfDialogRunner : IDialogRunner {
     public string? ShowOpenFile(OpenFileDialogRequest request) {
-        OpenFileDialog dialog = new() {
-            CheckFileExists = true,
-            CheckPathExists = true,
-            Multiselect = false
-        };
-        ApplyCommon(dialog, request.Title, request.Filter, request.InitialDirectory);
-        if (request.SuggestedFileName is not null) {
-            dialog.FileName = request.SuggestedFileName;
-        }
-
+        OpenFileDialog dialog = CreateOpenDialog(request, false);
         return Show(dialog) ? dialog.FileName : null;
+    }
+
+    public IReadOnlyList<string>? ShowOpenFiles(OpenFileDialogRequest request) {
+        OpenFileDialog dialog = CreateOpenDialog(request, true);
+        return Show(dialog) ? dialog.FileNames : null;
     }
 
     public string? ShowPickFolder(FolderDialogRequest request) {
@@ -48,6 +46,11 @@ internal sealed class WpfDialogRunner : IDialogRunner {
     }
 
     public string? ShowSaveFile(SaveFileDialogRequest request) {
+        SaveFileDialog dialog = CreateSaveDialog(request);
+        return Show(dialog) ? dialog.FileName : null;
+    }
+
+    internal static SaveFileDialog CreateSaveDialog(SaveFileDialogRequest request) {
         SaveFileDialog dialog = new() {
             AddExtension = true,
             OverwritePrompt = true,
@@ -62,7 +65,21 @@ internal sealed class WpfDialogRunner : IDialogRunner {
             dialog.DefaultExt = request.DefaultExtension;
         }
 
-        return Show(dialog) ? dialog.FileName : null;
+        return dialog;
+    }
+
+    internal static OpenFileDialog CreateOpenDialog(OpenFileDialogRequest request, bool multiselect) {
+        OpenFileDialog dialog = new() {
+            CheckFileExists = true,
+            CheckPathExists = true,
+            Multiselect = multiselect
+        };
+        ApplyCommon(dialog, request.Title, request.Filter, request.InitialDirectory);
+        if (request.SuggestedFileName is not null) {
+            dialog.FileName = request.SuggestedFileName;
+        }
+
+        return dialog;
     }
 
     private static void ApplyCommon(FileDialog dialog, string? title, string? filter, string? initialDirectory) {

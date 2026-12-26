@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CloudyWing.DesktopKit.Wpf;
 
 /// <summary>
-/// 以 WPF 內建對話框實作 <see cref="IFileDialogService" />。
+/// 以 WPF 內建對話框實作 <see cref="IFileDialogService" /> 與 <see cref="IMultiFileDialogService" />。
 /// </summary>
 /// <remarks>
 /// <para>
@@ -19,7 +19,7 @@ namespace CloudyWing.DesktopKit.Wpf;
 /// 對話框本身擲出的例外（例如 COM 錯誤）原樣擲出。
 /// </para>
 /// </remarks>
-public sealed partial class WpfFileDialogService : IFileDialogService {
+public sealed partial class WpfFileDialogService : IFileDialogService, IMultiFileDialogService {
     private readonly IUiAsyncDispatcher dispatcher;
     private readonly IDialogRunner runner;
     private readonly Func<string, bool> directoryExists;
@@ -63,6 +63,19 @@ public sealed partial class WpfFileDialogService : IFileDialogService {
     }
 
     /// <inheritdoc />
+    public Task<IReadOnlyList<string>> PickFilesAsync(FilePickerOptions options, CancellationToken cancellationToken = default) {
+        ArgumentNullException.ThrowIfNull(options);
+
+        OpenFileDialogRequest request = new(
+            options.Title,
+            FileDialogFilterFormatter.Format(options.Filters),
+            ExistingDirectoryOrNull(options.InitialDirectory),
+            options.SuggestedFileName
+        );
+        return EmptyWhenNullAsync(ShowAsync(() => runner.ShowOpenFiles(request), cancellationToken));
+    }
+
+    /// <inheritdoc />
     public Task<string?> PickFolderAsync(FolderPickerOptions options, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(options);
 
@@ -88,7 +101,12 @@ public sealed partial class WpfFileDialogService : IFileDialogService {
         return !string.IsNullOrWhiteSpace(directory) && directoryExists(directory) ? directory : null;
     }
 
-    private async Task<string?> ShowAsync(Func<string?> show, CancellationToken cancellationToken) {
+    // 取消的工作由 await 原樣傳遞，只有使用者取消與應用程式關閉的 null 轉為空清單。
+    private static async Task<IReadOnlyList<string>> EmptyWhenNullAsync(Task<IReadOnlyList<string>?> task) {
+        return await task.ConfigureAwait(false) ?? [];
+    }
+
+    private async Task<T?> ShowAsync<T>(Func<T?> show, CancellationToken cancellationToken) where T : class {
         cancellationToken.ThrowIfCancellationRequested();
 
         try {

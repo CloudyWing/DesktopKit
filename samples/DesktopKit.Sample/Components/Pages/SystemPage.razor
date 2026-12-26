@@ -12,13 +12,20 @@
     <MudPaper Elevation="0" Outlined="true" Class="pa-4">
         <MudStack Spacing="2">
             <MudText Typo="Typo.h6">檔案與剪貼簿</MudText>
-            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFileAsync())">開啟檔案</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFilesAsync())">選取多個檔案</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFolderAsync())">選資料夾</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickSaveFileAsync())">另存新檔</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.PickFileFromBackgroundAsync())">5 秒後從背景執行緒開啟檔案</MudButton>
             </MudStack>
             <MudText Typo="Typo.body2">@Services.FileResult</MudText>
+            @foreach (string path in Services.PickedFiles.Take(MaxListedItems)) {
+                <MudText Typo="Typo.body2">@path</MudText>
+            }
+            @if (Services.PickedFiles.Count > MaxListedItems) {
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">另有 @(Services.PickedFiles.Count - MaxListedItems) 筆</MudText>
+            }
             <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.CopyTextAsync())">複製文字</MudButton>
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.CopyEmptyAsync())">複製空字串</MudButton>
@@ -118,6 +125,8 @@
 </MudStack>
 
 @code {
+    private const int MaxListedItems = 20;
+
     private StoreAppLicenseResult? license;
     private bool isLicenseLoading;
     private bool isPurchasing;
