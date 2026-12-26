@@ -27,6 +27,7 @@ public static class WpfSystemServiceCollectionExtensions {
         services.TryAddSingleton<IMultiFileDialogService, WpfFileDialogService>();
         services.TryAddSingleton<IClipboardService, WpfClipboardService>();
         services.TryAddSingleton<IExternalLauncher, ShellExternalLauncher>();
+        services.TryAddSingleton<IFileLauncher, ShellExternalLauncher>();
         services.TryAddSingleton<IStoreLicenseService, WindowsStoreLicenseService>();
         services.TryAddSingleton<IRecycleBin, ShellRecycleBin>();
 

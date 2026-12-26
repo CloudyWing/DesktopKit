@@ -4,7 +4,7 @@
 
 ## 原生服務介面
 
-`Core` 定義檔案對話框、剪貼簿文字與外部啟動（`IExternalLauncher`，見「[外部啟動](#外部啟動)」）的介面，介面與選項型別不含 WPF、WinForms、`System.Drawing` 或 Win32 的型別。`CloudyWing.DesktopKit.Wpf` 提供三者的實作 `WpfFileDialogService`、`WpfClipboardService` 與 `ShellExternalLauncher`，以 `AddDesktopKitWpfSystemServices` 註冊：
+`Core` 定義檔案對話框、剪貼簿文字與外部啟動（`IExternalLauncher` 與 `IFileLauncher`，見「[外部啟動](#外部啟動)」）的介面，介面與選項型別不含 WPF、WinForms、`System.Drawing` 或 Win32 的型別。`CloudyWing.DesktopKit.Wpf` 提供三者的實作 `WpfFileDialogService`（含多選介面 `IMultiFileDialogService`）、`WpfClipboardService` 與 `ShellExternalLauncher`（含 `IFileLauncher`），以 `AddDesktopKitWpfSystemServices` 註冊：
 
 ```csharp
 services.AddDesktopKitWpfSystemServices();
@@ -93,6 +93,33 @@ ExternalLaunchStatus folder = await launcher.OpenFolderAsync(Path.Combine(Enviro
 - 資料夾必須是完整路徑，且必須先確認是存在的目錄才交給系統，因為系統對檔案路徑會執行該檔案。相對路徑一律 `Rejected`。
 - 驗證與啟動在執行緒集區執行，網路路徑不會阻塞呼叫端。作業系統沿用既有處理序（例如已開啟的檔案總管）而不建立新處理序時，也視為 `Started`。
 - `url` 或 `path` 為 `null` 擲出 `ArgumentNullException`，權杖在啟動前已取消時，回傳的工作以取消結束，`await` 時擲出 `OperationCanceledException`。記錄只寫狀態與原因類別，不寫網址與路徑。
+
+### 開啟檔案與在檔案總管中選取
+
+`Core` 的 `IFileLauncher` 以系統預設程式開啟檔案，或在檔案總管開啟所在資料夾並選取項目，由 `ShellExternalLauncher` 實作。可開啟的副檔名由 App 指定，預設為空，任何檔案都不開啟：
+
+```csharp
+services.AddSingleton(new ExternalLauncherOptions { AllowedFileExtensions = [".txt", ".xlsx"] });
+services.AddDesktopKitWpfSystemServices();
+
+// fileLauncher 為從 DI 取得的 IFileLauncher
+ExternalLaunchStatus opened = await fileLauncher.OpenFileAsync(path);
+ExternalLaunchStatus shown = await fileLauncher.ShowInFolderAsync(path);
+```
+
+| 狀態 | `OpenFileAsync` | `ShowInFolderAsync` |
+| --- | --- | --- |
+| `Started` | 已交給系統開啟，不保證開啟成功 | 已要求檔案總管選取 |
+| `Rejected` | 路徑不合規則或副檔名不在允許清單 | 路徑不合規則 |
+| `NotFound` | 副檔名在允許清單內，但檔案不存在或路徑指向資料夾 | 檔案與資料夾都不存在 |
+| `Failed` | 啟動程序擲出例外，例如沒有關聯的程式 | 檔案總管回報失敗 |
+
+- `OpenFileAsync` 先檢查副檔名，再檢查檔案是否存在。副檔名不在允許清單時一律 `Rejected`，與檔案是否存在無關。
+- 路徑必須是完整路徑。裝置路徑（`\\?\`、`\\.\`、`\??\`）與替代資料流語法（磁碟機代號之後的冒號）一律 `Rejected`。
+- `AllowedFileExtensions` 每一項含前置點，比對不分大小寫。格式不合，或含可執行與腳本類副檔名（`.exe .com .scr .pif .cpl .msi .msp .msix .msixbundle .appx .appxbundle .appinstaller .application .appref-ms .settingcontent-ms .bat .cmd .ps1 .psm1 .psd1 .vbs .vbe .js .jse .wsf .wsh .hta .jar .reg .lnk .url .scf .inf .dll .msc .chm`）時，建構 `ShellExternalLauncher` 擲出 `ArgumentException`。
+- 上列清單只涵蓋已知類型。放進允許清單的其他副檔名由系統的關聯程式開啟，可能帶有巨集等可執行內容，App 要依自己的來源決定清單。
+- `ShowInFolderAsync` 不套用副檔名清單，也不執行項目。
+- 開啟檔案不附加任何命令列引數。`path` 為 `null` 擲出 `ArgumentNullException`；記錄只寫原因類別、例外類型與錯誤碼，不寫路徑。
 
 ## 開機自動啟動、啟動時最小化與工作目錄
 

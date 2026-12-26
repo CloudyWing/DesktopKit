@@ -59,6 +59,52 @@ public sealed class ExternalLauncherOptionsTests {
         Assert.Throws<ArgumentException>(() => new ShellExternalLauncher(options));
     }
 
+    [Test]
+    public void AllowedFileExtensions_Default_IsEmpty() {
+        Assert.That(new ExternalLauncherOptions().AllowedFileExtensions, Is.Empty);
+    }
+
+    [TestCase("txt")]
+    [TestCase(".")]
+    [TestCase("")]
+    [TestCase("*.txt")]
+    [TestCase(".t xt")]
+    [TestCase(".a;b")]
+    [TestCase(".a\\b")]
+    [TestCase(".exe")]
+    [TestCase(".EXE")]
+    [TestCase(".bat")]
+    [TestCase(".ps1")]
+    [TestCase(".lnk")]
+    [TestCase(".msix")]
+    [TestCase(".chm")]
+    [TestCase(".msixbundle")]
+    [TestCase(".appxbundle")]
+    [TestCase(".appref-ms")]
+    [TestCase(".settingcontent-ms")]
+    public void Constructor_UnsafeOrMalformedFileExtension_ThrowsArgumentException(string extension) {
+        ExternalLauncherOptions options = new() { AllowedFileExtensions = [".txt", extension] };
+
+        Assert.Throws<ArgumentException>(() => new ShellExternalLauncher(options));
+    }
+
+    [Test]
+    public async Task Constructor_FileExtensions_AreCopiedAsync() {
+        List<string> extensions = [".txt"];
+        FakeStarter starter = new();
+        ShellExternalLauncher sut = new(
+            starter,
+            _ => false,
+            new ExternalLauncherOptions { AllowedFileExtensions = extensions },
+            fileExists: _ => true
+        );
+
+        extensions.Add(".zip");
+        ExternalLaunchStatus result = await sut.OpenFileAsync(@"C:\a.zip");
+
+        Assert.That(result, Is.EqualTo(ExternalLaunchStatus.Rejected));
+    }
+
     private static IEnumerable<TestCaseData> InvalidSchemes() {
         yield return new TestCaseData((object)Array.Empty<string>()).SetArgDisplayNames("Empty");
         yield return new TestCaseData((object)new[] { "ftp" }).SetArgDisplayNames("Ftp");

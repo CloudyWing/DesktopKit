@@ -133,11 +133,174 @@ public sealed class ShellExternalLauncherTests {
         Assert.That(starter.Targets, Is.Empty);
     }
 
+    [Test]
+    public async Task OpenFileAsync_DefaultOptions_RejectsEveryFileAsync() {
+        ShellExternalLauncher target = CreateFileSut(new FakeSelector(), []);
+
+        ExternalLaunchStatus result = await target.OpenFileAsync(@"C:\data\a.txt");
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.EqualTo(ExternalLaunchStatus.Rejected));
+            Assert.That(starter.Targets, Is.Empty);
+        }
+    }
+
+    [TestCase(@"C:\data\報 表 一.TXT", @"C:\data\報 表 一.TXT")]
+    [TestCase(@"C:\data\sub\..\note three.txt", @"C:\data\note three.txt")]
+    public async Task OpenFileAsync_AllowedExistingFile_StartsNormalizedPathAsync(string path, string expected) {
+        ShellExternalLauncher target = CreateFileSut(new FakeSelector(), [".txt"]);
+
+        ExternalLaunchStatus result = await target.OpenFileAsync(path);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.EqualTo(ExternalLaunchStatus.Started));
+            Assert.That(starter.Targets, Is.EqualTo(new[] { expected }));
+        }
+    }
+
+    [TestCase(@"C:\data\invalid.zip", TestName = "ExtensionNotAllowed")]
+    [TestCase(@"C:\data\noextension", TestName = "NoExtension")]
+    [TestCase(@"C:\data\evil.exe:note.txt", TestName = "StreamSyntaxWithAllowedExtension")]
+    [TestCase(@"C:\data\x.txt:evil.exe", TestName = "StreamSyntax")]
+    [TestCase(@"C:\data\x.exe::$DATA", TestName = "DataStream")]
+    [TestCase(@"\\?\C:\data\a.txt", TestName = "ExtendedDevicePath")]
+    [TestCase(@"\\.\C:\data\a.txt", TestName = "DevicePath")]
+    [TestCase(@"\??\C:\data\a.txt", TestName = "NtDevicePath")]
+    [TestCase(@"\??\UNC\server\data\a.txt", TestName = "NtUncDevicePath")]
+    [TestCase("//?/C:/data/a.txt", TestName = "ForwardSlashDevicePath")]
+    [TestCase(@"relative\a.txt", TestName = "Relative")]
+    [TestCase("", TestName = "Blank")]
+    [TestCase("C:\\data\\a\u0001.txt", TestName = "ControlCharacter")]
+    public async Task OpenFileAsync_RejectedPath_DoesNotStartAsync(string path) {
+        ShellExternalLauncher target = CreateFileSut(new FakeSelector(), [".txt"]);
+
+        ExternalLaunchStatus result = await target.OpenFileAsync(path);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.EqualTo(ExternalLaunchStatus.Rejected));
+            Assert.That(starter.Targets, Is.Empty);
+            Assert.That(logger.Entries.Single().EventId.Id, Is.EqualTo(4814));
+            Assert.That(logger.Entries.Single().Message, Does.Not.Contain("data"));
+        }
+    }
+
+    [TestCase(@"C:\data\missing.txt")]
+    [TestCase(@"C:\data\folder.txt")]
+    public async Task OpenFileAsync_NotAFile_ReturnsNotFoundAndDoesNotStartAsync(string path) {
+        ShellExternalLauncher target = CreateFileSut(new FakeSelector(), [".txt"]);
+
+        ExternalLaunchStatus result = await target.OpenFileAsync(path);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.EqualTo(ExternalLaunchStatus.NotFound));
+            Assert.That(starter.Targets, Is.Empty);
+        }
+    }
+
+    [TestCase(@"C:\data\報表,二.xlsx")]
+    [TestCase(@"C:\data\program.exe")]
+    [TestCase(@"C:\data\folder.txt")]
+    public async Task ShowInFolderAsync_ExistingItem_SelectsSamePathOnStaThreadAsync(string path) {
+        FakeSelector selector = new();
+        ShellExternalLauncher target = CreateFileSut(selector, []);
+
+        ExternalLaunchStatus result = await target.ShowInFolderAsync(path);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.EqualTo(ExternalLaunchStatus.Started));
+            Assert.That(selector.Paths, Is.EqualTo(new[] { path }));
+            Assert.That(selector.Apartment, Is.EqualTo(ApartmentState.STA));
+            Assert.That(starter.Targets, Is.Empty);
+        }
+    }
+
+    [TestCase(@"C:\data\missing.txt", ExternalLaunchStatus.NotFound)]
+    [TestCase(@"relative\a.txt", ExternalLaunchStatus.Rejected)]
+    [TestCase(@"\\?\C:\data\a.txt", ExternalLaunchStatus.Rejected)]
+    [TestCase(@"\??\UNC\server\data\a.txt", ExternalLaunchStatus.Rejected)]
+    public async Task ShowInFolderAsync_UnusablePath_DoesNotSelectAsync(string path, ExternalLaunchStatus expected) {
+        FakeSelector selector = new();
+        ShellExternalLauncher target = CreateFileSut(selector, []);
+
+        ExternalLaunchStatus result = await target.ShowInFolderAsync(path);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.EqualTo(expected));
+            Assert.That(selector.Paths, Is.Empty);
+        }
+    }
+
+    [Test]
+    public async Task ShowInFolderAsync_SelectorFails_ReturnsFailedAndLogsWithoutPathAsync() {
+        FakeSelector selector = new() { Result = unchecked((int)0x80070002) };
+        ShellExternalLauncher target = CreateFileSut(selector, []);
+
+        ExternalLaunchStatus result = await target.ShowInFolderAsync(@"C:\data\a.txt");
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.EqualTo(ExternalLaunchStatus.Failed));
+            Assert.That(logger.Of(LogLevel.Warning).Single().EventId.Id, Is.EqualTo(4815));
+            Assert.That(logger.Of(LogLevel.Warning).Single().Message, Does.Not.Contain("a.txt"));
+        }
+    }
+
+    [Test]
+    public void FileMethods_NullPath_ThrowArgumentNullExceptionSynchronously() {
+        using (Assert.EnterMultipleScope()) {
+            Assert.Throws<ArgumentNullException>(() => sut.OpenFileAsync(null!));
+            Assert.Throws<ArgumentNullException>(() => sut.ShowInFolderAsync(null!));
+        }
+    }
+
+    [Test]
+    public async Task FileMethods_CancelledToken_ReturnCanceledTasksAsync() {
+        FakeSelector selector = new();
+        ShellExternalLauncher target = CreateFileSut(selector, [".txt"]);
+        using CancellationTokenSource cancellation = new();
+        await cancellation.CancelAsync();
+
+        Task<ExternalLaunchStatus> open = target.OpenFileAsync(@"C:\data\a.txt", cancellation.Token);
+        Task<ExternalLaunchStatus> show = target.ShowInFolderAsync(@"C:\data\a.txt", cancellation.Token);
+
+        await Assert.CatchAsync<OperationCanceledException>(async () => await open);
+        await Assert.CatchAsync<OperationCanceledException>(async () => await show);
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(starter.Targets, Is.Empty);
+            Assert.That(selector.Paths, Is.Empty);
+        }
+    }
+
+    // 假的檔案系統：folder.txt 是資料夾，missing.txt 不存在，其他都是檔案。
+    private ShellExternalLauncher CreateFileSut(FakeSelector selector, string[] allowedExtensions) {
+        return new ShellExternalLauncher(
+            starter,
+            path => path.EndsWith("folder.txt", StringComparison.Ordinal),
+            new ExternalLauncherOptions { AllowedFileExtensions = allowedExtensions },
+            logger,
+            path => !path.EndsWith("folder.txt", StringComparison.Ordinal) && !path.EndsWith("missing.txt", StringComparison.Ordinal),
+            selector
+        );
+    }
+
     private static IEnumerable<TestCaseData> StartFailures() {
         yield return new TestCaseData(new Win32Exception("x")).SetArgDisplayNames("Win32Exception");
         yield return new TestCaseData(new InvalidOperationException("x")).SetArgDisplayNames("InvalidOperationException");
         yield return new TestCaseData(new PlatformNotSupportedException("x")).SetArgDisplayNames("PlatformNotSupportedException");
         yield return new TestCaseData(new FileNotFoundException("x")).SetArgDisplayNames("FileNotFoundException");
+    }
+
+    private sealed class FakeSelector : IFolderItemSelector {
+        public List<string> Paths { get; } = [];
+
+        public ApartmentState? Apartment { get; private set; }
+
+        public int Result { get; set; }
+
+        public int Select(string path) {
+            Paths.Add(path);
+            Apartment = Thread.CurrentThread.GetApartmentState();
+            return Result;
+        }
     }
 
     private sealed class FakeStarter : IShellProcessStarter {

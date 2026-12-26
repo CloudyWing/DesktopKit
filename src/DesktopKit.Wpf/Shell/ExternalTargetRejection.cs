@@ -11,5 +11,8 @@ internal enum ExternalTargetRejection {
     MissingHost,
     HasUserInfo,
     NotFullyQualified,
-    InvalidPath
+    InvalidPath,
+    DevicePath,
+    AlternateStream,
+    ExtensionNotAllowed
 }

@@ -49,6 +49,18 @@
                 <MudButton Variant="Variant.Outlined" OnClick="@(() => _ = Services.OpenMissingFolderAsync())">開啟不存在的資料夾</MudButton>
             </MudStack>
             <MudText Typo="Typo.body2">@Services.LaunchResult</MudText>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" Disabled="@(Services.SelectedFile is null)"
+                           OnClick="@(() => _ = Services.OpenSelectedFileAsync())">開啟選取的檔案</MudButton>
+                <MudButton Variant="Variant.Outlined" Disabled="@(Services.SelectedFile is null)"
+                           OnClick="@(() => _ = Services.ShowSelectedFileInFolderAsync())">在檔案總管中選取</MudButton>
+            </MudStack>
+            @if (Services.SelectedFile is null) {
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">請先選取或拖入檔案。</MudText>
+            } else {
+                <MudText Typo="Typo.body2">@Services.SelectedFile</MudText>
+                <MudText Typo="Typo.body2">@Services.FileLaunchResult</MudText>
+            }
         </MudStack>
     </MudPaper>
 
