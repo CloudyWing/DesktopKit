@@ -6,7 +6,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="bunit" Version="2.15.2" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
-    <PackageReference Include="MudBlazor" Version="9.16.0" />
+    <PackageReference Include="MudBlazor" Version="9.17.0" />
   </ItemGroup>
 </Project>
