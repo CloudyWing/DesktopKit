@@ -50,6 +50,8 @@ public partial class App : Application {
         services.AddDesktopKitWpfSystemServices();
         services.AddSingleton<IUpdatePreferenceStore, FileUpdatePreferenceStore>();
         services.AddDesktopKitUpdates("DESKTOPKIT_UPDATE_URL");
+        // 登記到 IBusyCoordinator 的作業進行中時，不能套用更新並重新啟動；沒有登記的作業不受保護。
+        services.AddDesktopKitBusyUpdateApplyGate();
         services.AddSingleton<AppPreferences>();
     }
 

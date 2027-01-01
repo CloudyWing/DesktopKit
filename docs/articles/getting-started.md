@@ -69,7 +69,7 @@ dotnet new desktopkit-wpf -n MyApp --DisplayName "我的 App" --UpdateRepository
 產生的專案內容如下。
 
 - 專案檔與 DPI 資訊清單（`app.manifest`，宣告每螢幕 DPI 感知），目標框架為 `net10.0-windows10.0.17763.0`。
-- `App.xaml.cs` 以 `DesktopApp.Attach` 啟動，已註冊 MudBlazor、主題與更新偏好的檔案儲存、忙碌狀態協調、系統服務與更新服務。不產生 `MainWindow.xaml`，主視窗由入口的預設視窗提供。
+- `App.xaml.cs` 以 `DesktopApp.Attach` 啟動，已註冊 MudBlazor、主題與更新偏好的檔案儲存、忙碌狀態協調、系統服務、更新服務與封裝的更新閘門（`AddDesktopKitBusyUpdateApplyGate`）。登記到 `IBusyCoordinator` 的作業進行中時不能套用更新，沒有登記的作業不受保護，見「[決定何時可以套用更新](updates.md#決定何時可以套用更新)」。不產生 `MainWindow.xaml`，主視窗由入口的預設視窗提供。
 - `Services` 內的 `AppSettings` 與 `AppPreferences`，以 `settings.json` 保存關閉行為與啟動時最小化，並讀寫開機自動啟動。
 - `wwwroot\index.html` 與 `css\app.css`。
 - `Components` 內的根元件、`MainLayout`（`AppLayout` 與導覽）和三個頁面。首頁放自己的功能；設定頁含外觀、關閉行為、開機自動啟動與更新四個區塊；關於頁含版本與記錄資料夾。
