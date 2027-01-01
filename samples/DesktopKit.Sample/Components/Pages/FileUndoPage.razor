@@ -268,7 +268,7 @@
     }
 
     private static bool CanUndoGroup(FileOperationGroup group) {
-        return group.Entries.Any(entry => entry.Status == FileOperationEntryStatus.Done);
+        return group.UndoableCount > 0;
     }
 
     private static string KindText(FileOperationKind kind) {

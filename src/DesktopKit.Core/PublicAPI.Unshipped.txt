@@ -1,4 +1,5 @@
 #nullable enable
+CloudyWing.DesktopKit.Core.FileOperationGroup.UndoableCount.get -> int
 CloudyWing.DesktopKit.Core.FileDropData
 CloudyWing.DesktopKit.Core.FileDropData.<Clone>$() -> CloudyWing.DesktopKit.Core.FileDropData!
 CloudyWing.DesktopKit.Core.FileDropData.Equals(CloudyWing.DesktopKit.Core.FileDropData? other) -> bool

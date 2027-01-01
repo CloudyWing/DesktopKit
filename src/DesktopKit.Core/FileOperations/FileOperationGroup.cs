@@ -35,4 +35,12 @@ public sealed record FileOperationGroup {
     /// 取得失敗的筆數。
     /// </summary>
     public int FailedCount => Entries.Count(entry => entry.Status == FileOperationEntryStatus.Failed);
+
+    /// <summary>
+    /// 取得狀態為已完成、可嘗試還原的筆數。
+    /// </summary>
+    /// <remarks>
+    /// 實際還原時仍可能因檔案在之後被變更而略過。
+    /// </remarks>
+    public int UndoableCount => Entries.Count(entry => entry.Status == FileOperationEntryStatus.Done);
 }

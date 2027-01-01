@@ -377,5 +377,6 @@ FileUndoResult undone = await fileOperations.UndoGroupAsync(group.Id, cancellati
 - 一組操作依序執行，某一項失敗時記為失敗並繼續後續項目，`FileOperationGroup` 以 `SucceededCount` 與 `FailedCount` 回報筆數。刪除時 Windows 無法放入資源回收筒而詢問永久刪除，使用者確認後該項不可還原（`NotUndoable`），取消則該項失敗（`UserCancelled`）。
 - 還原依相反順序進行，不覆寫任何檔案。原路徑已被占用（`OriginalPathOccupied`）、結果檔案被修改（`TargetChanged`）或不存在（`TargetMissing`）、資料夾不是空的（`FolderNotEmpty`）、已還原（`AlreadyUndone`）或不可還原的項目會被略過，並記錄在 `FileUndoResult` 的略過清單，其餘項目繼續。資料夾只比對是否存在，不偵測內部變更。不提供重做。
 - 操作紀錄以 `file-operations.json` 保存在使用者資料目錄，超過 `MaxGroups` 或 `MaxAge` 的群組在載入與新增時移除。紀錄寫入失敗時 `ExecuteAsync` 與還原方法擲出 `IOException`，檔案操作已執行但不會回復。紀錄檔損毀時原檔複製為 `file-operations.json.corrupt-<時間戳>`，以空紀錄繼續。`ClearHistoryAsync` 只清空紀錄，不異動任何檔案，也不清空資源回收筒。
+- `FileOperationGroup.UndoableCount` 是狀態為已完成、可嘗試還原的筆數，可用來決定能否整批還原。實際還原時仍可能因檔案在之後被變更而略過。
 - `UndoGroupAsync` 的權杖在還原途中取消時，已完成的還原與重新核發的資源回收筒權杖仍會寫入紀錄，之後才擲出 `OperationCanceledException`，因此再次還原時不會重複處理已還原的項目。
 - 同一個紀錄檔假設只由一個程序使用，同一程序內的方法依序執行。`HistoryChanged` 在紀錄改變時觸發，可能在任何執行緒。
