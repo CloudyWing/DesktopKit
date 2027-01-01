@@ -5,7 +5,7 @@ namespace CloudyWing.DesktopKit.Wpf;
 
 /// <summary>
 /// 系統匣圖示的控制邏輯：延遲建立、顯示與隱藏、氣泡通知與事件轉發。所有操作都經 <see cref="IUiDispatcher" /> 切到 UI 執行緒，
-/// 狀態只在 UI 執行緒存取，因此不需要鎖。
+/// 狀態只在 UI 執行緒更新，因此不需要鎖；例外是 UI 執行緒停止後的 <see cref="Dispose" />，由呼叫端執行緒標記已釋放並更新 <see cref="IsVisible" />。
 /// </summary>
 internal sealed partial class TrayIconController : IDisposable {
     internal const int BalloonTimeoutMilliseconds = 5000;
@@ -16,7 +16,7 @@ internal sealed partial class TrayIconController : IDisposable {
     private readonly ILogger logger;
     private bool isCreated;
     private int isDisposeRequested;
-    private bool isDisposed;
+    private volatile bool isDisposed;
     private volatile bool isVisible;
     private string? balloonData;
     private bool isBalloonTagged;
@@ -56,7 +56,7 @@ internal sealed partial class TrayIconController : IDisposable {
     internal bool IsVisible => isVisible;
 
     internal bool TryShow() {
-        return dispatcher.Invoke(() => {
+        return InvokeOrFalse(() => {
             if (isDisposed) {
                 return false;
             }
@@ -88,24 +88,20 @@ internal sealed partial class TrayIconController : IDisposable {
             return;
         }
 
-        try {
-            dispatcher.Invoke(() => {
-                if (isDisposed) {
-                    return;
-                }
+        InvokeIfRunning(() => {
+            if (isDisposed) {
+                return;
+            }
 
-                this.toolTip = TrayToolTipText.Truncate(toolTip);
-                if (isCreated) {
-                    TryApplyToolTip();
-                }
-            });
-        } catch (OperationCanceledException) when (Volatile.Read(ref isDisposeRequested) != 0) {
-            // 呼叫途中服務被釋放且 Dispatcher 已停止，提示文字不再需要更新。
-        }
+            this.toolTip = TrayToolTipText.Truncate(toolTip);
+            if (isCreated) {
+                TryApplyToolTip();
+            }
+        });
     }
 
     internal void Hide() {
-        dispatcher.Invoke(() => {
+        InvokeIfRunning(() => {
             if (isDisposed || !isCreated) {
                 return;
             }
@@ -127,7 +123,7 @@ internal sealed partial class TrayIconController : IDisposable {
     // isTagged 為 true 表示氣泡由帶資料的多載顯示。NotifyIcon 同時只有一則氣泡，後一則取代前一則（不論前一則是否帶資料），
     // 因此只在顯示成功之後才記下資料；顯示失敗時前一則的狀態維持原樣。
     internal bool TryShowBalloon(string title, string message, StatusKind kind, string? data, bool isTagged) {
-        return dispatcher.Invoke(() => {
+        return InvokeOrFalse(() => {
             if (isDisposed || !isVisible) {
                 return false;
             }
@@ -151,7 +147,7 @@ internal sealed partial class TrayIconController : IDisposable {
             return;
         }
 
-        dispatcher.Invoke(() => {
+        bool isReleased = InvokeOrFalse(() => {
             isDisposed = true;
             isVisible = false;
             ClearBalloonState();
@@ -163,7 +159,35 @@ internal sealed partial class TrayIconController : IDisposable {
             } catch (Exception exception) {
                 LogDisposeFailed(exception);
             }
+
+            return true;
         });
+        if (!isReleased) {
+            // 圖示資源只能由建立它的執行緒釋放，UI 執行緒已停止時只更新狀態，圖示在程序結束後可能殘留到滑鼠移過。
+            // 建立圖示的執行緒在訊息迴圈結束後仍可直接呼叫成員，標記已釋放才不會再次顯示圖示。
+            isDisposed = true;
+            isVisible = false;
+        }
+    }
+
+    private void InvokeIfRunning(Action action) {
+        InvokeOrFalse(() => {
+            action();
+            return true;
+        });
+    }
+
+    private bool InvokeOrFalse(Func<bool> function) {
+        bool isStarted = false;
+        try {
+            return dispatcher.Invoke(() => {
+                isStarted = true;
+                return function();
+            });
+        } catch (OperationCanceledException) when (!isStarted && dispatcher.HasShutdownStarted) {
+            // 只攔下因 Dispatcher 關閉而沒有執行的呼叫；不寫記錄，此時記錄器可能已經釋放。
+            return false;
+        }
     }
 
     private void TryApplyToolTip() {

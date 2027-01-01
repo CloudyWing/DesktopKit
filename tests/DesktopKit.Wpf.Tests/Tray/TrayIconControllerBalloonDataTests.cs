@@ -150,6 +150,8 @@ public sealed class TrayIconControllerBalloonDataTests {
     }
 
     private sealed class FakeDispatcher : IUiDispatcher {
+        public bool HasShutdownStarted => false;
+
         public void Invoke(Action action) {
             action();
         }

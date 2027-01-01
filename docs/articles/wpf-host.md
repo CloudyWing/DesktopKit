@@ -333,6 +333,7 @@ tray.ExitRequested += (_, _) => closeController.RequestExit();
 - `TryShowBalloon(title, message, kind, data)` 顯示帶識別資料的氣泡，點擊時 `BalloonActivated` 的 `Data` 交還該資料，`IsTagged` 為 `true`。系統匣同時只有一則氣泡，資料歸屬於最近一則成功顯示的氣泡，後一則取代前一則（不論前一則是否帶資料）；顯示失敗時前一則的資料維持原樣。點擊後資料清空，氣泡逾時或被關閉不會清空，圖示隱藏或釋放時一併清空。以不帶資料的多載顯示的氣泡，點擊時 `IsTagged` 為 `false`、`Data` 為 `null`。`BalloonClicked` 與 `BalloonActivated` 並存，點擊時先觸發 `BalloonClicked`，再觸發 `BalloonActivated`。需要不依賴系統匣的通知介面時，見「[通知](prompts-and-errors.md#通知)」。
 - 建構 `TrayIconService` 之前必須已建立 `Application`。
 - 何時顯示或隱藏圖示由 App 決定，例如依使用者設定呼叫 `TryShow()` 與 `Hide()`。
+- UI 執行緒停止後，由其他執行緒呼叫 `TrayIconService` 的成員不擲出例外（空白的提示文字除外）。`TryShow()` 與 `TryShowBalloon` 回傳 `false`，以有效文字呼叫 `SetToolTip` 與呼叫 `Hide()` 沒有作用。`IsVisible` 維持最後的狀態，呼叫 `Dispose()` 之後為 `false`。此時圖示不由套件移除，程序結束後可能殘留到滑鼠移過。
 - 公開 API 不暴露 WinForms 型別，引用端不需要啟用 `UseWindowsForms`。
 
 加入自訂項目、分隔線與子選單的寫法如下。

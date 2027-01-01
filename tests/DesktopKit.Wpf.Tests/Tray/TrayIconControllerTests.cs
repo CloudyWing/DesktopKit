@@ -548,6 +548,140 @@ public sealed class TrayIconControllerTests {
         }
     }
 
+    [Test]
+    public async Task Members_AfterDispatcherShutdown_DoNotThrowAndReturnFalseAsync() {
+        using DispatcherThread uiThread = new();
+        FakeAdapter threadedAdapter = new(new FakeDispatcher());
+        TrayIconController sut = CreateThreadedSut(uiThread, threadedAdapter);
+        Assert.That(sut.TryShow(), Is.True);
+        uiThread.Dispose();
+        int callsBefore = threadedAdapter.TotalCalls;
+
+        bool[] results = await Task.Run(() => {
+            bool shown = sut.TryShow();
+            sut.SetToolTip("新提示");
+            sut.Hide();
+            bool balloon = sut.TryShowBalloon("標題", "內容", StatusKind.Info);
+            bool taggedBalloon = sut.TryShowBalloon("標題", "內容", StatusKind.Info, "data", true);
+            sut.Dispose();
+            return new[] { shown, balloon, taggedBalloon };
+        }).WaitAsync(TimeSpan.FromSeconds(30));
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(results, Is.All.False);
+            Assert.That(sut.IsVisible, Is.False);
+            Assert.That(threadedAdapter.TotalCalls, Is.EqualTo(callsBefore));
+        }
+    }
+
+    [Test]
+    public async Task Members_QueuedWhenDispatcherShutsDown_DoNotThrowAndReturnFalseAsync() {
+        using DispatcherThread uiThread = new();
+        FakeAdapter threadedAdapter = new(new FakeDispatcher());
+        TrayIconController sut = CreateThreadedSut(uiThread, threadedAdapter);
+        Assert.That(sut.TryShow(), Is.True);
+        int callsBefore = threadedAdapter.TotalCalls;
+        using ManualResetEventSlim release = new();
+        TaskCompletionSource blocking = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ = uiThread.Dispatcher.BeginInvoke(() => {
+            blocking.SetResult();
+            release.Wait(TimeSpan.FromSeconds(30));
+            uiThread.Dispatcher.InvokeShutdown();
+        });
+
+        // Invoke 的優先序高於 BeginInvoke，阻塞的回呼開始後才能投遞，否則呼叫會先執行。
+        await blocking.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        using SemaphoreSlim posted = new(0);
+        uiThread.Dispatcher.Hooks.OperationPosted += (_, _) => posted.Release();
+
+        Task<bool> show;
+        Task toolTip;
+        Task hide;
+        Task<bool> balloon;
+        Task<bool> taggedBalloon;
+        Task dispose;
+        try {
+            show = Task.Run(sut.TryShow);
+            toolTip = Task.Run(() => sut.SetToolTip("新提示"));
+            hide = Task.Run(sut.Hide);
+            balloon = Task.Run(() => sut.TryShowBalloon("標題", "內容", StatusKind.Info));
+            taggedBalloon = Task.Run(() => sut.TryShowBalloon("標題", "內容", StatusKind.Info, "data", true));
+            for (int i = 0; i < 5; i++) {
+                Assert.That(await posted.WaitAsync(TimeSpan.FromSeconds(30)), Is.True);
+            }
+
+            // 其他呼叫都排入佇列後才釋放，否則釋放旗標會讓更換提示文字提早返回。
+            dispose = Task.Run(sut.Dispose);
+            Assert.That(await posted.WaitAsync(TimeSpan.FromSeconds(30)), Is.True);
+        } finally {
+            release.Set();
+        }
+
+        await Task.WhenAll(show, toolTip, hide, balloon, taggedBalloon, dispose).WaitAsync(TimeSpan.FromSeconds(30));
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(new[] { await show, await balloon, await taggedBalloon }, Is.All.False);
+            Assert.That(sut.IsVisible, Is.False);
+            Assert.That(threadedAdapter.TotalCalls, Is.EqualTo(callsBefore));
+        }
+    }
+
+    [Test]
+    public void TryShow_AfterDisposeSkippedByShutdown_DoesNotShowIcon() {
+        TrayIconController sut = CreateSut();
+        sut.TryShow();
+        dispatcher.HasShutdownStarted = true;
+        dispatcher.Failure = new OperationCanceledException();
+        sut.Dispose();
+        int callsBefore = adapter.TotalCalls;
+
+        // 建立圖示的執行緒在訊息迴圈結束後仍可直接呼叫，回呼會在該執行緒執行。
+        dispatcher.Failure = null;
+        bool shown = sut.TryShow();
+        sut.SetToolTip("later");
+        sut.Hide();
+        bool balloonShown = sut.TryShowBalloon("title", "message", default);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(shown, Is.False);
+            Assert.That(balloonShown, Is.False);
+            Assert.That(sut.IsVisible, Is.False);
+            Assert.That(adapter.TotalCalls, Is.EqualTo(callsBefore));
+        }
+    }
+
+    [Test]
+    public void TryShow_CanceledWhileDispatcherRunning_Throws() {
+        TrayIconController sut = CreateSut();
+        dispatcher.Failure = new OperationCanceledException();
+
+        Assert.Catch<OperationCanceledException>(() => sut.TryShow());
+    }
+
+    [Test]
+    public void SetToolTip_CallbackCanceledDuringShutdown_Throws() {
+        TrayIconController sut = new(
+            new TrayIconOptions { ToolTip = "提示" },
+            adapter,
+            dispatcher,
+            new CancelingLogger()
+        );
+        sut.TryShow();
+        adapter.ToolTipFailures.Enqueue(new InvalidOperationException("boom"));
+        dispatcher.HasShutdownStarted = true;
+
+        Assert.Catch<OperationCanceledException>(() => sut.SetToolTip("新提示"));
+    }
+
+    private TrayIconController CreateThreadedSut(DispatcherThread uiThread, FakeAdapter threadedAdapter) {
+        return new TrayIconController(
+            new TrayIconOptions { ToolTip = "提示" },
+            threadedAdapter,
+            new WpfUiDispatcher(uiThread.Dispatcher),
+            logger
+        );
+    }
+
     private TrayIconController CreateSut(TrayIconOptions? options = null) {
         return new TrayIconController(options ?? new TrayIconOptions { ToolTip = "提示" }, adapter, dispatcher, logger);
     }
@@ -571,8 +705,32 @@ public sealed class TrayIconControllerTests {
         public Dispatcher Dispatcher { get; }
 
         public void Dispose() {
-            Dispatcher.InvokeShutdown();
+            if (!Dispatcher.HasShutdownStarted) {
+                Dispatcher.InvokeShutdown();
+            }
+
             thread.Join(TimeSpan.FromSeconds(5));
+        }
+    }
+
+    private sealed class CancelingLogger : ILogger {
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull {
+            return null;
+        }
+
+        public bool IsEnabled(LogLevel logLevel) {
+            return true;
+        }
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter
+        ) {
+            throw new OperationCanceledException();
         }
     }
 
@@ -580,6 +738,10 @@ public sealed class TrayIconControllerTests {
         public bool IsInside { get; private set; }
 
         public int InvokeCount { get; private set; }
+
+        public bool HasShutdownStarted { get; set; }
+
+        public Exception? Failure { get; set; }
 
         public void Invoke(Action action) {
             InvokeCount++;
@@ -594,6 +756,10 @@ public sealed class TrayIconControllerTests {
 
         public T Invoke<T>(Func<T> function) {
             InvokeCount++;
+            if (Failure is not null) {
+                throw Failure;
+            }
+
             bool previous = IsInside;
             IsInside = true;
             try {
