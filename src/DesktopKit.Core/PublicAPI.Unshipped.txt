@@ -16,6 +16,20 @@ CloudyWing.DesktopKit.Core.FileDropItem.IsFolder.get -> bool
 CloudyWing.DesktopKit.Core.FileDropItem.IsFolder.init -> void
 CloudyWing.DesktopKit.Core.FileDropItem.Path.get -> string!
 CloudyWing.DesktopKit.Core.FileDropItem.Path.init -> void
+CloudyWing.DesktopKit.Core.FileOperationProgress
+CloudyWing.DesktopKit.Core.FileOperationProgress.<Clone>$() -> CloudyWing.DesktopKit.Core.FileOperationProgress!
+CloudyWing.DesktopKit.Core.FileOperationProgress.Equals(CloudyWing.DesktopKit.Core.FileOperationProgress? other) -> bool
+CloudyWing.DesktopKit.Core.FileOperationProgress.FailedCount.get -> int
+CloudyWing.DesktopKit.Core.FileOperationProgress.FailedCount.init -> void
+CloudyWing.DesktopKit.Core.FileOperationProgress.FileOperationProgress() -> void
+CloudyWing.DesktopKit.Core.FileOperationProgress.ProcessedCount.get -> int
+CloudyWing.DesktopKit.Core.FileOperationProgress.ProcessedCount.init -> void
+CloudyWing.DesktopKit.Core.FileOperationProgress.SucceededCount.get -> int
+CloudyWing.DesktopKit.Core.FileOperationProgress.SucceededCount.init -> void
+CloudyWing.DesktopKit.Core.FileOperationProgress.TotalCount.get -> int
+CloudyWing.DesktopKit.Core.FileOperationProgress.TotalCount.init -> void
+CloudyWing.DesktopKit.Core.FileOperationRequest.Progress.get -> System.IProgress<CloudyWing.DesktopKit.Core.FileOperationProgress!>?
+CloudyWing.DesktopKit.Core.FileOperationRequest.Progress.init -> void
 CloudyWing.DesktopKit.Core.IFileDropRegistry
 CloudyWing.DesktopKit.Core.IFileDropRegistry.Attach(CloudyWing.DesktopKit.Core.IFileDropTarget! target) -> System.IDisposable!
 CloudyWing.DesktopKit.Core.IFileDropRegistry.DetachAll() -> void
@@ -66,6 +80,9 @@ override CloudyWing.DesktopKit.Core.FileDropData.ToString() -> string!
 override CloudyWing.DesktopKit.Core.FileDropItem.Equals(object? obj) -> bool
 override CloudyWing.DesktopKit.Core.FileDropItem.GetHashCode() -> int
 override CloudyWing.DesktopKit.Core.FileDropItem.ToString() -> string!
+override CloudyWing.DesktopKit.Core.FileOperationProgress.Equals(object? obj) -> bool
+override CloudyWing.DesktopKit.Core.FileOperationProgress.GetHashCode() -> int
+override CloudyWing.DesktopKit.Core.FileOperationProgress.ToString() -> string!
 override CloudyWing.DesktopKit.Core.StoreProductInfo.Equals(object? obj) -> bool
 override CloudyWing.DesktopKit.Core.StoreProductInfo.GetHashCode() -> int
 override CloudyWing.DesktopKit.Core.StoreProductInfo.ToString() -> string!
@@ -77,6 +94,8 @@ static CloudyWing.DesktopKit.Core.FileDropData.operator !=(CloudyWing.DesktopKit
 static CloudyWing.DesktopKit.Core.FileDropData.operator ==(CloudyWing.DesktopKit.Core.FileDropData? left, CloudyWing.DesktopKit.Core.FileDropData? right) -> bool
 static CloudyWing.DesktopKit.Core.FileDropItem.operator !=(CloudyWing.DesktopKit.Core.FileDropItem? left, CloudyWing.DesktopKit.Core.FileDropItem? right) -> bool
 static CloudyWing.DesktopKit.Core.FileDropItem.operator ==(CloudyWing.DesktopKit.Core.FileDropItem? left, CloudyWing.DesktopKit.Core.FileDropItem? right) -> bool
+static CloudyWing.DesktopKit.Core.FileOperationProgress.operator !=(CloudyWing.DesktopKit.Core.FileOperationProgress? left, CloudyWing.DesktopKit.Core.FileOperationProgress? right) -> bool
+static CloudyWing.DesktopKit.Core.FileOperationProgress.operator ==(CloudyWing.DesktopKit.Core.FileOperationProgress? left, CloudyWing.DesktopKit.Core.FileOperationProgress? right) -> bool
 static CloudyWing.DesktopKit.Core.StoreProductInfo.operator !=(CloudyWing.DesktopKit.Core.StoreProductInfo? left, CloudyWing.DesktopKit.Core.StoreProductInfo? right) -> bool
 static CloudyWing.DesktopKit.Core.StoreProductInfo.operator ==(CloudyWing.DesktopKit.Core.StoreProductInfo? left, CloudyWing.DesktopKit.Core.StoreProductInfo? right) -> bool
 static CloudyWing.DesktopKit.Core.StoreProductInfoResult.operator !=(CloudyWing.DesktopKit.Core.StoreProductInfoResult? left, CloudyWing.DesktopKit.Core.StoreProductInfoResult? right) -> bool

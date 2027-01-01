@@ -93,6 +93,7 @@ public sealed class PublicApiEvolutionTests {
     [TestCase(typeof(StoreProductInfoResult))]
     [TestCase(typeof(FileOperationGroup))]
     [TestCase(typeof(FileOperationEntry))]
+    [TestCase(typeof(FileOperationProgress))]
     [TestCase(typeof(FileUndoResult))]
     [TestCase(typeof(FileUndoSkip))]
     [TestCase(typeof(RecycleResult))]

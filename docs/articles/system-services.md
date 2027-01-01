@@ -378,9 +378,40 @@ FileUndoResult undone = await fileOperations.UndoGroupAsync(group.Id, cancellati
 - 還原依相反順序進行，不覆寫任何檔案。原路徑已被占用（`OriginalPathOccupied`）、結果檔案被修改（`TargetChanged`）或不存在（`TargetMissing`）、資料夾不是空的（`FolderNotEmpty`）、已還原（`AlreadyUndone`）或不可還原的項目會被略過，並記錄在 `FileUndoResult` 的略過清單，其餘項目繼續。資料夾只比對是否存在，不偵測內部變更。不提供重做。
 - 操作紀錄以 `file-operations.json` 保存在使用者資料目錄，超過 `MaxGroups` 或 `MaxAge` 的群組在載入與新增時移除。紀錄寫入失敗時 `ExecuteAsync` 與還原方法擲出 `IOException`，檔案操作已執行但不會回復。紀錄檔損毀時原檔複製為 `file-operations.json.corrupt-<時間戳>`，以空紀錄繼續。`ClearHistoryAsync` 只清空紀錄，不異動任何檔案，也不清空資源回收筒。
 - `FileOperationGroup.UndoableCount` 是狀態為已完成、可嘗試還原的筆數，可用來決定能否整批還原。實際還原時仍可能因檔案在之後被變更而略過。
-- `ExecuteAsync` 在還有項目未完成時被取消，會擲出 `OperationCanceledException`，結果依取消的時點而定，見下方說明。
+- `ExecuteAsync` 在還有項目未完成時被取消，會擲出 `OperationCanceledException`，結果依取消的時點而定，見「[取消批次操作](#取消批次操作)」。
 - `UndoGroupAsync` 的權杖在還原途中取消而還有項目未處理時，已完成的還原與重新核發的資源回收筒權杖仍會寫入紀錄，之後才擲出 `OperationCanceledException`，因此再次還原時不會重複處理已還原的項目。
-- 同一個紀錄檔假設只由一個程序使用，同一程序內的方法依序執行。`HistoryChanged` 在紀錄改變時觸發，可能在任何執行緒。
+- 同一個紀錄檔假設只由一個程序使用，同一程序內的執行、還原與清除紀錄依序進行。`HistoryChanged` 在紀錄改變時觸發，可能在任何執行緒，處理常式要更新畫面時自行切換到 UI 執行緒。
+- `ExecuteAsync` 在背景執行緒執行檔案操作，呼叫端的 UI 執行緒不受阻塞。App 自訂的 `IRecycleBin` 可能在任何執行緒呼叫，需要特定執行緒時由實作自行切換。
+
+### 批次進度
+
+在 `FileOperationRequest.Progress` 指定接收端，即可取得批次進度；未指定時不回報。
+
+```csharp
+// 在 UI 執行緒建立時，處理常式也在 UI 執行緒執行
+Progress<FileOperationProgress> progress = new(value =>
+    ShowProgress(value.ProcessedCount, value.TotalCount, value.FailedCount));
+
+await fileOperations.ExecuteAsync(
+    new FileOperationRequest {
+        DisplayName = "整理下載資料夾",
+        Operations = operations,
+        Progress = progress
+    },
+    cancellationToken
+);
+```
+
+- 每次回報含總數 `TotalCount`、已處理 `ProcessedCount`、成功 `SucceededCount` 與失敗 `FailedCount`，已處理等於成功與失敗之和。
+- 輪到本次執行時先回報一次已處理 0 項，之後每一項得到結果回報一次。呼叫時已取消、等待前一個操作時取消或載入紀錄失敗時不回報。某一項因取消或未預期的例外而沒有結果時不回報該項，進度停在前一次的值。
+- 已處理數等於總數只代表項目處理完畢，操作紀錄可能尚未寫入。完成與否以 `ExecuteAsync` 返回為準。
+- `Report` 在執行操作的背景執行緒同步呼叫，此時服務不會開始其他操作。不可在 `Report` 內同步等待同一服務的執行、還原或清除紀錄，否則互相等待；讀取操作紀錄不受影響。
+- `Report` 擲出的例外（含 `OperationCanceledException`）不影響執行，也不視為取消。每次執行只以 4937（`Warning`）記錄第一次。
+- 在 `Report` 內取消權杖時，於下一項開始前生效。
+- `Progress<T>` 把處理常式投遞到建構時的同步內容，處理常式擲出的例外服務攔不到，投遞也可能在 `ExecuteAsync` 返回後才執行。
+- App 自訂的 `IFileOperationService` 可能不支援 `Progress`。
+
+### 取消批次操作
 
 取消批次操作不會自動還原已執行的項目。
 

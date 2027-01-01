@@ -37,7 +37,10 @@
             @if (!hasDocument || !hasCaption) {
                 <MudText Typo="Typo.caption" Class="mud-text-secondary">請先建立示範檔案。</MudText>
             }
-            @if (isLoading || isBusy) {
+            @if (progress is not null) {
+                <MudProgressLinear Color="Color.Primary" Value="@ProgressPercent(progress)" aria-label="處理進度" />
+                <MudText Typo="Typo.body2">已處理 @(progress.ProcessedCount)／@(progress.TotalCount) 筆，失敗 @(progress.FailedCount) 筆</MudText>
+            } else if (isLoading || isBusy) {
                 <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
             }
             @if (!string.IsNullOrEmpty(errorText)) {
@@ -135,6 +138,8 @@
     private bool hasCaption;
     private string? errorText;
     private string? summaryText;
+    private FileOperationProgress? progress;
+    private int progressVersion;
 
     private string DemoRoot => Path.Combine(DataDirectory.FullPath, "undo-demo");
 
@@ -221,12 +226,36 @@
 
     private Task ExecuteAsync(string name, params FileOperation[] operations) {
         return RunAsync(async () => {
+            int version = progressVersion;
             FileOperationGroup group = await Operations.ExecuteAsync(new FileOperationRequest {
                 DisplayName = name,
-                Operations = operations
+                Operations = operations,
+                Progress = new Progress<FileOperationProgress>(value => OnProgress(version, value))
             });
+
+            // 回報以投遞方式抵達，可能晚於方法返回；版本遞增後遲到的回報會被忽略。
+            progressVersion++;
+            progress = new FileOperationProgress {
+                TotalCount = group.Entries.Count,
+                ProcessedCount = group.SucceededCount + group.FailedCount,
+                SucceededCount = group.SucceededCount,
+                FailedCount = group.FailedCount
+            };
             summaryText = $"成功 {group.SucceededCount} 筆，失敗 {group.FailedCount} 筆。";
         });
+    }
+
+    private void OnProgress(int version, FileOperationProgress value) {
+        if (version != progressVersion) {
+            return;
+        }
+
+        progress = value;
+        StateHasChanged();
+    }
+
+    private static double ProgressPercent(FileOperationProgress value) {
+        return 100.0 * value.ProcessedCount / value.TotalCount;
     }
 
     private Task UndoGroupAsync(FileOperationGroup group) {
@@ -257,6 +286,8 @@
     private async Task RunAsync(Func<Task> action) {
         isBusy = true;
         errorText = null;
+        progress = null;
+        progressVersion++;
         try {
             await action();
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or OperationCanceledException) {
