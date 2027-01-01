@@ -1,3 +1,4 @@
+using System.Windows.Threading;
 using CloudyWing.DesktopKit.Core;
 using CloudyWing.DesktopKit.Tests.Support;
 using Microsoft.Extensions.Logging;
@@ -369,8 +370,170 @@ public sealed class TrayIconControllerTests {
         }
     }
 
+    [Test]
+    public void SetToolTip_Shown_UpdatesAdapterOnceWithoutCreatingAgain() {
+        TrayIconController sut = CreateSut();
+        sut.TryShow();
+
+        sut.SetToolTip("新提示");
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(adapter.ToolTips, Is.EqualTo(new[] { "新提示" }));
+            Assert.That(adapter.CreateCalls, Has.Count.EqualTo(1));
+        }
+    }
+
+    [Test]
+    public void SetToolTip_SameText_DoesNotCallAdapter() {
+        TrayIconController sut = CreateSut();
+        sut.TryShow();
+
+        sut.SetToolTip("提示");
+
+        Assert.That(adapter.ToolTips, Is.Empty);
+    }
+
+    [Test]
+    public void SetToolTip_NotCreated_CreateUsesNewText() {
+        TrayIconController sut = CreateSut();
+
+        sut.SetToolTip("新提示");
+        sut.TryShow();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(adapter.CreateCalls.Single().ToolTip, Is.EqualTo("新提示"));
+            Assert.That(adapter.ToolTips, Is.Empty);
+        }
+    }
+
+    [Test]
+    public void SetToolTip_Hidden_NextShowHasNewText() {
+        TrayIconController sut = CreateSut();
+        sut.TryShow();
+        sut.Hide();
+
+        sut.SetToolTip("新提示");
+        sut.TryShow();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(adapter.ToolTips, Is.EqualTo(new[] { "新提示" }));
+            Assert.That(adapter.CreateCalls, Has.Count.EqualTo(1));
+        }
+    }
+
+    [Test]
+    public async Task SetToolTip_FromNonUiThread_CallsAdapterOnDispatcherThreadAsync() {
+        using DispatcherThread uiThread = new();
+        FakeAdapter threadedAdapter = new(new FakeDispatcher());
+        TrayIconController sut = new(
+            new TrayIconOptions { ToolTip = "提示" },
+            threadedAdapter,
+            new WpfUiDispatcher(uiThread.Dispatcher),
+            logger
+        );
+        sut.TryShow();
+
+        await Task.Run(() => sut.SetToolTip("新提示"));
+        sut.Dispose();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(threadedAdapter.ToolTips, Is.EqualTo(new[] { "新提示" }));
+            Assert.That(threadedAdapter.ToolTipThreadIds, Is.EqualTo(new[] { uiThread.Dispatcher.Thread.ManagedThreadId }));
+        }
+    }
+
+    [Test]
+    public void TryShow_OptionsTextTooLong_CreatesWithTruncatedText() {
+        TrayIconController sut = CreateSut(new TrayIconOptions { ToolTip = new string('a', 200) });
+
+        bool result = sut.TryShow();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(result, Is.True);
+            Assert.That(adapter.CreateCalls.Single().ToolTip, Has.Length.EqualTo(127));
+        }
+    }
+
+    [Test]
+    public void SetToolTip_TextTooLong_AdapterReceivesTruncatedText() {
+        TrayIconController sut = CreateSut();
+        sut.TryShow();
+
+        sut.SetToolTip(new string('a', 200));
+
+        Assert.That(adapter.ToolTips.Single(), Has.Length.EqualTo(127));
+    }
+
+    [Test]
+    public void SetToolTip_AdapterThrows_LogsEvent4306AndNextShowRetries() {
+        TrayIconController sut = CreateSut();
+        sut.TryShow();
+        adapter.ToolTipFailures.Enqueue(new InvalidOperationException("boom"));
+
+        sut.SetToolTip("新提示");
+        bool result = sut.TryShow();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(logger.Of(LogLevel.Warning).Select(entry => entry.EventId.Id), Is.EqualTo(new[] { 4306 }));
+            Assert.That(result, Is.True);
+            Assert.That(adapter.ToolTips, Is.EqualTo(new[] { "新提示" }));
+        }
+    }
+
+    [TestCase("")]
+    [TestCase("  ")]
+    [TestCase(null)]
+    public void SetToolTip_BlankText_ThrowsArgumentExceptionWithoutAdapterCall(string? toolTip) {
+        TrayIconController sut = CreateSut();
+        sut.TryShow();
+
+        Assert.Catch<ArgumentException>(() => sut.SetToolTip(toolTip!));
+
+        Assert.That(adapter.ToolTips, Is.Empty);
+    }
+
+    [Test]
+    public void SetToolTip_AfterDispose_DoesNothing() {
+        TrayIconController sut = CreateSut();
+        sut.TryShow();
+        sut.Dispose();
+        int callsBefore = adapter.TotalCalls;
+        int invokesBefore = dispatcher.InvokeCount;
+
+        Assert.DoesNotThrow(() => sut.SetToolTip("新提示"));
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(adapter.TotalCalls, Is.EqualTo(callsBefore));
+            Assert.That(dispatcher.InvokeCount, Is.EqualTo(invokesBefore));
+        }
+    }
+
     private TrayIconController CreateSut(TrayIconOptions? options = null) {
         return new TrayIconController(options ?? new TrayIconOptions { ToolTip = "提示" }, adapter, dispatcher, logger);
+    }
+
+    private sealed class DispatcherThread : IDisposable {
+        private readonly Thread thread;
+
+        public DispatcherThread() {
+            TaskCompletionSource<Dispatcher> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            thread = new Thread(() => {
+                ready.SetResult(Dispatcher.CurrentDispatcher);
+                Dispatcher.Run();
+            }) {
+                IsBackground = true
+            };
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            Dispatcher = ready.Task.GetAwaiter().GetResult();
+        }
+
+        public Dispatcher Dispatcher { get; }
+
+        public void Dispose() {
+            Dispatcher.InvokeShutdown();
+            thread.Join(TimeSpan.FromSeconds(5));
+        }
     }
 
     private sealed class FakeDispatcher : IUiDispatcher {
@@ -434,6 +597,12 @@ public sealed class TrayIconControllerTests {
 
         public Exception? BalloonFailure { get; set; }
 
+        public List<string> ToolTips { get; } = [];
+
+        public List<int> ToolTipThreadIds { get; } = [];
+
+        public Queue<Exception> ToolTipFailures { get; } = [];
+
         public int DisposeCalls { get; private set; }
 
         public int TotalCalls { get; private set; }
@@ -455,6 +624,16 @@ public sealed class TrayIconControllerTests {
             }
 
             VisibleValues.Add(isVisible);
+        }
+
+        public void SetToolTip(string toolTip) {
+            Record();
+            if (ToolTipFailures.Count > 0) {
+                throw ToolTipFailures.Dequeue();
+            }
+
+            ToolTips.Add(toolTip);
+            ToolTipThreadIds.Add(Environment.CurrentManagedThreadId);
         }
 
         public void ShowBalloon(string title, string message, TrayBalloonIcon icon, int timeoutMilliseconds) {

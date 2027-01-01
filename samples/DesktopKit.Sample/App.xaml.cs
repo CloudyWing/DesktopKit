@@ -34,6 +34,7 @@ public partial class App : Application {
     private TrayUserNotificationService? notifications;
     private SleepPreventionGuard? sleepGuard;
     private DispatcherTimer? renderFailureTimer;
+    private Action? unsubscribeCulture;
 
     /// <summary>
     /// 初始化 <see cref="App" /> 類別的新執行個體，並在任何 UI 初始化之前建立組裝入口（內含 Velopack 處理）。
@@ -135,6 +136,7 @@ public partial class App : Application {
 
         TrayMenuItem languageMenu = new(text["Tray.Language"], [followSystem, traditionalChinese, english]);
 
+        tray.ToolTip = text["Tray.ToolTip"];
         tray.MenuItems.Add(showNotification);
         tray.MenuItems.Add(minimizeOnClose);
         tray.MenuItems.Add(new TrayMenuSeparator());
@@ -243,6 +245,14 @@ public partial class App : Application {
         SleepPreventionGuard guard = sleepGuard;
         services.GetRequiredService<SampleSystemServices>().Attach(notifications, () => guard.IsPreventingSleep);
 
+        // 系統匣的提示文字不隨語言切換自動更新。CultureChanged 可能在非 UI 執行緒觸發，SetToolTip 可直接呼叫。
+        IStringLocalizer<SampleTextResources> text = services.GetRequiredService<IStringLocalizer<SampleTextResources>>();
+        IUICultureService cultureService = services.GetRequiredService<IUICultureService>();
+        void UpdateToolTip(object? sender, EventArgs e) => tray.SetToolTip(text["Tray.ToolTip"]);
+        cultureService.CultureChanged += UpdateToolTip;
+        unsubscribeCulture = () => cultureService.CultureChanged -= UpdateToolTip;
+        UpdateToolTip(cultureService, EventArgs.Empty);
+
         control.ThrowUnhandled = () => _ = Dispatcher.BeginInvoke(
             new Action(() => throw new InvalidOperationException("示範用的未處理例外。"))
         );
@@ -282,6 +292,7 @@ public partial class App : Application {
 
     private void ReleaseSampleServices() {
         renderFailureTimer?.Stop();
+        unsubscribeCulture?.Invoke();
         sleepGuard?.Dispose();
         notifications?.Dispose();
     }

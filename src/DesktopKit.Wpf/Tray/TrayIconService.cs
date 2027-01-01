@@ -89,6 +89,21 @@ public sealed class TrayIconService : IDisposable {
     }
 
     /// <summary>
+    /// 更換圖示的提示文字。圖示已建立時立即更新且不重新建立圖示，尚未建立時於第一次顯示使用新文字。
+    /// </summary>
+    /// <remarks>
+    /// 可從任何執行緒呼叫，會切到 UI 執行緒並同步返回；多個執行緒同時呼叫時，最後在 UI 執行緒執行者的文字生效。
+    /// 超過 127 個字元（UTF-16）時截短，不拆開代理配對。套用失敗時不擲出例外，只寫入記錄，下一次呼叫本方法或
+    /// <see cref="TryShow" /> 時重試。釋放之後的呼叫不會有作用。
+    /// </remarks>
+    /// <param name="toolTip">新的提示文字。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="toolTip" /> 為 <see langword="null" />。</exception>
+    /// <exception cref="ArgumentException"><paramref name="toolTip" /> 為空字串或只有空白。</exception>
+    public void SetToolTip(string toolTip) {
+        controller.SetToolTip(toolTip);
+    }
+
+    /// <summary>
     /// 隱藏圖示但不釋放，之後可再呼叫 <see cref="TryShow" />。
     /// </summary>
     public void Hide() {

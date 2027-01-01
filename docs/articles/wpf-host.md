@@ -307,6 +307,8 @@ tray.ExitRequested += (_, _) => closeController.RequestExit();
 - 建構 `TrayIconService` 之後，選單的項目結構固定，對 `MenuItems` 的增刪不影響選單。項目的 `Text`、`IsEnabled` 與 `IsChecked` 沒有鎖，請在 UI 執行緒修改，例如在 `MenuOpening` 或 `Click` 中；修改於下一次開啟選單時呈現。同一個 `TrayMenuItem` 可出現在多個位置，各位置共用同一份狀態與 `Click`。
 - 以鍵盤叫出選單（Win+B 聚焦系統匣後按 Shift+F10 或選單鍵）時，選單出現在游標位置。選單無法顯示時，不擲出例外，只寫入記錄，下一次叫出選單會重新嘗試。
 - 圖示由 `IconUri`（WPF 資源的 pack URI）指定，未指定時使用系統預設的應用程式圖示。`ToolTip` 必須設定。
+- 執行中以 `TrayIconService.SetToolTip` 更換提示文字。圖示已建立時立即更新且不重新建立圖示，尚未建立時於第一次 `TryShow()` 使用新文字。可從任何執行緒呼叫。空白文字擲出 `ArgumentException`；服務釋放後以有效文字呼叫沒有作用。套用失敗時不擲出例外，只寫入記錄，下一次呼叫 `SetToolTip` 或 `TryShow()` 時重試。
+- 提示文字超過 127 個字元（UTF-16）時截短，不拆開代理配對字元，建構時指定的 `ToolTip` 同樣適用。
 - 圖示延遲到呼叫 `TryShow()` 才建立。建立或顯示失敗時回傳 `false` 並寫入記錄，不擲出例外，下次呼叫會重試。`Hide()` 隱藏圖示但不釋放。
 - `TryShowBalloon` 顯示氣泡通知，`StatusKind` 對應氣泡圖示。圖示尚未顯示時回傳 `false`，點擊氣泡會觸發 `BalloonClicked`。
 - `TryShowBalloon(title, message, kind, data)` 顯示帶識別資料的氣泡，點擊時 `BalloonActivated` 的 `Data` 交還該資料，`IsTagged` 為 `true`。系統匣同時只有一則氣泡，資料歸屬於最近一則成功顯示的氣泡，後一則取代前一則（不論前一則是否帶資料）；顯示失敗時前一則的資料維持原樣。點擊後資料清空，氣泡逾時或被關閉不會清空，圖示隱藏或釋放時一併清空。以不帶資料的多載顯示的氣泡，點擊時 `IsTagged` 為 `false`、`Data` 為 `null`。`BalloonClicked` 與 `BalloonActivated` 並存，點擊時先觸發 `BalloonClicked`，再觸發 `BalloonActivated`。需要不依賴系統匣的通知介面時，見「[通知](prompts-and-errors.md#通知)」。

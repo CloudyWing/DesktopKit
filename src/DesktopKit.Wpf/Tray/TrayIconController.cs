@@ -21,6 +21,8 @@ internal sealed partial class TrayIconController : IDisposable {
     private string? balloonData;
     private bool isBalloonTagged;
     private bool isMenuOpen;
+    private string toolTip;
+    private string? appliedToolTip;
 
     internal TrayIconController(
         TrayIconOptions options,
@@ -37,6 +39,7 @@ internal sealed partial class TrayIconController : IDisposable {
         this.adapter = adapter;
         this.dispatcher = dispatcher;
         this.logger = logger;
+        toolTip = TrayToolTipText.Truncate(options.ToolTip);
         adapter.OpenRequested += OnAdapterOpenRequested;
         adapter.MenuRequested += OnAdapterMenuRequested;
         adapter.BalloonClicked += OnAdapterBalloonClicked;
@@ -60,8 +63,12 @@ internal sealed partial class TrayIconController : IDisposable {
 
             try {
                 if (!isCreated) {
-                    adapter.Create(options.ToolTip, options.IconUri);
+                    adapter.Create(toolTip, options.IconUri);
                     isCreated = true;
+                    appliedToolTip = toolTip;
+                } else {
+                    // 先前套用失敗的提示文字在這裡重試。
+                    TryApplyToolTip();
                 }
 
                 adapter.SetVisible(true);
@@ -73,6 +80,28 @@ internal sealed partial class TrayIconController : IDisposable {
                 return false;
             }
         });
+    }
+
+    internal void SetToolTip(string toolTip) {
+        ArgumentException.ThrowIfNullOrWhiteSpace(toolTip);
+        if (Volatile.Read(ref isDisposeRequested) != 0) {
+            return;
+        }
+
+        try {
+            dispatcher.Invoke(() => {
+                if (isDisposed) {
+                    return;
+                }
+
+                this.toolTip = TrayToolTipText.Truncate(toolTip);
+                if (isCreated) {
+                    TryApplyToolTip();
+                }
+            });
+        } catch (OperationCanceledException) when (Volatile.Read(ref isDisposeRequested) != 0) {
+            // 呼叫途中服務被釋放且 Dispatcher 已停止，提示文字不再需要更新。
+        }
     }
 
     internal void Hide() {
@@ -135,6 +164,19 @@ internal sealed partial class TrayIconController : IDisposable {
                 LogDisposeFailed(exception);
             }
         });
+    }
+
+    private void TryApplyToolTip() {
+        if (string.Equals(appliedToolTip, toolTip, StringComparison.Ordinal)) {
+            return;
+        }
+
+        try {
+            adapter.SetToolTip(toolTip);
+            appliedToolTip = toolTip;
+        } catch (Exception exception) {
+            LogSetToolTipFailed(exception);
+        }
     }
 
     private static TrayBalloonIcon ToBalloonIcon(StatusKind kind) {
@@ -225,4 +267,7 @@ internal sealed partial class TrayIconController : IDisposable {
 
     [LoggerMessage(EventId = 4305, Level = LogLevel.Warning, Message = "無法顯示系統匣選單。")]
     private partial void LogMenuFailed(Exception exception);
+
+    [LoggerMessage(EventId = 4306, Level = LogLevel.Warning, Message = "無法更換系統匣圖示的提示文字。")]
+    private partial void LogSetToolTipFailed(Exception exception);
 }

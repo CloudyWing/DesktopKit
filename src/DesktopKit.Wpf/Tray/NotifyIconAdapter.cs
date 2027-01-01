@@ -57,6 +57,10 @@ internal sealed class NotifyIconAdapter : ITrayIconAdapter {
         NotifyIcon().Visible = isVisible;
     }
 
+    public void SetToolTip(string toolTip) {
+        NotifyIcon().Text = toolTip;
+    }
+
     public void ShowBalloon(string title, string message, TrayBalloonIcon icon, int timeoutMilliseconds) {
         Forms.NotifyIcon target = NotifyIcon();
         target.BalloonTipTitle = title;

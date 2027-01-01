@@ -190,6 +190,9 @@ public sealed class TrayIconControllerBalloonDataTests {
         public void SetVisible(bool isVisible) {
         }
 
+        public void SetToolTip(string toolTip) {
+        }
+
         public void ShowBalloon(string title, string message, TrayBalloonIcon icon, int timeoutMilliseconds) {
             if (BalloonFailure is not null) {
                 throw BalloonFailure;

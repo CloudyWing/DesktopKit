@@ -7,6 +7,7 @@ public sealed class TrayIconOptions {
     /// <summary>
     /// 取得或設定圖示的提示文字，必須設定。
     /// </summary>
+    /// <value>超過 127 個字元（UTF-16）時顯示截短後的文字，不拆開代理配對。建立服務之後以 <see cref="TrayIconService.SetToolTip" /> 更換。</value>
     public string ToolTip { get; set; } = "";
 
     /// <summary>
