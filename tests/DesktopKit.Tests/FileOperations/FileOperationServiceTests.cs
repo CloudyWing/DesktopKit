@@ -721,6 +721,107 @@ public sealed class FileOperationServiceTests {
     }
 
     [Test]
+    public async Task ExecuteAsync_TokenAlreadyCanceled_AddsNoGroupAsync() {
+        FileOperationService service = CreateService();
+        using CancellationTokenSource cancellation = new();
+        await cancellation.CancelAsync();
+        int raised = 0;
+        service.HistoryChanged += (_, _) => raised++;
+
+        FileOperationGroup? canceledGroup = await ExecuteAndFindCanceledGroupAsync(
+            service,
+            Request("取消", FileOperation.CreateFolder(Path.Combine(demoDirectory, "x"))),
+            cancellation.Token
+        );
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(canceledGroup, Is.Null);
+            Assert.That(service.GetHistory(), Is.Empty);
+            Assert.That(raised, Is.Zero);
+        }
+    }
+
+    [Test]
+    public async Task ExecuteAsync_CanceledBeforeFirstEntry_RecordsGroupWithAllEntriesNotStartedAsync() {
+        using CancellationTokenSource cancellation = new();
+
+        // 建立時間在取得執行權之後、第一項開始之前讀取，藉此在這個時點取消。
+        CancelingTimeProvider cancelingTime = new(cancellation);
+        FileOperationService service = new(store, new FileOperationHistoryOptions(), recycleBin, cancelingTime);
+        string folder = Path.Combine(demoDirectory, "x");
+
+        // 載入紀錄時也會讀取時間，先載入完成再啟用取消。
+        service.GetHistory();
+        cancelingTime.IsArmed = true;
+
+        FileOperationGroup? canceledGroup = await ExecuteAndFindCanceledGroupAsync(
+            service,
+            Request("取消", FileOperation.CreateFolder(folder)),
+            cancellation.Token
+        );
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(canceledGroup!.Entries.Select(entry => entry.Status), Is.All.EqualTo(FileOperationEntryStatus.NotStarted));
+            Assert.That(canceledGroup.UndoableCount, Is.Zero);
+            Assert.That(Directory.Exists(folder), Is.False);
+        }
+    }
+
+    [Test]
+    public async Task ExecuteAsync_CanceledMidway_FoundGroupCanBeUndoneAsync() {
+        FileOperationService service = CreateService();
+        await service.ExecuteAsync(Request("先前", FileOperation.CreateFolder(Path.Combine(demoDirectory, "earlier"))));
+        using CancellationTokenSource cancellation = new();
+        recycleBin.AfterRecycle = cancellation.Cancel;
+        string moved = Demo("a.txt", "a");
+        string deleted = Demo("b.txt", "b");
+        string destination = Path.Combine(demoDirectory, "moved.txt");
+
+        FileOperationGroup? canceledGroup = await ExecuteAndFindCanceledGroupAsync(
+            service,
+            Request(
+                "取消",
+                FileOperation.Move(moved, destination),
+                FileOperation.Delete(deleted),
+                FileOperation.CreateFolder(Path.Combine(demoDirectory, "x"))
+            ),
+            cancellation.Token
+        );
+        recycleBin.AfterRecycle = null;
+
+        FileOperationEntryStatus[] statuses = [.. canceledGroup!.Entries.Select(entry => entry.Status)];
+        await service.UndoGroupAsync(canceledGroup.Id);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(canceledGroup.DisplayName, Is.EqualTo("取消"));
+            Assert.That(statuses, Is.EqualTo(new[] {
+                FileOperationEntryStatus.Done,
+                FileOperationEntryStatus.Done,
+                FileOperationEntryStatus.NotStarted
+            }));
+            Assert.That(File.ReadAllText(moved), Is.EqualTo("a"));
+            Assert.That(File.ReadAllText(deleted), Is.EqualTo("b"));
+            Assert.That(File.Exists(destination), Is.False);
+        }
+    }
+
+    private static async Task<FileOperationGroup?> ExecuteAndFindCanceledGroupAsync(
+        IFileOperationService fileOperations,
+        FileOperationRequest request,
+        CancellationToken cancellationToken
+    ) {
+        // 與使用者文件的取消範例相同的寫法：以執行前後的群組識別碼找出本次的群組。
+        HashSet<Guid> previousIds = [.. fileOperations.GetHistory().Select(item => item.Id)];
+        try {
+            await fileOperations.ExecuteAsync(request, cancellationToken);
+        } catch (OperationCanceledException) {
+            return fileOperations.GetHistory().FirstOrDefault(item => !previousIds.Contains(item.Id));
+        }
+
+        throw new InvalidOperationException("預期執行會被取消。");
+    }
+
+    [Test]
     public async Task ExecuteAsync_OperationCanceledNotFromToken_RecordsExecutedEntriesAndRethrowsAsync() {
         FileOperationService service = CreateService();
         string first = Demo("a.txt", "a");
@@ -1050,5 +1151,23 @@ public sealed class FileOperationServiceTests {
 
     private static FileOperationRequest Request(string name, params FileOperation[] operations) {
         return new FileOperationRequest { DisplayName = name, Operations = operations };
+    }
+
+    private sealed class CancelingTimeProvider : TimeProvider {
+        private readonly CancellationTokenSource cancellation;
+
+        public CancelingTimeProvider(CancellationTokenSource cancellation) {
+            this.cancellation = cancellation;
+        }
+
+        public bool IsArmed { get; set; }
+
+        public override DateTimeOffset GetUtcNow() {
+            if (IsArmed) {
+                cancellation.Cancel();
+            }
+
+            return base.GetUtcNow();
+        }
     }
 }
