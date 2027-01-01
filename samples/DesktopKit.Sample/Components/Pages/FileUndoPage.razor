@@ -3,6 +3,7 @@
 @using CloudyWing.DesktopKit.Core
 @implements IDisposable
 @inject IFileOperationService Operations
+@inject IFileOperationHistoryReader HistoryReader
 @inject UserDataDirectory DataDirectory
 @inject IPromptService Prompts
 
@@ -154,8 +155,7 @@
     protected override async Task OnInitializedAsync() {
         Operations.HistoryChanged += OnHistoryChanged;
         try {
-            // 紀錄在第一次讀取時載入，放到背景執行緒避免阻塞畫面。
-            history = await Task.Run(() => Operations.GetHistory());
+            history = await HistoryReader.GetHistoryAsync();
             RefreshDemoState();
         } finally {
             isLoading = false;
@@ -167,8 +167,8 @@
     }
 
     private void OnHistoryChanged(object? sender, EventArgs e) {
-        _ = InvokeAsync(() => {
-            history = Operations.GetHistory();
+        _ = InvokeAsync(async () => {
+            history = await HistoryReader.GetHistoryAsync();
             RefreshDemoState();
             StateHasChanged();
         });

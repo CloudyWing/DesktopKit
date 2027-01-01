@@ -13,7 +13,7 @@ namespace CloudyWing.DesktopKit.Core;
 /// 檔案的指紋為長度與最後寫入時間，資料夾只記錄存在與否，不偵測資料夾內部的變更。
 /// 服務假設同一個紀錄檔只被一個程序使用。
 /// </remarks>
-public sealed partial class FileOperationService : IFileOperationService {
+public sealed partial class FileOperationService : IFileOperationService, IFileOperationHistoryReader {
     private readonly AtomicFileStore store;
     private readonly FileOperationHistoryOptions options;
     private readonly IRecycleBin? recycleBin;
@@ -63,6 +63,26 @@ public sealed partial class FileOperationService : IFileOperationService {
     /// <inheritdoc />
     public IReadOnlyList<FileOperationGroup> GetHistory() {
         EnsureLoaded();
+        return snapshot;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<FileOperationGroup>> GetHistoryAsync(CancellationToken cancellationToken = default) {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (isLoaded) {
+            return snapshot;
+        }
+
+        Task load = Task.Run(EnsureLoaded, CancellationToken.None);
+
+        // 呼叫端取消只結束自己的等待，載入照常完成；之後才失敗的例外在這裡讀取，避免成為未觀察的例外。
+        _ = load.ContinueWith(
+            static task => _ = task.Exception,
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default
+        );
+        await load.WaitAsync(cancellationToken).ConfigureAwait(false);
         return snapshot;
     }
 

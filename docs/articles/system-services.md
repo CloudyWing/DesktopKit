@@ -411,6 +411,20 @@ await fileOperations.ExecuteAsync(
 - `Progress<T>` 把處理常式投遞到建構時的同步內容，處理常式擲出的例外服務攔不到，投遞也可能在 `ExecuteAsync` 返回後才執行。
 - App 自訂的 `IFileOperationService` 可能不支援 `Progress`。
 
+### 讀取操作紀錄
+
+讀取操作紀錄可用 `IFileOperationService.GetHistory()`，或注入 `IFileOperationHistoryReader` 呼叫非同步的 `GetHistoryAsync()`。第一次讀取要載入紀錄檔；這次讀取可能發生在 UI 執行緒時，使用 `GetHistoryAsync()`。
+
+```csharp
+IReadOnlyList<FileOperationGroup> history = await historyReader.GetHistoryAsync(cancellationToken);
+```
+
+- 兩種入口的排序與內容相同，紀錄檔只載入一次。
+- 取消只結束本次呼叫的等待，不影響其他正在等待的呼叫端。
+- 批次執行期間可以讀取，項目全部處理完之前回傳的紀錄不含該群組。群組可能在紀錄檔寫入完成前就讀得到，是否保存成功以 `ExecuteAsync` 的結果為準。紀錄尚未載入時先等待載入完成。
+- 讀取紀錄檔失敗時由呼叫端取得例外，下一次呼叫會重新讀取。
+- `AddDesktopKitFileOperations()` 把 `IFileOperationService` 與 `IFileOperationHistoryReader` 註冊為同一個實例；App 已註冊 `IFileOperationHistoryReader` 時保留 App 的註冊。要替換 `IFileOperationService` 時，在呼叫本方法之前註冊，此時套件不註冊 `IFileOperationHistoryReader`，需要時自行註冊。在本方法之後才註冊替換時，`IFileOperationHistoryReader` 仍指向內建服務，讀到的不是替換者的紀錄。
+
 ### 取消批次操作
 
 取消批次操作不會自動還原已執行的項目。

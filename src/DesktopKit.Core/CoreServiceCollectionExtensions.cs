@@ -52,12 +52,19 @@ public static class CoreServiceCollectionExtensions {
     /// 需要先呼叫 <see cref="AddDesktopKitStorage" />，紀錄檔保存在使用者資料目錄。刪除與還原刪除需要 <see cref="IRecycleBin" />，
     /// WPF 實作由 <c>AddDesktopKitWpfSystemServices</c> 註冊；沒有時刪除項目會失敗為 <see cref="FileOperationFailureReason.RecycleBinUnavailable" />。
     /// 註冊與解析服務時不做任何 I/O，紀錄在第一次呼叫服務方法時載入。
+    /// <see cref="IFileOperationService" /> 與 <see cref="IFileOperationHistoryReader" /> 都由本方法註冊時，解析為同一個 <see cref="FileOperationService" /> 實例；
+    /// App 已註冊 <see cref="IFileOperationHistoryReader" /> 時保留 App 的註冊。
+    /// 已註冊非鍵值的 <see cref="IFileOperationService" /> 時，不註冊 <see cref="FileOperationService" /> 與
+    /// <see cref="IFileOperationHistoryReader" />，避免兩個實例讀寫同一個紀錄檔。因此要替換 <see cref="IFileOperationService" /> 時，
+    /// 在呼叫本方法之前註冊，需要非同步讀取時自行註冊 <see cref="IFileOperationHistoryReader" />；在本方法之後才註冊替換時，
+    /// <see cref="IFileOperationHistoryReader" /> 仍指向內建的服務，讀到的不是替換者的紀錄。
     /// </remarks>
     /// <param name="services">服務集合。</param>
     /// <param name="configure">調整紀錄保存設定的委派。</param>
     /// <returns>服務集合。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="services" /> 為 <see langword="null" />。</exception>
     /// <exception cref="ArgumentOutOfRangeException"><see cref="FileOperationHistoryOptions.MaxGroups" /> 小於 1，或 <see cref="FileOperationHistoryOptions.MaxAge" /> 不大於零。</exception>
+    /// <exception cref="ArgumentException"><see cref="FileOperationHistoryOptions.JournalFileName" /> 為空白。</exception>
     public static IServiceCollection AddDesktopKitFileOperations(
         this IServiceCollection services,
         Action<FileOperationHistoryOptions>? configure = null
@@ -70,13 +77,20 @@ public static class CoreServiceCollectionExtensions {
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(options.MaxAge, TimeSpan.Zero, nameof(configure));
         ArgumentException.ThrowIfNullOrWhiteSpace(options.JournalFileName, nameof(configure));
 
-        services.TryAddSingleton<IFileOperationService>(provider => new FileOperationService(
+        // 只看非鍵值的註冊；鍵值服務不會被一般的解析取得。
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(IFileOperationService) && !descriptor.IsKeyedService)) {
+            return services;
+        }
+
+        services.TryAddSingleton(provider => new FileOperationService(
             provider.GetRequiredService<AtomicFileStore>(),
             options,
             provider.GetService<IRecycleBin>(),
             provider.GetService<TimeProvider>(),
             provider.GetService<ILogger<FileOperationService>>()
         ));
+        services.TryAddSingleton<IFileOperationService>(provider => provider.GetRequiredService<FileOperationService>());
+        services.TryAddSingleton<IFileOperationHistoryReader>(provider => provider.GetRequiredService<FileOperationService>());
 
         return services;
     }

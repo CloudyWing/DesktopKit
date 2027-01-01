@@ -30,6 +30,9 @@ CloudyWing.DesktopKit.Core.FileOperationProgress.TotalCount.get -> int
 CloudyWing.DesktopKit.Core.FileOperationProgress.TotalCount.init -> void
 CloudyWing.DesktopKit.Core.FileOperationRequest.Progress.get -> System.IProgress<CloudyWing.DesktopKit.Core.FileOperationProgress!>?
 CloudyWing.DesktopKit.Core.FileOperationRequest.Progress.init -> void
+CloudyWing.DesktopKit.Core.FileOperationService.GetHistoryAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.FileOperationGroup!>!>!
+CloudyWing.DesktopKit.Core.IFileOperationHistoryReader
+CloudyWing.DesktopKit.Core.IFileOperationHistoryReader.GetHistoryAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<CloudyWing.DesktopKit.Core.FileOperationGroup!>!>!
 CloudyWing.DesktopKit.Core.IFileDropRegistry
 CloudyWing.DesktopKit.Core.IFileDropRegistry.Attach(CloudyWing.DesktopKit.Core.IFileDropTarget! target) -> System.IDisposable!
 CloudyWing.DesktopKit.Core.IFileDropRegistry.DetachAll() -> void
