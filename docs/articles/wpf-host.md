@@ -303,8 +303,11 @@ tray.ExitRequested += (_, _) => closeController.RequestExit();
 - 自訂項目加入 `TrayIconOptions.MenuItems`，依加入順序顯示在「開啟」與「結束」之間。選單不會自動插入分隔線，需要時自行加入 `TrayMenuSeparator`，例如放在清單首尾，把自訂項目與「開啟」「結束」隔開。`MenuItems` 不可含 `null`，否則建構 `TrayIconService` 時擲出 `ArgumentException`。
 - `TrayMenuItem` 的 `Text` 不可為空白，`&` 標示存取鍵，`&&` 顯示為一個 `&`。`IsEnabled` 控制可否點選，`IsChecked` 控制勾選狀態。使用者選擇項目時，選單關閉後在 UI 執行緒觸發 `Click`。
 - `TrayMenuItem` 以第二個建構式帶入子項目即成為子選單，只支援一層，子項目不可再帶子選單，違反時擲出 `ArgumentException`。帶子選單的項目點選只展開子選單，不觸發 `Click`；`IsEnabled` 為 `false` 時子選單無法展開。
-- `MenuOpening` 在每次開啟選單前於 UI 執行緒同步執行，執行完畢後才建立選單，所以在其中更新的 `Text`、`IsEnabled` 與 `IsChecked` 於該次開啟即呈現，執行中切換語言後也在這裡重設自訂項目的文字。`MenuOpening` 擲出的例外不會被攔截，該次選單不會開啟。
-- 建構 `TrayIconService` 之後，選單的項目結構固定，對 `MenuItems` 的增刪不影響選單。項目的 `Text`、`IsEnabled` 與 `IsChecked` 沒有鎖，請在 UI 執行緒修改，例如在 `MenuOpening` 或 `Click` 中；修改於下一次開啟選單時呈現。同一個 `TrayMenuItem` 可出現在多個位置，各位置共用同一份狀態與 `Click`。
+- `MenuOpening` 在每次開啟選單前於 UI 執行緒同步執行，執行完畢後才建立選單，所以在其中更新的 `Text`、`IsEnabled`、`IsChecked` 與 `IsVisible` 於該次開啟即呈現，執行中切換語言後也在這裡重設自訂項目的文字。`MenuOpening` 擲出的例外不會被攔截，該次選單不會開啟。
+- 一般項目、帶子選單的項目、分隔線與子選單內的項目都能以 `IsVisible` 隱藏，預設顯示。隱藏項目不影響其他項目的點選。沒有隱藏任何項目時，分隔線照 `MenuItems` 的內容顯示。
+- 分隔線依所在位置判定。位置指兩個顯示中的項目之間，或選單頭尾與最近的顯示項目之間。同一位置有以 `IsVisible` 隱藏的內容時，分隔線合併為最多一條，原本就相鄰的分隔線也一併合併。主選單保留「開啟」之後與「結束」之前的分隔線，自訂項目全部隱藏時兩者之間最多剩一條；子選單去掉因隱藏而落在頭尾的分隔線。
+- 子選單有子項目以 `IsVisible` 隱藏，且沒有任何顯示中的項目時，整個子選單不顯示。
+- 建構 `TrayIconService` 之後，選單的項目結構固定，對 `MenuItems` 的增刪不影響選單。數量會變動的項目（例如最近開啟的檔案），先建立固定數量的 `TrayMenuItem`，在 `MenuOpening` 設定文字並隱藏用不到的項目。項目的 `Text`、`IsEnabled`、`IsChecked` 與 `IsVisible` 沒有鎖，請在 UI 執行緒修改，例如在 `MenuOpening` 或 `Click` 中；修改於下一次開啟選單時呈現。同一個 `TrayMenuItem` 可出現在多個位置，各位置共用同一份狀態與 `Click`。
 - 以鍵盤叫出選單（Win+B 聚焦系統匣後按 Shift+F10 或選單鍵）時，選單出現在游標位置。選單無法顯示時，不擲出例外，只寫入記錄，下一次叫出選單會重新嘗試。
 - 圖示由 `IconUri`（WPF 資源的 pack URI）指定，未指定時使用系統預設的應用程式圖示。`ToolTip` 必須設定。
 - 執行中以 `TrayIconService.SetToolTip` 更換提示文字。圖示已建立時立即更新且不重新建立圖示，尚未建立時於第一次 `TryShow()` 使用新文字。可從任何執行緒呼叫。空白文字擲出 `ArgumentException`；服務釋放後以有效文字呼叫沒有作用。套用失敗時不擲出例外，只寫入記錄，下一次呼叫 `SetToolTip` 或 `TryShow()` 時重試。

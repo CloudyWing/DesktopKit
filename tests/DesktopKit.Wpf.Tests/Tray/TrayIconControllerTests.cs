@@ -235,6 +235,46 @@ public sealed class TrayIconControllerTests {
     }
 
     [Test]
+    public void MenuRequested_MenuOpeningChangesVisibility_ReflectedInSameOpening() {
+        TrayMenuItem item = new("A");
+        TrayIconOptions options = new() { ToolTip = "T" };
+        options.MenuItems.Add(item);
+        bool isVisible = false;
+        options.MenuOpening = () => item.IsVisible = isVisible;
+        TrayIconController sut = CreateSut(options);
+
+        adapter.RaiseMenuRequested();
+        isVisible = true;
+        adapter.RaiseMenuRequested();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(adapter.ShownLayouts[0].Nodes.Select(node => node.Text), Does.Not.Contain("A"));
+            Assert.That(adapter.ShownLayouts[1].Nodes.Select(node => node.Text), Does.Contain("A"));
+        }
+    }
+
+    [Test]
+    public void MenuRequested_FirstItemHidden_SelectionRaisesOnlySecondItemClick() {
+        TrayMenuItem first = new("A") { IsVisible = false };
+        TrayMenuItem second = new("B");
+        TrayIconOptions options = new() { ToolTip = "T" };
+        options.MenuItems.Add(first);
+        options.MenuItems.Add(second);
+        TrayIconController sut = CreateSut(options);
+        int firstClick = 0;
+        int secondClick = 0;
+        first.Click += (_, _) => firstClick++;
+        second.Click += (_, _) => secondClick++;
+        adapter.OnShowMenu = () => adapter.MenuSelections.Enqueue(
+            adapter.ShownLayouts[^1].Nodes.Single(node => node.Text == "B").CommandId
+        );
+
+        adapter.RaiseMenuRequested();
+
+        Assert.That((firstClick, secondClick), Is.EqualTo((0, 1)));
+    }
+
+    [Test]
     public void MenuRequested_MenuOpeningDisposesController_DoesNotShowMenu() {
         TrayIconOptions options = new() { ToolTip = "T" };
         TrayIconController? sut = null;

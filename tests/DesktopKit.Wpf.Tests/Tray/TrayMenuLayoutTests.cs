@@ -165,4 +165,85 @@ public sealed class TrayMenuLayoutTests {
             Assert.That(sut.Resolve(4).Item, Is.SameAs(shared));
         }
     }
+
+    [TestCase("A - - B", "A:3 - - B:4", TestName = "Build_Visibility_C01")]
+    [TestCase("A - (B) - C", "A:3 - C:4", TestName = "Build_Visibility_C02")]
+    [TestCase("- (A) -", "-", TestName = "Build_Visibility_C03")]
+    [TestCase("- (A) B -", "- B:3 -", TestName = "Build_Visibility_C04")]
+    [TestCase("(A) (B)", "", TestName = "Build_Visibility_C05")]
+    [TestCase("(A) - B", "- B:3", TestName = "Build_Visibility_C06")]
+    [TestCase("A (-) B", "A:3 B:4", TestName = "Build_Visibility_C07")]
+    [TestCase("A - - (-) B", "A:3 - B:4", TestName = "Build_Visibility_C08")]
+    [TestCase("A - - (B) - C - - D", "A:3 - C:4 - - D:5", TestName = "Build_Visibility_C09")]
+    [TestCase("P[(A) - B]", "P[B:3]", TestName = "Build_Visibility_C10")]
+    [TestCase("P[A - (B)]", "P[A:3]", TestName = "Build_Visibility_C11")]
+    [TestCase("P[- (A) - B]", "P[- B:3]", TestName = "Build_Visibility_C12")]
+    [TestCase("P[A - (B) - C]", "P[A:3 - C:4]", TestName = "Build_Visibility_C13")]
+    [TestCase("P[(A) (B)]", "", TestName = "Build_Visibility_C14")]
+    [TestCase("P[- (A)]", "", TestName = "Build_Visibility_C15")]
+    [TestCase("A - P[(x)] - B", "A:3 - B:4", TestName = "Build_Visibility_C16")]
+    [TestCase("(X) A (X)", "A:3", TestName = "Build_Visibility_C17")]
+    [TestCase("(P[x y]) A", "A:3", TestName = "Build_Visibility_C18")]
+    public void Build_HiddenEntries_ProducesExpectedNodes(string entries, string expected) {
+        // 記法："-" 為分隔線，"(x)" 為隱藏，"P[...]" 為子選單，同名項目是同一個執行個體；輸出的 ":3" 為命令 ID。
+        int position = 0;
+        List<TrayMenuEntry> parsed = Parse(entries, ref position, []);
+
+        TrayMenuLayout sut = TrayMenuLayout.Build("Open", "Exit", parsed);
+
+        Assert.That(Describe(sut.Nodes.Skip(1).SkipLast(1)), Is.EqualTo(expected));
+    }
+
+    private static List<TrayMenuEntry> Parse(string text, ref int position, Dictionary<string, TrayMenuItem> cache) {
+        List<TrayMenuEntry> entries = [];
+        while (position < text.Length && text[position] != ']') {
+            if (text[position] == ' ') {
+                position++;
+                continue;
+            }
+
+            bool isHidden = text[position] == '(';
+            if (isHidden) {
+                position++;
+            }
+
+            TrayMenuEntry entry;
+            char symbol = text[position++];
+            if (symbol == '-') {
+                entry = new TrayMenuSeparator();
+            } else {
+                string name = symbol.ToString();
+                if (position < text.Length && text[position] == '[') {
+                    position++;
+                    List<TrayMenuEntry> children = Parse(text, ref position, cache);
+                    position++;
+                    entry = new TrayMenuItem(name, children);
+                } else {
+                    if (!cache.TryGetValue(name, out TrayMenuItem? item)) {
+                        cache[name] = item = new TrayMenuItem(name);
+                    }
+
+                    entry = item;
+                }
+            }
+
+            if (isHidden) {
+                entry.IsVisible = false;
+                position++;
+            }
+
+            entries.Add(entry);
+        }
+
+        return entries;
+    }
+
+    private static string Describe(IEnumerable<TrayMenuNode> nodes) {
+        return string.Join(' ', nodes.Select(node => node.Kind switch {
+            TrayMenuNodeKind.Separator => "-",
+            TrayMenuNodeKind.Submenu when node.CommandId == 0 => $"{node.Text}[{Describe(node.Children)}]",
+            TrayMenuNodeKind.Command => $"{node.Text}:{node.CommandId}",
+            _ => $"非預期的節點 {node.Kind} {node.CommandId}"
+        }));
+    }
 }

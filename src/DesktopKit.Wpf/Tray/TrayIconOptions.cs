@@ -38,13 +38,13 @@ public sealed class TrayIconOptions {
     /// <para>
     /// 項目不可為 <see langword="null" />。建構 <see cref="TrayIconService" /> 之後，對此清單的增刪不影響選單；
     /// 項目執行個體的 <see cref="TrayMenuItem.Text" />、<see cref="TrayMenuItem.IsEnabled" />、<see cref="TrayMenuItem.IsChecked" />
-    /// 修改則會反映在下一次開啟的選單。
+    /// 與 <see cref="TrayMenuEntry.IsVisible" /> 修改則會反映在下一次開啟的選單。
     /// </para>
     /// </remarks>
     public IList<TrayMenuEntry> MenuItems { get; } = new List<TrayMenuEntry>();
 
     /// <summary>
-    /// 取得或設定選單開啟前的同步掛鉤，App 可在其中更新 <see cref="MenuItems" /> 項目的文字、可否點選與勾選狀態。
+    /// 取得或設定選單開啟前的同步掛鉤，App 可在其中更新 <see cref="MenuItems" /> 項目的文字、可否點選、勾選狀態與是否顯示。
     /// </summary>
     /// <value>
     /// 預設為 <see langword="null" />。在 UI 執行緒執行，執行完畢後才建立選單，所以在其中修改的內容於該次開啟即呈現；

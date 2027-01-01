@@ -56,6 +56,25 @@ public sealed class NativeTrayMenuTests {
     }
 
     [Test]
+    public void BuildMenu_HiddenEntry_IsAbsentAndOthersKeepTextAndCommandIds() {
+        TrayMenuEntry[] entries = [
+            new TrayMenuItem("First"),
+            new TrayMenuItem("Hidden") { IsVisible = false },
+            new TrayMenuItem("Last")
+        ];
+
+        menu = NativeTrayMenu.BuildMenu(TrayMenuLayout.Build(null, null, entries));
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(MenuReadBack.GetMenuItemCount(menu), Is.EqualTo(4));
+            Assert.That(MenuReadBack.GetText(menu, 1), Is.EqualTo("First"));
+            Assert.That(MenuReadBack.GetText(menu, 2), Is.EqualTo("Last"));
+            Assert.That(MenuReadBack.GetMenuItemID(menu, 1), Is.EqualTo(3u));
+            Assert.That(MenuReadBack.GetMenuItemID(menu, 2), Is.EqualTo(4u));
+        }
+    }
+
+    [Test]
     public void BuildMenu_Submenu_ReadsBackChildren() {
         TrayMenuItem parent = new("Language", [new TrayMenuItem("English") { IsChecked = true }, new TrayMenuItem("中文")]) {
             IsEnabled = false
