@@ -256,6 +256,22 @@ options.Recovery.IsBusy = () => operations.HasRunning;   // 協調器以外的�
 - 單次重建失敗只寫入記錄，不會讓程式結束，之後的觸發仍可重建。視窗已關閉時不重建。
 - 記錄一律交給 `ILogger`，套件不寫自己的記錄檔。重建相關的時間設定在建構 `BlazorWebViewHost` 時讀取。
 
+重建期間，套件由背景執行緒監看 UI 執行緒，並記錄下列事件。同一次重建的記錄帶有相同的重建識別碼。步驟記錄的等級是 `Debug`，需要時把 `CloudyWing.DesktopKit.Wpf` 分類的記錄等級調為 `Debug`。
+
+| EventId | 等級 | 內容 |
+| --- | --- | --- |
+| 4121 | Debug | 開始某個重建步驟 |
+| 4122 | Debug | 結束某個重建步驟與耗時。步驟因例外離開時同樣記錄，不代表步驟成功 |
+| 4123 | Error | UI 執行緒約 10 秒沒有回應，含最後觀測到的步驟、已等待時間、螢幕數量與緩衝區狀態 |
+| 4124 | Warning | 監看本身失敗，已停止監看 |
+
+- 4123 只記錄，不中斷重建，同一次重建至多一筆。其中的步驟是最後觀測到的步驟，不一定是造成停止回應的原因。
+- 步驟為 `ReadEnvironment` 時，UI 執行緒正在讀取螢幕數量與緩衝區狀態，記錄中的這兩項是上一次讀到的值，尚未讀到時為「未知」。這個步驟沒有 4121 與 4122 記錄。
+- UI 執行緒開始關閉後不寫出 4123。
+- UI 執行緒停止回應時，可擷取傾印檔分析。在工作管理員對該程序選擇建立傾印檔，或執行 `dotnet-dump collect --process-id <pid> --type Full`（見 [dotnet-dump 說明](https://learn.microsoft.com/dotnet/core/diagnostics/dotnet-dump)）。`dotnet-dump` 不能顯示原生堆疊框架，分析時改用 WinDbg 或 Visual Studio。
+- 傾印檔含程序記憶體，可能有敏感資料，提供給他人前先確認內容。
+- 使用 `DesktopApp` 時，UI 執行緒停止回應達 `UnresponsiveTimeout`（預設 60 秒）後會換新程序，見「[繪圖執行緒失效後換新程序](#繪圖執行緒失效後換新程序)」，傾印檔須在此之前擷取。重現問題時可調長 `UnresponsiveTimeout`；設為約 12 秒以下時，程序可能在 4123 寫出前就結束。
+
 ## 畫面停在舊內容時的自動補畫
 
 `WebView2CompositionControl` 偶爾會丟棄收到的影格。頁面之後沒有變化時不再有新的影格，畫面停在舊內容，例如啟動時的載入文字。`BlazorWebViewHost` 偵測到最新的影格沒有呈現時，要求 WebView2 重新產生一個影格。
@@ -446,6 +462,7 @@ WPF 的繪圖執行緒失效後，同一個程序內無法恢復繪圖，畫面�
 | UI 執行緒停止回應 | `Unresponsive` | 每 5 秒（`UnresponsiveTimeout` 小於 5 秒時改為該值）探測一次 UI 執行緒，連續未回應的時間達 `UnresponsiveTimeout`（預設 60 秒）時判定 |
 
 - 停止回應的判定在偵錯工具附加期間暫停，系統睡眠後恢復的那一輪不計入。
+- WebView 重建期間 UI 執行緒停止回應約 10 秒時，會寫出診斷記錄。`UnresponsiveTimeout` 為預設值時，記錄會在換手之前寫出；設為約 12 秒以下時可能來不及，見「[WebView 重建與路由還原](#webview-重建與路由還原)」。
 - 失效程序的 UI 執行緒可能已經停止回應，因此換手在背景執行緒進行，結束失效程序時不經過關閉流程。`WindowCloseOptions.ShutdownAsync`、`OnExiting`、Generic Host 停止與更新的「關閉時套用」都不會執行，系統匣圖示可能殘留到滑鼠移過。
 - 非 UI 執行緒的例外（`AppDomain` 與未被觀察的 `Task`）不屬於偵測範圍。
 

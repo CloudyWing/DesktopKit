@@ -682,6 +682,8 @@ public sealed partial class BlazorWebViewHost : IDisposable {
         public BlazorWebView Current
             => host.view ?? throw new InvalidOperationException("BlazorWebViewHost 尚未啟動。");
 
+        public bool IsUiShutdownStarted => host.container.Dispatcher.HasShutdownStarted;
+
         public async Task<string?> CaptureRouteAsync(BlazorWebView target) {
             string? route = null;
 
@@ -743,6 +745,23 @@ public sealed partial class BlazorWebViewHost : IDisposable {
 
         public bool IsTargetValid(BlazorWebView target) {
             return !host.disposed && !host.ownerClosed && ReferenceEquals(target, host.view);
+        }
+
+        public WebViewRebuildEnvironment ReadEnvironment(BlazorWebView target) {
+            WebView2CompositionControl? control = FindCompositionControl(target);
+            return new WebViewRebuildEnvironment(
+                DisplayConfiguration.TryRead()?.MonitorCount,
+                control is null ? null : CompositionFrameSource.ReadFrontBufferAvailable(control)
+            );
+        }
+
+        public bool TryPostProbe(Action callback) {
+            if (host.container.Dispatcher.HasShutdownStarted) {
+                return false;
+            }
+
+            _ = host.container.Dispatcher.BeginInvoke(DispatcherPriority.Send, callback);
+            return true;
         }
     }
 }

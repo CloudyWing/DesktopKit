@@ -18,6 +18,11 @@ internal sealed class DisplayConfiguration : IEquatable<DisplayConfiguration> {
     }
 
     /// <summary>
+    /// 取得螢幕數量。
+    /// </summary>
+    internal int MonitorCount => monitors.Length;
+
+    /// <summary>
     /// 讀取目前的螢幕配置。
     /// </summary>
     /// <returns>任一螢幕的邊界或 DPI 讀取失敗時為 <see langword="null" />。</returns>

@@ -12,6 +12,11 @@ internal interface IWebViewSurface<TView>
     TView Current { get; }
 
     /// <summary>
+    /// 取得 UI 執行緒是否已開始關閉。由背景執行緒呼叫。
+    /// </summary>
+    bool IsUiShutdownStarted { get; }
+
+    /// <summary>
     /// 在控制項的 Blazor 範圍內讀取目前路由（<c>NavigationManager.ToBaseRelativePath</c>，含 query）。
     /// </summary>
     /// <returns>路由字串；控制項尚未執行 Blazor 時為 <see langword="null" />。</returns>
@@ -63,4 +68,15 @@ internal interface IWebViewSurface<TView>
     /// 判斷控制項是否仍是使用中的控制項且視窗未關閉。
     /// </summary>
     bool IsTargetValid(TView view);
+
+    /// <summary>
+    /// 讀取螢幕數量與畫面緩衝區狀態。只在 UI 執行緒呼叫。
+    /// </summary>
+    WebViewRebuildEnvironment ReadEnvironment(TView view);
+
+    /// <summary>
+    /// 把探測投遞到 UI 執行緒，不等待執行。由背景執行緒呼叫。
+    /// </summary>
+    /// <returns>UI 執行緒已開始關閉、沒有投遞時為 <see langword="false" />。</returns>
+    bool TryPostProbe(Action callback);
 }
