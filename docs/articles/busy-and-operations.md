@@ -26,7 +26,7 @@ await ExportAsync(lease.CancellationToken);
 - `ResumeAccepting()` 恢復接受新作業，恢復後登記的租約，其權杖為未取消狀態。未曾停止時無作用。
 - `WaitForIdleAsync` 等到進行中的作業數為 0，只計作業，持有獨佔租約不阻擋。
 
-封裝的更新閘門 `BusyCoordinatorUpdateApplyGate`（由 `AddDesktopKitBusyUpdateApplyGate` 註冊）把 `IBusyCoordinator` 轉接為 `IUpdateApplyGate`：
+封裝的更新閘門 `BusyCoordinatorUpdateApplyGate`（由 `AddDesktopKitBusyUpdateApplyGate` 註冊）把 `IBusyCoordinator` 轉接為 `IUpdateApplyGate`。專案範本已註冊此閘門。閘門只看得到登記到 `IBusyCoordinator` 的作業，沒有登記的作業進行中時仍可套用更新並重新啟動。閘門的行為如下。
 
 - `GetAvailability()` 預設只依 `IsBusy` 判定。有進行中的作業時回報不可套用，原因為 `BusyReason`（協調器已停止接受新作業時為 `ClosingReason`），兩者未設定時為目前 UI 語系的預設文字。更新面板因此停用「套用並重新啟動」，與「[決定何時可以套用更新](updates.md#決定何時可以套用更新)」中「可等待」的自寫閘門讓按鈕保持可按不同。作業排空後 `IsBusy` 為 `false`，因此關閉時套用在 `StopAccepting()` 之後仍可套用。
 - `WaitForBusyOperations` 設為 `true`（預設 `false`）時，有作業進行中仍回報可套用，按鈕保持可按，按下後等待作業結束才套用。等待上限為 `DesktopKitUpdateOptions.ApplyGateTimeout`（預設 30 秒），等待期間新作業不會開始。協調器已停止接受新作業後，仍依 `IsBusy` 判定。關閉時套用只看 `GetAvailability()` 而不等待，因此啟用後若在協調器仍接受作業時關閉，不會因作業進行中而略過套用。協調器實作 `IAcceptingMonitor` 時，接受狀態改變也會觸發閘門的 `AvailabilityChanged`，例如關閉逾時後恢復接受作業，按鈕隨即恢復可按；App 自行實作的協調器需要相同行為時一併實作該介面。

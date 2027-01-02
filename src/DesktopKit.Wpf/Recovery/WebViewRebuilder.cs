@@ -18,13 +18,15 @@ internal sealed partial class WebViewRebuilder<TView>
     private readonly WebViewRouteRestorer restorer;
     private readonly TimeProvider timeProvider;
     private readonly ILogger logger;
+    private readonly WebViewRebuildWatchOptions watchOptions;
 
     internal WebViewRebuilder(
         IWebViewSurface<TView> surface,
         WebViewReleaser releaser,
         WebViewRouteRestorer restorer,
         TimeProvider timeProvider,
-        ILogger logger
+        ILogger logger,
+        WebViewRebuildWatchOptions? watchOptions = null
     ) {
         ArgumentNullException.ThrowIfNull(surface);
         ArgumentNullException.ThrowIfNull(releaser);
@@ -37,6 +39,7 @@ internal sealed partial class WebViewRebuilder<TView>
         this.restorer = restorer;
         this.timeProvider = timeProvider;
         this.logger = logger;
+        this.watchOptions = watchOptions ?? new WebViewRebuildWatchOptions();
     }
 
     /// <summary>
@@ -48,6 +51,17 @@ internal sealed partial class WebViewRebuilder<TView>
 
         long start = timeProvider.GetTimestamp();
         TView old = surface.Current;
+        using WebViewRebuildWatch watch = new(
+            timeProvider,
+            logger,
+            watchOptions,
+            () => surface.ReadEnvironment(old),
+            surface.TryPostProbe,
+            isUiShutdownStarted: () => surface.IsUiShutdownStarted
+        );
+        watch.Start();
+
+        watch.Enter(WebViewRebuildStep.CaptureRoute);
         string? route = await CaptureRouteAsync(old);
         LogRouteCaptured(route ?? "(無)");
 
@@ -59,38 +73,57 @@ internal sealed partial class WebViewRebuilder<TView>
 
         TView newView;
         try {
+            watch.Enter(WebViewRebuildStep.CreateView);
             newView = surface.CreateAndAttachNew();
         } catch (Exception exception) {
             // 新控制項建立失敗時保留舊控制項；提示登錄尚未被強制登出，舊控制項內的對話框仍可使用。
             LogCreateFailed(exception);
+            watch.Enter(WebViewRebuildStep.RemoveHalfBuilt);
             TryRemoveHalfBuilt();
             return;
         }
 
         // 注意：建立新控制項與強制登出提示之間不得有 await。新控制項需要 UI 執行緒處理訊息才會初始化，
         // 在此之前同步完成強制登出，新控制項內的 PromptBridge 就不可能先登錄而被誤登出。
+        watch.Enter(WebViewRebuildStep.CollapseOldView);
         surface.Collapse(old);
+        watch.Enter(WebViewRebuildStep.DetachPrompts);
         surface.DetachPrompts();
 
         // 路由還原與舊控制項的釋放並行：舊控制項的釋放可能一直等到逾時，不等它完成才還原，使用者就不會停在新控制項的首頁。
         // 還原只對新控制項派送，與已隱藏的舊控制項互不影響。
-        Task<bool>? restoreTask = route is null
-            ? null
-            : restorer.RestoreAsync(
+        Task<bool>? restoreTask = null;
+        if (route is not null) {
+            watch.Enter(WebViewRebuildStep.StartRouteRestore);
+            restoreTask = restorer.RestoreAsync(
                 route,
                 work => surface.TryDispatchAsync(newView, work),
                 () => surface.IsTargetValid(newView)
             );
+        }
 
         bool restored = true;
         try {
             await releaser.ReleaseAsync(
-                () => surface.DisposeAsync(old),
-                () => surface.ForceDispose(old),
-                () => surface.Remove(old)
+                () => {
+                    watch.CaptureEnvironment();
+                    watch.Enter(WebViewRebuildStep.DisposeOldView);
+                    ValueTask disposal = surface.DisposeAsync(old);
+                    watch.Enter(WebViewRebuildStep.WaitForRelease);
+                    return disposal;
+                },
+                () => {
+                    watch.Enter(WebViewRebuildStep.ForceDisposeOldView);
+                    return surface.ForceDispose(old);
+                },
+                () => {
+                    watch.Enter(WebViewRebuildStep.RemoveOldView);
+                    surface.Remove(old);
+                }
             );
         } finally {
             if (restoreTask is not null) {
+                watch.Enter(WebViewRebuildStep.WaitRouteRestore);
                 restored = await restoreTask;
             }
         }

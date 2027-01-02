@@ -13,13 +13,14 @@ namespace CloudyWing.DesktopKit.Core;
 /// 檔案的指紋為長度與最後寫入時間，資料夾只記錄存在與否，不偵測資料夾內部的變更。
 /// 服務假設同一個紀錄檔只被一個程序使用。
 /// </remarks>
-public sealed partial class FileOperationService : IFileOperationService {
+public sealed partial class FileOperationService : IFileOperationService, IFileOperationHistoryReader {
     private readonly AtomicFileStore store;
     private readonly FileOperationHistoryOptions options;
     private readonly IRecycleBin? recycleBin;
     private readonly TimeProvider timeProvider;
     private readonly ILogger logger;
     private readonly SemaphoreSlim gate = new(1, 1);
+    private readonly Lock loadGate = new();
     private List<JournalGroup> groups = [];
     private volatile bool isLoaded;
     private bool hasUnsavedToken;
@@ -61,37 +62,55 @@ public sealed partial class FileOperationService : IFileOperationService {
 
     /// <inheritdoc />
     public IReadOnlyList<FileOperationGroup> GetHistory() {
-        if (!isLoaded) {
-            gate.Wait();
-            try {
-                EnsureLoaded();
-            } finally {
-                gate.Release();
-            }
+        EnsureLoaded();
+        return snapshot;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<FileOperationGroup>> GetHistoryAsync(CancellationToken cancellationToken = default) {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (isLoaded) {
+            return snapshot;
         }
 
+        Task load = Task.Run(EnsureLoaded, CancellationToken.None);
+
+        // 呼叫端取消只結束自己的等待，載入照常完成；之後才失敗的例外在這裡讀取，避免成為未觀察的例外。
+        _ = load.ContinueWith(
+            static task => _ = task.Exception,
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default
+        );
+        await load.WaitAsync(cancellationToken).ConfigureAwait(false);
         return snapshot;
     }
 
     /// <inheritdoc />
     public async Task<FileOperationGroup> ExecuteAsync(FileOperationRequest request, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(request);
+
+        // 本方法在檔案操作完成前就把控制權交回呼叫端，呼叫端之後修改清單不得影響本次執行的內容。
+        FileOperation[]? operations = request.Operations?.ToArray();
+        IProgress<FileOperationProgress>? progress = request.Progress;
         ArgumentException.ThrowIfNullOrWhiteSpace(request.DisplayName, nameof(request));
-        if (request.Operations is null || request.Operations.Count == 0) {
+        if (operations is null || operations.Length == 0) {
             throw new ArgumentException("至少需要一項操作。", nameof(request));
         }
 
         FileOperationGroup result;
         bool canceled = false;
         bool recorded = false;
-        await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        // 執行權空閒時等待會同步完成，ConfigureAwait(false) 不會切換執行緒；ForceYielding 讓檔案操作離開呼叫端的 UI 執行緒。
+        await gate.WaitAsync(cancellationToken).ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
         try {
             EnsureLoaded();
             JournalGroup group = new() {
                 Id = Guid.NewGuid(),
                 DisplayName = request.DisplayName,
                 CreatedAt = timeProvider.GetUtcNow(),
-                Entries = request.Operations.Select(operation => new JournalEntry {
+                Entries = operations.Select(operation => new JournalEntry {
                     Id = Guid.NewGuid(),
                     Kind = operation.Kind,
                     SourcePath = operation.SourcePath,
@@ -99,6 +118,11 @@ public sealed partial class FileOperationService : IFileOperationService {
                     Status = FileOperationEntryStatus.NotStarted
                 }).ToList()
             };
+
+            int succeeded = 0;
+            int failed = 0;
+            bool hasReportFailed = false;
+            ReportProgress(progress, group, succeeded, failed, ref hasReportFailed);
 
             try {
                 foreach (JournalEntry entry in group.Entries) {
@@ -113,6 +137,14 @@ public sealed partial class FileOperationService : IFileOperationService {
                         canceled = true;
                         break;
                     }
+
+                    if (entry.Status == FileOperationEntryStatus.Failed) {
+                        failed++;
+                    } else {
+                        succeeded++;
+                    }
+
+                    ReportProgress(progress, group, succeeded, failed, ref hasReportFailed);
                 }
             } catch {
                 // 未預期的例外離開前，已執行的項目仍要記入紀錄，否則檔案已變更卻無法還原。
@@ -612,31 +644,38 @@ public sealed partial class FileOperationService : IFileOperationService {
         return null;
     }
 
-    // 載入發生在服務建立後第一次呼叫任一方法時，由呼叫端持有 gate。
     private void EnsureLoaded() {
         if (isLoaded) {
             return;
         }
 
-        FileReadResult read = store.Read(options.JournalFileName);
-        List<JournalGroup> loaded = [];
-        if (read.Exists) {
-            int skipped = 0;
-            try {
-                loaded = FileOperationJournal.Parse(read.Content, out skipped);
-                if (skipped > 0) {
-                    LogGroupsSkipped(skipped, options.JournalFileName);
-                }
-            } catch (Exception exception) when (exception is JsonException or InvalidOperationException or FormatException) {
-                LogJournalCorrupt(exception, options.JournalFileName);
-                KeepCorruptCopy(read.Content);
-                loaded = [];
+        // 載入不使用 gate：批次持有 gate 期間可能需要 UI 執行緒，讀取紀錄若等待 gate 會互相等待。
+        // 鎖的順序固定為先 gate 後 loadGate；持有 loadGate 時不可取得 gate。
+        lock (loadGate) {
+            if (isLoaded) {
+                return;
             }
-        }
 
-        groups = loaded;
-        PruneAndPublish();
-        isLoaded = true;
+            FileReadResult read = store.Read(options.JournalFileName);
+            List<JournalGroup> loaded = [];
+            if (read.Exists) {
+                int skipped = 0;
+                try {
+                    loaded = FileOperationJournal.Parse(read.Content, out skipped);
+                    if (skipped > 0) {
+                        LogGroupsSkipped(skipped, options.JournalFileName);
+                    }
+                } catch (Exception exception) when (exception is JsonException or InvalidOperationException or FormatException) {
+                    LogJournalCorrupt(exception, options.JournalFileName);
+                    KeepCorruptCopy(read.Content);
+                    loaded = [];
+                }
+            }
+
+            groups = loaded;
+            PruneAndPublish();
+            isLoaded = true;
+        }
     }
 
     // AtomicFileStore 沒有改名 API，改以內容複本寫到 .corrupt- 檔，原檔在下一次寫入時被空紀錄取代。
@@ -703,6 +742,33 @@ public sealed partial class FileOperationService : IFileOperationService {
         return true;
     }
 
+    private void ReportProgress(
+        IProgress<FileOperationProgress>? progress,
+        JournalGroup group,
+        int succeeded,
+        int failed,
+        ref bool hasReportFailed
+    ) {
+        if (progress is null) {
+            return;
+        }
+
+        try {
+            progress.Report(new FileOperationProgress {
+                TotalCount = group.Entries.Count,
+                ProcessedCount = succeeded + failed,
+                SucceededCount = succeeded,
+                FailedCount = failed
+            });
+        } catch (Exception exception) {
+            // 進度只供畫面顯示，接收端失敗不得中斷檔案操作；含接收端自行擲出的取消例外。
+            if (!hasReportFailed) {
+                hasReportFailed = true;
+                LogProgressReportFailed(exception, group.DisplayName);
+            }
+        }
+    }
+
     private void RaiseHistoryChanged() {
         HistoryChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -724,4 +790,7 @@ public sealed partial class FileOperationService : IFileOperationService {
 
     [LoggerMessage(EventId = 4936, Level = LogLevel.Warning, Message = "還原 {Kind} 失敗：{Path}。")]
     private partial void LogUndoFailed(Exception exception, FileOperationKind kind, string path);
+
+    [LoggerMessage(EventId = 4937, Level = LogLevel.Warning, Message = "操作 {DisplayName} 的進度回報失敗，檔案操作照常進行。")]
+    private partial void LogProgressReportFailed(Exception exception, string displayName);
 }

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using CloudyWing.DesktopKit.Core;
 using CloudyWing.DesktopKit.Tests.Support;
 using CloudyWing.DesktopKit.Wpf.Tests.Support;
@@ -292,6 +294,141 @@ public sealed class WebViewRebuilderTests {
         await Assert.ThrowsAsync<ArgumentNullException>(() => sut.RebuildAsync(null!));
     }
 
+    [Test]
+    public async Task RebuildAsync_WithRoute_LogsPairedStepsUnderOneRebuildIdAsync() {
+        surface.Route = "a";
+        WebViewRebuilder<FakeView> sut = CreateSut();
+
+        await sut.RebuildAsync(Reasons);
+        (int Id, string Text)[] first = StepEntries();
+        await sut.RebuildAsync(Reasons);
+        (int Id, string Text)[] second = [.. StepEntries().Skip(first.Length)];
+
+        string[] steps = [
+            "CaptureRoute", "CreateView", "CollapseOldView", "DetachPrompts", "StartRouteRestore",
+            "DisposeOldView", "WaitForRelease", "RemoveOldView", "WaitRouteRestore"
+        ];
+        string[] expected = [.. steps.SelectMany(step => new[] { $"4121 {step}", $"4122 {step}" })];
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(first.Select(entry => entry.Text), Is.EqualTo(expected));
+            Assert.That(second.Select(entry => entry.Text), Is.EqualTo(expected));
+            Assert.That(first.Select(entry => entry.Id).Distinct().Count(), Is.EqualTo(1));
+            Assert.That(second.Select(entry => entry.Id).Distinct().Count(), Is.EqualTo(1));
+            Assert.That(second[0].Id, Is.Not.EqualTo(first[0].Id));
+        }
+    }
+
+    [Test]
+    public async Task RebuildAsync_ReleaseNeverCompletesWithResponsiveUi_DoesNotReportUnresponsiveAsync() {
+        surface.DisposeBehavior = () => new ValueTask(new TaskCompletionSource().Task);
+        WebViewRebuilder<FakeView> sut = CreateSut();
+
+        Task rebuild = sut.RebuildAsync(Reasons);
+        await time.AdvanceUntilCompletedAsync(rebuild);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(surface.Calls, Does.Contain("ForceDispose"));
+            Assert.That(surface.ProbeCount, Is.GreaterThan(0));
+            Assert.That(CountEvents(4123), Is.Zero);
+        }
+    }
+
+    [TestCase("Completed")]
+    [TestCase("TargetInvalid")]
+    [TestCase("CreateFails")]
+    [TestCase("RemoveThrows")]
+    public async Task RebuildAsync_AfterLeaving_StopsProbingAsync(string path) {
+        surface.OldViewValid = path != "TargetInvalid";
+        surface.CreateFailure = path == "CreateFails" ? new InvalidOperationException("create") : null;
+        surface.RemoveFailure = path == "RemoveThrows" ? new InvalidOperationException("remove") : null;
+        surface.ProbeBehavior = _ => true;
+        WebViewRebuilder<FakeView> sut = CreateSut();
+
+        Task rebuild = sut.RebuildAsync(Reasons);
+        if (path == "RemoveThrows") {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => rebuild);
+        } else {
+            await rebuild;
+        }
+
+        int probesAfterLeaving = surface.ProbeCount;
+        for (int i = 0; i < 60; i++) {
+            time.Advance(TimeSpan.FromSeconds(1));
+        }
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(surface.ProbeCount, Is.EqualTo(probesAfterLeaving));
+            Assert.That(CountEvents(4123), Is.Zero);
+        }
+    }
+
+    [Test]
+    public async Task RebuildAsync_ReadEnvironmentThrows_CompletesRebuildAsync() {
+        surface.EnvironmentBehavior = () => throw new InvalidOperationException("environment");
+        WebViewRebuilder<FakeView> sut = CreateSut();
+
+        await sut.RebuildAsync(Reasons);
+
+        Assert.That(surface.Calls, Does.Contain("Remove"));
+    }
+
+    [Test]
+    public async Task RebuildAsync_ProbeThrows_LogsEvent4124OnceAndCompletesAsync() {
+        surface.DisposeBehavior = () => new ValueTask(new TaskCompletionSource().Task);
+        surface.ProbeBehavior = _ => throw new InvalidOperationException("probe");
+        WebViewRebuilder<FakeView> sut = CreateSut();
+
+        Task rebuild = sut.RebuildAsync(Reasons);
+        await time.AdvanceUntilCompletedAsync(rebuild);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(CountEvents(4124), Is.EqualTo(1));
+            Assert.That(surface.Calls, Does.Contain("Remove"));
+        }
+    }
+
+    [TestCase(false, 1)]
+    [TestCase(true, 0)]
+    public async Task RebuildAsync_ProbePendingWhileReadingEnvironment_ReportsUnlessUiShuttingDownAsync(
+        bool isShuttingDown,
+        int expectedReports
+    ) {
+        surface.IsUiShutdownStarted = isShuttingDown;
+        surface.ProbeBehavior = _ => true;
+        bool isFirstRead = true;
+        surface.EnvironmentBehavior = () => {
+            if (isFirstRead) {
+                isFirstRead = false;
+                for (int i = 0; i < 30; i++) {
+                    time.Advance(TimeSpan.FromSeconds(1));
+                }
+            }
+
+            return new WebViewRebuildEnvironment(1, true);
+        };
+        WebViewRebuilder<FakeView> sut = CreateSut();
+
+        await sut.RebuildAsync(Reasons);
+
+        Assert.That(CountEvents(4123), Is.EqualTo(expectedReports));
+    }
+
+    private int CountEvents(int eventId) {
+        return logger.Entries.Count(entry => entry.EventId.Id == eventId);
+    }
+
+    private (int Id, string Text)[] StepEntries() {
+        // 把步驟記錄轉成「事件編號 步驟名稱」與重建識別碼。
+        return [
+            .. logger.Entries
+                .Where(entry => entry.EventId.Id is 4121 or 4122)
+                .Select(entry => {
+                    Match match = Regex.Match(entry.Message, @"^重建 (\d+) (?:開始|結束)步驟 (\w+)");
+                    return (int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture), $"{entry.EventId.Id} {match.Groups[2].Value}");
+                })
+        ];
+    }
+
     private static (IPromptService Prompts, IPromptPresenterRegistry Registry) CreatePromptServices() {
         ServiceCollection services = new();
         services.AddDesktopKitPrompts();
@@ -352,7 +489,30 @@ public sealed class WebViewRebuilderTests {
 
         public bool OldViewValid { get; set; } = true;
 
+        public Func<WebViewRebuildEnvironment>? EnvironmentBehavior { get; set; }
+
+        public Func<Action, bool>? ProbeBehavior { get; set; }
+
+        public int ProbeCount { get; private set; }
+
+        public bool IsUiShutdownStarted { get; set; }
+
         public FakeView Current => OldView;
+
+        public WebViewRebuildEnvironment ReadEnvironment(FakeView view) {
+            return EnvironmentBehavior?.Invoke() ?? new WebViewRebuildEnvironment(1, true);
+        }
+
+        public bool TryPostProbe(Action callback) {
+            // 預設在投遞當下就處理探測，代表 UI 執行緒有回應。
+            ProbeCount++;
+            if (ProbeBehavior is not null) {
+                return ProbeBehavior(callback);
+            }
+
+            callback();
+            return true;
+        }
 
         public Task<string?> CaptureRouteAsync(FakeView view) {
             Calls.Add("Capture");

@@ -256,6 +256,22 @@ options.Recovery.IsBusy = () => operations.HasRunning;   // 協調器以外的�
 - 單次重建失敗只寫入記錄，不會讓程式結束，之後的觸發仍可重建。視窗已關閉時不重建。
 - 記錄一律交給 `ILogger`，套件不寫自己的記錄檔。重建相關的時間設定在建構 `BlazorWebViewHost` 時讀取。
 
+重建期間，套件由背景執行緒監看 UI 執行緒，並記錄下列事件。同一次重建的記錄帶有相同的重建識別碼。步驟記錄的等級是 `Debug`，需要時把 `CloudyWing.DesktopKit.Wpf` 分類的記錄等級調為 `Debug`。
+
+| EventId | 等級 | 內容 |
+| --- | --- | --- |
+| 4121 | Debug | 開始某個重建步驟 |
+| 4122 | Debug | 結束某個重建步驟與耗時。步驟因例外離開時同樣記錄，不代表步驟成功 |
+| 4123 | Error | UI 執行緒約 10 秒沒有回應，含最後觀測到的步驟、已等待時間、螢幕數量與緩衝區狀態 |
+| 4124 | Warning | 監看本身失敗，已停止監看 |
+
+- 4123 只記錄，不中斷重建，同一次重建至多一筆。其中的步驟是最後觀測到的步驟，不一定是造成停止回應的原因。
+- 步驟為 `ReadEnvironment` 時，UI 執行緒正在讀取螢幕數量與緩衝區狀態，記錄中的這兩項是上一次讀到的值，尚未讀到時為「未知」。這個步驟沒有 4121 與 4122 記錄。
+- UI 執行緒開始關閉後不寫出 4123。
+- UI 執行緒停止回應時，可擷取傾印檔分析。在工作管理員對該程序選擇建立傾印檔，或執行 `dotnet-dump collect --process-id <pid> --type Full`（見 [dotnet-dump 說明](https://learn.microsoft.com/dotnet/core/diagnostics/dotnet-dump)）。`dotnet-dump` 不能顯示原生堆疊框架，分析時改用 WinDbg 或 Visual Studio。
+- 傾印檔含程序記憶體，可能有敏感資料，提供給他人前先確認內容。
+- 使用 `DesktopApp` 時，UI 執行緒停止回應達 `UnresponsiveTimeout`（預設 60 秒）後會換新程序，見「[繪圖執行緒失效後換新程序](#繪圖執行緒失效後換新程序)」，傾印檔須在此之前擷取。重現問題時可調長 `UnresponsiveTimeout`；設為約 12 秒以下時，程序可能在 4123 寫出前就結束。
+
 ## 畫面停在舊內容時的自動補畫
 
 `WebView2CompositionControl` 偶爾會丟棄收到的影格。頁面之後沒有變化時不再有新的影格，畫面停在舊內容，例如啟動時的載入文字。`BlazorWebViewHost` 偵測到最新的影格沒有呈現時，要求 WebView2 重新產生一個影格。
@@ -303,15 +319,21 @@ tray.ExitRequested += (_, _) => closeController.RequestExit();
 - 自訂項目加入 `TrayIconOptions.MenuItems`，依加入順序顯示在「開啟」與「結束」之間。選單不會自動插入分隔線，需要時自行加入 `TrayMenuSeparator`，例如放在清單首尾，把自訂項目與「開啟」「結束」隔開。`MenuItems` 不可含 `null`，否則建構 `TrayIconService` 時擲出 `ArgumentException`。
 - `TrayMenuItem` 的 `Text` 不可為空白，`&` 標示存取鍵，`&&` 顯示為一個 `&`。`IsEnabled` 控制可否點選，`IsChecked` 控制勾選狀態。使用者選擇項目時，選單關閉後在 UI 執行緒觸發 `Click`。
 - `TrayMenuItem` 以第二個建構式帶入子項目即成為子選單，只支援一層，子項目不可再帶子選單，違反時擲出 `ArgumentException`。帶子選單的項目點選只展開子選單，不觸發 `Click`；`IsEnabled` 為 `false` 時子選單無法展開。
-- `MenuOpening` 在每次開啟選單前於 UI 執行緒同步執行，執行完畢後才建立選單，所以在其中更新的 `Text`、`IsEnabled` 與 `IsChecked` 於該次開啟即呈現，執行中切換語言後也在這裡重設自訂項目的文字。`MenuOpening` 擲出的例外不會被攔截，該次選單不會開啟。
-- 建構 `TrayIconService` 之後，選單的項目結構固定，對 `MenuItems` 的增刪不影響選單。項目的 `Text`、`IsEnabled` 與 `IsChecked` 沒有鎖，請在 UI 執行緒修改，例如在 `MenuOpening` 或 `Click` 中；修改於下一次開啟選單時呈現。同一個 `TrayMenuItem` 可出現在多個位置，各位置共用同一份狀態與 `Click`。
+- `MenuOpening` 在每次開啟選單前於 UI 執行緒同步執行，執行完畢後才建立選單，所以在其中更新的 `Text`、`IsEnabled`、`IsChecked` 與 `IsVisible` 於該次開啟即呈現，執行中切換語言後也在這裡重設自訂項目的文字。`MenuOpening` 擲出的例外不會被攔截，該次選單不會開啟。
+- 一般項目、帶子選單的項目、分隔線與子選單內的項目都能以 `IsVisible` 隱藏，預設顯示。隱藏項目不影響其他項目的點選。沒有隱藏任何項目時，分隔線照 `MenuItems` 的內容顯示。
+- 分隔線依所在位置判定。位置指兩個顯示中的項目之間，或選單頭尾與最近的顯示項目之間。同一位置有以 `IsVisible` 隱藏的內容時，分隔線合併為最多一條，原本就相鄰的分隔線也一併合併。主選單保留「開啟」之後與「結束」之前的分隔線，自訂項目全部隱藏時兩者之間最多剩一條；子選單去掉因隱藏而落在頭尾的分隔線。
+- 子選單有子項目以 `IsVisible` 隱藏，且沒有任何顯示中的項目時，整個子選單不顯示。
+- 建構 `TrayIconService` 之後，選單的項目結構固定，對 `MenuItems` 的增刪不影響選單。數量會變動的項目（例如最近開啟的檔案），先建立固定數量的 `TrayMenuItem`，在 `MenuOpening` 設定文字並隱藏用不到的項目。項目的 `Text`、`IsEnabled`、`IsChecked` 與 `IsVisible` 沒有鎖，請在 UI 執行緒修改，例如在 `MenuOpening` 或 `Click` 中；修改於下一次開啟選單時呈現。同一個 `TrayMenuItem` 可出現在多個位置，各位置共用同一份狀態與 `Click`。
 - 以鍵盤叫出選單（Win+B 聚焦系統匣後按 Shift+F10 或選單鍵）時，選單出現在游標位置。選單無法顯示時，不擲出例外，只寫入記錄，下一次叫出選單會重新嘗試。
 - 圖示由 `IconUri`（WPF 資源的 pack URI）指定，未指定時使用系統預設的應用程式圖示。`ToolTip` 必須設定。
+- 執行中以 `TrayIconService.SetToolTip` 更換提示文字。圖示已建立時立即更新且不重新建立圖示，尚未建立時於第一次 `TryShow()` 使用新文字。可從任何執行緒呼叫。空白文字擲出 `ArgumentException`；服務釋放後以有效文字呼叫沒有作用。套用失敗時不擲出例外，只寫入記錄，下一次呼叫 `SetToolTip` 或 `TryShow()` 時重試。
+- 提示文字超過 127 個字元（UTF-16）時截短，不拆開代理配對字元，建構時指定的 `ToolTip` 同樣適用。
 - 圖示延遲到呼叫 `TryShow()` 才建立。建立或顯示失敗時回傳 `false` 並寫入記錄，不擲出例外，下次呼叫會重試。`Hide()` 隱藏圖示但不釋放。
 - `TryShowBalloon` 顯示氣泡通知，`StatusKind` 對應氣泡圖示。圖示尚未顯示時回傳 `false`，點擊氣泡會觸發 `BalloonClicked`。
 - `TryShowBalloon(title, message, kind, data)` 顯示帶識別資料的氣泡，點擊時 `BalloonActivated` 的 `Data` 交還該資料，`IsTagged` 為 `true`。系統匣同時只有一則氣泡，資料歸屬於最近一則成功顯示的氣泡，後一則取代前一則（不論前一則是否帶資料）；顯示失敗時前一則的資料維持原樣。點擊後資料清空，氣泡逾時或被關閉不會清空，圖示隱藏或釋放時一併清空。以不帶資料的多載顯示的氣泡，點擊時 `IsTagged` 為 `false`、`Data` 為 `null`。`BalloonClicked` 與 `BalloonActivated` 並存，點擊時先觸發 `BalloonClicked`，再觸發 `BalloonActivated`。需要不依賴系統匣的通知介面時，見「[通知](prompts-and-errors.md#通知)」。
 - 建構 `TrayIconService` 之前必須已建立 `Application`。
 - 何時顯示或隱藏圖示由 App 決定，例如依使用者設定呼叫 `TryShow()` 與 `Hide()`。
+- UI 執行緒停止後，由其他執行緒呼叫 `TrayIconService` 的成員不擲出例外（空白的提示文字除外）。`TryShow()` 與 `TryShowBalloon` 回傳 `false`，以有效文字呼叫 `SetToolTip` 與呼叫 `Hide()` 沒有作用。`IsVisible` 維持最後的狀態，呼叫 `Dispose()` 之後為 `false`。此時圖示不由套件移除，程序結束後可能殘留到滑鼠移過。
 - 公開 API 不暴露 WinForms 型別，引用端不需要啟用 `UseWindowsForms`。
 
 加入自訂項目、分隔線與子選單的寫法如下。
@@ -441,6 +463,7 @@ WPF 的繪圖執行緒失效後，同一個程序內無法恢復繪圖，畫面�
 | UI 執行緒停止回應 | `Unresponsive` | 每 5 秒（`UnresponsiveTimeout` 小於 5 秒時改為該值）探測一次 UI 執行緒，連續未回應的時間達 `UnresponsiveTimeout`（預設 60 秒）時判定 |
 
 - 停止回應的判定在偵錯工具附加期間暫停，系統睡眠後恢復的那一輪不計入。
+- WebView 重建期間 UI 執行緒停止回應約 10 秒時，會寫出診斷記錄。`UnresponsiveTimeout` 為預設值時，記錄會在換手之前寫出；設為約 12 秒以下時可能來不及，見「[WebView 重建與路由還原](#webview-重建與路由還原)」。
 - 失效程序的 UI 執行緒可能已經停止回應，因此換手在背景執行緒進行，結束失效程序時不經過關閉流程。`WindowCloseOptions.ShutdownAsync`、`OnExiting`、Generic Host 停止與更新的「關閉時套用」都不會執行，系統匣圖示可能殘留到滑鼠移過。
 - 非 UI 執行緒的例外（`AppDomain` 與未被觀察的 `Task`）不屬於偵測範圍。
 

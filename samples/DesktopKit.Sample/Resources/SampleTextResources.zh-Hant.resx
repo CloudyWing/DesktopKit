@@ -102,6 +102,9 @@
   <data name="Settings.Language.SaveError" xml:space="preserve">
     <value>無法儲存語言設定。</value>
   </data>
+  <data name="Tray.ToolTip" xml:space="preserve">
+    <value>DesktopKit 範例</value>
+  </data>
   <data name="Tray.ShowNotification" xml:space="preserve">
     <value>顯示系統匣通知</value>
   </data>

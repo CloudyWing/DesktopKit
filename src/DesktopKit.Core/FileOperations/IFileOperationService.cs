@@ -4,7 +4,7 @@ namespace CloudyWing.DesktopKit.Core;
 /// 執行可復原的檔案操作，並保存操作紀錄供日後還原。
 /// </summary>
 /// <remarks>
-/// 服務假設同一個紀錄檔只被一個程序使用；同一程序內所有方法會序列化。
+/// 服務假設同一個紀錄檔只被一個程序使用；同一程序內的執行、還原與清除紀錄會序列化，讀取紀錄不等待進行中的操作。
 /// 正向操作一律不覆寫既有路徑，還原遇到衝突時略過該項，不覆寫任何檔案。
 /// </remarks>
 public interface IFileOperationService {

@@ -47,7 +47,7 @@ DesktopKit 是 WPF Blazor Hybrid 桌面 App 的共用套件，適用以 BlazorWe
 
 [`samples/DesktopKit.Sample`](https://github.com/CloudyWing/DesktopKit/tree/main/samples/DesktopKit.Sample) 以模擬的更新引擎示範全部更新狀態、閘門、Hook 與主題切換，主題頁同時連動視窗標題列。範例以 `DesktopApp` 組裝啟動與關閉流程（見「[啟動流程組裝](articles/getting-started.md#啟動流程組裝)」），`App` 只保留自己的服務註冊、命令列旗標與示範接線。
 
-首頁（`/`）列出各示範頁的入口。「設定」示範頁（`/settings`）示範外觀、關閉行為、開機自動啟動與更新模式的設定區塊，「作業進度」示範頁（`/operations`）示範具名作業的進度回報與個別取消，「關於」示範頁（`/about`）示範版本、建置資訊、診斷資訊與第三方授權聲明。「設定」示範頁也提供語言選項（跟隨系統、繁體中文、English），選擇後立即切換，示範 `IUICultureService` 與 App 自己的語系資源。「可復原操作」示範頁（`/file-undo`）示範搬移、重新命名、複製、刪除到資源回收筒與建立資料夾，並整批或逐筆還原。另有「系統服務」示範頁（`/system`）示範檔案對話框、檔案拖放、剪貼簿、通知、外部啟動、作業期間防止睡眠與更新閘門的忙碌狀態協調器模式，並以「發行版本」區塊示範 Store 授權、商品查詢、Add-on 購買，以及模擬 MSIX 版與開機自動啟動被使用者停用的狀態。「對話框與錯誤」示範頁（`/prompts`）示範通知、確認對話框與錯誤畫面，以及「宿主功能」示範頁（`/host`）示範單一執行個體的啟動參數傳遞與路由導覽、系統匣、關閉流程、忙碌狀態協調、立即重建與還原時重建、WebView 權限探測。
+首頁（`/`）列出各示範頁的入口。「設定」示範頁（`/settings`）示範外觀、關閉行為、開機自動啟動與更新模式的設定區塊，「作業進度」示範頁（`/operations`）示範具名作業的進度回報與個別取消，「關於」示範頁（`/about`）示範版本、建置資訊、診斷資訊與第三方授權聲明。「設定」示範頁也提供語言選項（跟隨系統、繁體中文、English），選擇後立即切換，示範 `IUICultureService` 與 App 自己的語系資源。「可復原操作」示範頁（`/file-undo`）示範搬移、重新命名、複製、刪除到資源回收筒與建立資料夾，以及整批或逐筆還原，執行時顯示批次進度。另有「系統服務」示範頁（`/system`）示範檔案對話框、檔案拖放、剪貼簿、通知、外部啟動、作業期間防止睡眠與更新閘門的忙碌狀態協調器模式，並以「發行版本」區塊示範 Store 授權、商品查詢、Add-on 購買，以及模擬 MSIX 版與開機自動啟動被使用者停用的狀態。「對話框與錯誤」示範頁（`/prompts`）示範通知、確認對話框與錯誤畫面，以及「宿主功能」示範頁（`/host`）示範單一執行個體的啟動參數傳遞與路由導覽、系統匣、關閉流程、忙碌狀態協調、立即重建與還原時重建、WebView 權限探測。
 
 範例的 MSIX 版一併打包主控台示範程式 [`samples/DesktopKit.Sample.Cli`](https://github.com/CloudyWing/DesktopKit/tree/main/samples/DesktopKit.Sample.Cli)，安裝後以 `desktopkit-sample identity`、`desktopkit-sample license` 與 `desktopkit-sample echo` 執行。
 

@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.5.0
+
+### New Features
+
+- 執行一組檔案操作時可接收進度：設定 `FileOperationRequest.Progress` 後，每處理完一項回報總數、已處理、成功與失敗的筆數。進度全部完成不代表操作紀錄已寫入，仍以 `ExecuteAsync` 返回為準。
+- 新增 `IFileOperationHistoryReader.GetHistoryAsync`，第一次讀取操作紀錄時不阻塞 UI 執行緒。
+- `FileOperationGroup.UndoableCount` 提供群組中可嘗試還原的筆數。
+- `TrayIconService.SetToolTip` 可在執行中更換系統匣提示文字，從任何執行緒呼叫皆可。
+- `TrayMenuEntry.IsVisible` 可隱藏系統匣選單的項目、分隔線與子選單，因隱藏而相鄰的分隔線會合併。
+- 重建 WebView 期間 UI 執行緒約 10 秒沒有回應時，寫出事件編號 4123 的記錄，包含最後觀測到的步驟與顯示環境。
+
+### Changes
+
+- `IFileOperationService.ExecuteAsync` 改在背景執行緒執行檔案操作。`HistoryChanged` 事件與 App 自訂的 `IRecycleBin` 可能在背景執行緒被呼叫，處理常式要更新畫面時需自行切換到 UI 執行緒。
+- 以新版範本產生的 App，登記到 `IBusyCoordinator` 的作業進行中時不能套用更新。既有 App 呼叫 `AddDesktopKitBusyUpdateApplyGate` 即可取得相同行為。
+- 提高相依套件的最低版本，App 直接參考較低版本時需一併提高：
+  - `MudBlazor` 9.17.0
+  - `Microsoft.Web.WebView2` 1.0.4443.33
+  - `bunit` 2.16.3，並帶入 `AngleSharp` 1.11.3、`AngleSharp.Css` 1.6.1 與 10.0.16 版的 `Microsoft.AspNetCore.Components` 系列套件。只影響使用 `CloudyWing.DesktopKit.Testing.Components` 的測試專案。
+
+### Bug Fixes
+
+- 修正系統匣提示文字超過 127 個字元時圖示無法顯示，改為截短。
+- 修正 App 關閉途中由其他執行緒呼叫系統匣成員時擲出例外。此時顯示圖示與氣泡的方法回傳 `false`，其他成員沒有作用。
+
 ## v0.4.0
 
 ### New Features

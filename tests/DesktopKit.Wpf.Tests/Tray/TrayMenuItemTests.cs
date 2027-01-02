@@ -17,6 +17,17 @@ public sealed class TrayMenuItemTests {
     }
 
     [Test]
+    public void IsVisible_NewEntries_DefaultsToTrue() {
+        TrayMenuEntry[] entries = [
+            new TrayMenuItem("A"),
+            new TrayMenuItem("P", [new TrayMenuItem("1")]),
+            new TrayMenuSeparator()
+        ];
+
+        Assert.That(entries.Select(entry => entry.IsVisible), Is.All.True);
+    }
+
+    [Test]
     public void Constructor_WithItems_KeepsOrder() {
         TrayMenuItem first = new("1");
         TrayMenuSeparator separator = new();

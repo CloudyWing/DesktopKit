@@ -32,6 +32,29 @@ public sealed class UpdateApplyGateServiceCollectionExtensionsTests {
     }
 
     [Test]
+    public async Task AddDesktopKitBusyUpdateApplyGate_TemplateRegistrationOrder_GateFollowsRegisteredOperationsAsync() {
+        ServiceCollection services = new();
+        services.AddDesktopKitBusyCoordinator();
+        services.AddDesktopKitUpdates(RepositoryUrl);
+        services.AddDesktopKitBusyUpdateApplyGate();
+        using ServiceProvider provider = services.BuildServiceProvider();
+        IBusyCoordinator coordinator = provider.GetRequiredService<IBusyCoordinator>();
+        IUpdateApplyGate gate = provider.GetRequiredService<IUpdateApplyGate>();
+
+        bool canApplyWithoutOperations = gate.GetAvailability().CanApply;
+        IOperationLease lease = await coordinator.BeginOperationAsync();
+        bool canApplyWhileBusy = gate.GetAvailability().CanApply;
+        await lease.DisposeAsync();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(gate, Is.InstanceOf<BusyCoordinatorUpdateApplyGate>());
+            Assert.That(canApplyWithoutOperations, Is.True);
+            Assert.That(canApplyWhileBusy, Is.False);
+            Assert.That(gate.GetAvailability().CanApply, Is.True);
+        }
+    }
+
+    [Test]
     public async Task AddDesktopKitBusyUpdateApplyGate_Configure_AppliesReasonsAsync() {
         ServiceCollection services = new();
         services.AddDesktopKitBusyCoordinator();

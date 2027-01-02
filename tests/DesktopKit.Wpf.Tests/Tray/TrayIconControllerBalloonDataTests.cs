@@ -150,6 +150,8 @@ public sealed class TrayIconControllerBalloonDataTests {
     }
 
     private sealed class FakeDispatcher : IUiDispatcher {
+        public bool HasShutdownStarted => false;
+
         public void Invoke(Action action) {
             action();
         }
@@ -188,6 +190,9 @@ public sealed class TrayIconControllerBalloonDataTests {
         }
 
         public void SetVisible(bool isVisible) {
+        }
+
+        public void SetToolTip(string toolTip) {
         }
 
         public void ShowBalloon(string title, string message, TrayBalloonIcon icon, int timeoutMilliseconds) {

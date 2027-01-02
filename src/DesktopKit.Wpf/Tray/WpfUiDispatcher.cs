@@ -12,6 +12,8 @@ internal sealed class WpfUiDispatcher : IUiDispatcher {
         this.dispatcher = dispatcher;
     }
 
+    public bool HasShutdownStarted => dispatcher.HasShutdownStarted;
+
     public void Invoke(Action action) {
         if (dispatcher.CheckAccess()) {
             action();

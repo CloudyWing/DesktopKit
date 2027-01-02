@@ -5,7 +5,7 @@ namespace CloudyWing.DesktopKit.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="Text" />、<see cref="IsEnabled" /> 與 <see cref="IsChecked" /> 沒有鎖，請在 UI 執行緒修改，
+/// <see cref="Text" />、<see cref="IsEnabled" />、<see cref="IsChecked" /> 與 <see cref="TrayMenuEntry.IsVisible" /> 沒有鎖，請在 UI 執行緒修改，
 /// 例如在 <see cref="TrayIconOptions.MenuOpening" /> 或 <see cref="Click" /> 中。修改會反映在下一次開啟的選單。
 /// </para>
 /// <para>

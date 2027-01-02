@@ -3,6 +3,9 @@ namespace CloudyWing.DesktopKit.Core;
 /// <summary>
 /// 資源回收筒的抽象，讓刪除可以還原。
 /// </summary>
+/// <remarks>
+/// <see cref="RecycleAsync" /> 與 <see cref="RestoreAsync" /> 可能在任何執行緒呼叫，需要特定執行緒時由實作自行切換。
+/// </remarks>
 public interface IRecycleBin {
     /// <summary>
     /// 取得目前環境是否支援資源回收筒。

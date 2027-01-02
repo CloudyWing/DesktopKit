@@ -24,6 +24,12 @@ internal interface ITrayIconAdapter : IDisposable {
 
     void SetVisible(bool isVisible);
 
+    /// <summary>
+    /// 更換已建立圖示的提示文字，不重新建立圖示。
+    /// </summary>
+    /// <param name="toolTip">不超過 <see cref="TrayToolTipText.MaxLength" /> 個字元的提示文字。</param>
+    void SetToolTip(string toolTip);
+
     void ShowBalloon(string title, string message, TrayBalloonIcon icon, int timeoutMilliseconds);
 
     /// <summary>
