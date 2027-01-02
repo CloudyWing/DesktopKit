@@ -72,7 +72,7 @@
     ];
 
     private static readonly IReadOnlyList<ThirdPartyNotice> notices = [
-        new() { Name = "MudBlazor", Version = "9.16.0", License = "MIT", NoticeText = "MIT License ..." }
+        new() { Name = "MudBlazor", Version = "9.17.0", License = "MIT", NoticeText = "MIT License ..." }
     ];
 
     private string logDirectory = "";
